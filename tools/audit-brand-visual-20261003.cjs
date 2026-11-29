@@ -67,7 +67,15 @@ const homeRaw=fs.readFileSync('index.html','utf8');
 if(/rel="preload"[^>]+brand-story\.png/.test(homeRaw))failures.push({file:'index.html',error:'unused homepage brand-story preload'});
 if(/images\/product-main\/[^"]+"[^>]+loading="eager"/.test(homeRaw))failures.push({file:'index.html',error:'homepage product showcase must lazy-load'});
 if((homeRaw.match(/width="362" height="700"/g)||[]).length<1)failures.push({file:'index.html',error:'official logo intrinsic ratio missing'});
-if(!homeRaw.includes('"https://www.facebook.com/TAISHING15825868/"'))failures.push({file:'index.html',error:'organization Facebook sameAs missing'});
+// Verify the current canonical public account ID, not the retired vanity URL.
+const officialSocial=['https://www.facebook.com/411869648852531','https://www.instagram.com/xianjiawei.tw/','https://www.threads.net/@xianjiawei.tw','https://lin.ee/sHZW7NkR'];
+function readOrganizationFromHtml(html){
+  const nodes=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const data=JSON.parse(m[1]);return data['@graph']||[data.about||data];});
+  return nodes.find(node=>node['@type']==='Organization'&&node.name==='仙加味');
+}
+for(const [file,org] of [['index.html',readOrganizationFromHtml(homeRaw)],['links.html',readOrganizationFromHtml(fs.readFileSync('links.html','utf8'))],['geo-data.json',JSON.parse(fs.readFileSync('geo-data.json','utf8'))['@graph'].find(node=>node['@type']==='Organization'&&node.name==='仙加味')]]){
+  if(!Array.isArray(org?.sameAs)||officialSocial.some(url=>!org.sameAs.includes(url)))failures.push({file,error:'organization official social sameAs missing or inconsistent'});
+}
 const coreRaw=fs.readFileSync('site-core-v410.js','utf8');
 if(!coreRaw.includes('querySelectorAll("[data-line-message]")'))failures.push({file:'site-core-v410.js',error:'LINE prefill hydration missing'});
 if(/line-qr-official\.png[^>]+loading="eager"/.test(coreRaw))failures.push({file:'site-core-v410.js',error:'footer LINE QR must lazy-load'});
