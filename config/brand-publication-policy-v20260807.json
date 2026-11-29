@@ -20,8 +20,16 @@
     "weeklyFrequency": 2,
     "timezone": "Asia/Taipei",
     "slots": [
-      {"weekday": "TU", "time": "19:30", "purpose": "品牌、產品、FAQ、試喝與日常"},
-      {"weekday": "SA", "time": "09:30", "purpose": "料理、家庭、場合、地點與假日內容"}
+      {
+        "weekday": "TU",
+        "time": "19:30",
+        "purpose": "品牌、產品、FAQ、試喝與日常"
+      },
+      {
+        "weekday": "SA",
+        "time": "09:30",
+        "purpose": "料理、家庭、場合、地點與假日內容"
+      }
     ],
     "approvedMeansAutoQueue": true,
     "immediatePublishMustBypassSchedule": true,
@@ -52,11 +60,20 @@
   ],
   "mascot": {
     "owner": "官網版Q版小老闆",
-    "clothing": "米白中式上衣、深綠圍裙、紅色直式仙加味印章",
-    "apronRequiredArtwork": ["小鹿", "小烏龜"],
-    "primaryPartners": ["小鹿夥伴", "小烏龜夥伴"],
-    "contextPartners": ["灰色小河馬娃娃", "米色小鹿安撫巾"],
-    "noSubstituteAnimals": true
+    "clothing": "依情境合理選用，品牌制服適合品牌、商品與店務",
+    "apronRequiredArtwork": [],
+    "primaryPartners": [
+      "小鹿夥伴",
+      "小烏龜夥伴"
+    ],
+    "contextPartners": [
+      "灰色小河馬娃娃",
+      "米色小鹿安撫巾"
+    ],
+    "noSubstituteAnimals": true,
+    "identityAuthority": "config/mascot-authority-current.json",
+    "contextualClothingAllowed": true,
+    "partnersRequiredEveryImage": false
   },
   "productImagePolicy": {
     "officialOriginalOnly": true,
