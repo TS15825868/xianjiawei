@@ -1,0 +1,27 @@
+{
+  "version": "2026-11-30-mascot-v17",
+  "brand": "仙加味",
+  "reference": {
+    "kind": "owner-approved-illustration",
+    "sha256": "8cc54418b8257c3a90a9037b2bd71fc69ab35efe5240c0a7e52e598cec9dacfc",
+    "bytes": 275961,
+    "width": 1087,
+    "height": 1447,
+    "mime": "image/jpeg",
+    "status": "approved_source_verified_locally_pending_remote_binary_import",
+    "url": null
+  },
+  "policy": "以2026-11-30核准的新版單人半寫實Q版小老闆為最高角色基準：同一兒童的臉型、五官、短黑髮、自然瀏海、神韻及頭身比例。服裝、鞋褲、動作、表情依實際情境或參考圖；品牌制服為商品、品牌及適合店務情境的選項，不強制圍裙或胸章。小鹿、小烏龜按情境選用，各自獨立且維持正式外觀。不得因便服或未入鏡夥伴退件。既有合格素材可保留，新圖須重新審核。",
+  "identityRequired": true,
+  "referenceAttachmentRequired": true,
+  "uniformRequired": false,
+  "partnersRequiredEveryImage": false,
+  "legacyApprovedImagesMayRemain": true,
+  "privacy": "私人照片不公開；含路人、孩童、車牌或其他辨識資訊的活動圖先做公開素材隱私覆核。AI插畫須明示，不得冒充實拍。",
+  "publication": {
+    "changedImagesReturnToReview": true,
+    "autoApprove": false,
+    "autoPublish": false
+  },
+  "missingReferenceAction": "保留現有合格素材；新增或重生必須取得新版主圖實體並核對SHA-256，不能以舊素材或文字冒充新版主圖。"
+}
