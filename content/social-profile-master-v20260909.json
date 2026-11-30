@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-30-social-profile-master-v8",
+  "version": "2026-11-30-social-profile-master-v9",
   "authority": "user-confirmed-current",
   "brand": {
     "displayName": "仙加味",
@@ -44,17 +44,19 @@
           "url": "https://ts15825868.github.io/xianjiawei/links.html"
         },
         {
-          "label": "官方 LINE｜商品諮詢・試喝・訂購",
+          "label": "官方 LINE｜@762jybnm",
           "url": "https://lin.ee/sHZW7NkR"
         }
-      ]
+      ],
+      "fullIntroduction": "仙加味｜現代漢方生活品牌\n1978年萬華起家・四代家族傳承\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR"
     },
     "threads": {
       "handle": "xianjiawei.tw",
       "displayName": "仙加味",
       "bio": "現代漢方生活品牌｜龜鹿系列及漢方食品\n補養，是一種節奏。",
       "links": [
-        "https://ts15825868.github.io/xianjiawei/links.html"
+        "https://ts15825868.github.io/xianjiawei/links.html",
+        "https://lin.ee/sHZW7NkR"
       ],
       "profileGoal": "以原生短文、回覆與公共對話取得陌生觸及；交流型需求可導LINE社群，產品、試喝、購買與個別問題最終進官方LINE OA",
       "publicLinkFields": [
@@ -63,16 +65,17 @@
           "url": "https://ts15825868.github.io/xianjiawei/links.html"
         },
         {
-          "label": "官方 LINE｜商品諮詢・試喝・訂購",
+          "label": "官方 LINE｜@762jybnm",
           "url": "https://lin.ee/sHZW7NkR"
         }
-      ]
+      ],
+      "fullIntroduction": "仙加味｜現代漢方生活品牌\n1978年萬華起家・四代家族傳承\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR"
     },
     "facebook": {
       "displayName": "仙加味",
       "metricoolNetworkId": "411869648852531",
       "shortIntro": "現代漢方生活品牌｜龜鹿系列及漢方食品\n補養，是一種節奏。",
-      "about": "仙加味，源自1978年台北萬華，延續四代家族工藝與漢方飲食文化。\n\n以龜鹿系列及漢方食品，讓傳統補養融入現代日常。\n\n商品諮詢、訂購及配送，歡迎透過官方 LINE 聯繫。\n\n補養，是一種節奏。",
+      "about": "仙加味，源自1978年台北萬華，延續四代家族工藝與漢方飲食文化。\n\n以龜鹿系列及漢方食品，讓傳統補養融入現代日常。\n\n商品諮詢、訂購及配送，歡迎透過官方 LINE 聯繫。\n\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR",
       "primaryLink": "https://ts15825868.github.io/xianjiawei/links.html",
       "profileGoal": "完整資訊、熟客維繫、品牌故事、主打龜鹿膏與龜鹿飲；交流導LINE社群，最終交易與服務導LINE OA",
       "publicLinkFields": [
@@ -81,10 +84,11 @@
           "url": "https://ts15825868.github.io/xianjiawei/links.html"
         },
         {
-          "label": "官方 LINE｜商品諮詢・試喝・訂購",
+          "label": "官方 LINE｜@762jybnm",
           "url": "https://lin.ee/sHZW7NkR"
         }
-      ]
+      ],
+      "fullIntroduction": "仙加味｜現代漢方生活品牌\n1978年萬華起家・四代家族傳承\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR"
     }
   },
   "lineCommunity": {
@@ -130,8 +134,10 @@
     "priceAndPromotionMustUseLatestConfirmedVersion": true,
     "socialBioPrimaryLink": "https://ts15825868.github.io/xianjiawei/links.html",
     "sharedCoreBio": "仙加味｜現代漢方生活品牌｜萬華起家・四代家族傳承｜漢方飲食文化・多元日常選擇｜補養，是一種節奏。",
-    "externalLinkPriority": "所有可設定公開連結的社群、社團及 Google 商家均以仙加味｜連結入口為主要網站；支援第二個連結時，另列官方 LINE。未支援獨立連結欄位時，依平台規則於介紹或置頂公告提供，不重複堆疊。",
-    "publicHoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。"
+    "externalLinkPriority": "支援且允許的簡介／介紹文字直接完整列出兩個指定連結及標題；網址須可點擊。欄位字數不足或網址不可點擊時，保留正式品牌短介並設定獨立可點擊的公開連結欄位；如平台不允許則以置頂公告或符合規則的替代入口提供。Google 商家說明禁止網址，改用網站欄位的連結入口及平台允許的聯絡方式，不把 LINE 偽裝為不支援的社群欄位。",
+    "publicHoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。",
+    "sharedPublicIntroduction": "仙加味｜現代漢方生活品牌\n1978年萬華起家・四代家族傳承\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR",
+    "requiredPublicLinkBlock": "仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR"
   },
   "engagement": {
     "targetConversationTypes": [
@@ -178,18 +184,20 @@
       "primaryLink": "https://ts15825868.github.io/xianjiawei/links.html",
       "officialLine": "https://lin.ee/sHZW7NkR",
       "categoryPolicy": "保留已核准的食品供應商類別，不重送；核對公開說明與營業時間審核狀態。",
-      "hoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。"
+      "hoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。",
+      "descriptionLinkPolicy": "Google 官方規則禁止在商家說明放任何網址；保留合規說明，主要網站欄位設定品牌連結入口，入口頁直達官方 LINE；其他直接聯絡欄位依平台支援與資格設定。",
+      "policySource": "https://support.google.com/business/answer/3038177"
     },
     "facebookGroupTemplate": {
       "scope": "僅用於已確認由仙加味管理的社團；各社團名稱及既有定位須先核對，不擅自更名或合併。",
-      "description": "歡迎來到仙加味的交流空間。一起分享漢方飲食文化、家常料理、日常生活與品牌故事。商品資訊、試喝、訂購及個別諮詢，請透過官方 LINE 聯繫。補養，是一種節奏。",
+      "description": "歡迎來到仙加味的交流空間。一起分享漢方飲食文化、家常料理、日常生活與品牌故事。商品資訊、試喝、訂購及個別諮詢，請透過官方 LINE 聯繫。補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR",
       "publicLinkFields": [
         {
           "label": "仙加味｜連結入口",
           "url": "https://ts15825868.github.io/xianjiawei/links.html"
         },
         {
-          "label": "官方 LINE｜商品諮詢・試喝・訂購",
+          "label": "官方 LINE｜@762jybnm",
           "url": "https://lin.ee/sHZW7NkR"
         }
       ],
@@ -198,6 +206,16 @@
         "尊重彼此，分享與主題相關的生活及飲食資訊。",
         "不張貼未經核實的療效宣稱、垃圾訊息或無關廣告。",
         "訂購、付款、配送及個人資料請勿公開張貼，改由官方 LINE 個別處理。"
+      ],
+      "targets": [
+        {
+          "shareUrl": "https://www.facebook.com/share/g/1CxHNnnsnk/?mibextid=wwXIfr",
+          "status": "pending_identity_and_admin_verification"
+        },
+        {
+          "shareUrl": "https://www.facebook.com/share/g/1FjoR1NkGR/?mibextid=wwXIfr",
+          "status": "pending_identity_and_admin_verification"
+        }
       ]
     },
     "lineOfficialAccount": {
@@ -206,8 +224,19 @@
       "primaryLink": "https://ts15825868.github.io/xianjiawei/links.html",
       "description": "現代漢方生活品牌｜龜鹿系列及漢方食品\n補養，是一種節奏。",
       "serviceNote": "歡迎透過官方 LINE 留言，訊息將依實際作業安排回覆。",
-      "hoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。"
+      "hoursPolicy": "僅設定經品牌擁有者確認的實際服務／營業時間；不沿用舊門市固定營業時間，不自行設定全天營業，不把可隨時留言等同即時客服。對無固定時段且平台支援的項目隱藏舊時段；不得因此停業、刪除商家或移除法定資訊。",
+      "publicLinkFields": [
+        {
+          "label": "仙加味｜連結入口",
+          "url": "https://ts15825868.github.io/xianjiawei/links.html"
+        },
+        {
+          "label": "官方 LINE｜@762jybnm",
+          "url": "https://lin.ee/sHZW7NkR"
+        }
+      ],
+      "fullIntroduction": "仙加味｜現代漢方生活品牌\n1978年萬華起家・四代家族傳承\n補養，是一種節奏。\n\n仙加味｜連結入口\nhttps://ts15825868.github.io/xianjiawei/links.html\n\n官方 LINE｜@762jybnm\nhttps://lin.ee/sHZW7NkR"
     },
-    "reconciliationRule": "本設定為品牌資料與待同步標準，不代表外部帳號已修改。後台需逐平台讀回核對；保留已生效項目，不重複提交審核。"
+    "reconciliationRule": "本母本已更新但不代表外部帳號已修改；逐平台核對身分、管理權限、公開讀回及實際連結可點擊性，保留已生效項目，不重複提交。"
   }
 }
