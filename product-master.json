@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "version": "2026-10-20-compatibility-mirror",
-  "updatedAt": "2026-10-20",
+  "version": "2026-11-30-compatibility-mirror",
+  "updatedAt": "2026-11-30",
   "authority": "compatibility-mirror-of-public-product-master",
-  "authorityScope": "相容資料鏡像；目前公開最高文字權威為 public-product-master.json。官網目前公開六項產品，本檔不得覆蓋 public-product-master.json，也不得由舊固定產品數重新加入暫緩對外產品。",
+  "authorityScope": "相容資料鏡像；目前公開最高文字權威為 public-product-master.json。公開產品清單與數量依該母資料動態同步；本檔不得覆蓋公開母資料，也不得由舊固定產品數重新加入暫緩對外產品。",
   "source": {
     "repository": "TS15825868/xianjiawei",
     "branch": "main",
@@ -138,8 +138,8 @@
     "latestDataWins": true,
     "legacyMayNotOverride": true,
     "drink30Usage": "每日 1～2 罐，可依個人需求調整",
-    "knowledgeProducts": 6,
-    "approvedMediaProducts": 6,
+    "knowledgeProducts": 4,
+    "approvedMediaProducts": 4,
     "deferredProductsInternalOnly": true
   }
 }

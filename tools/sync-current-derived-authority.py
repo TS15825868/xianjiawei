@@ -56,6 +56,16 @@ def normalize_file(path,master_by,public_ids):
     if 'knowledge_product_ids' in data: data['knowledge_product_ids']=list(public_ids)
     if 'approved_media_product_ids' in data: data['approved_media_product_ids']=list(public_ids)
     if 'approvedMediaProductCount' in data: data['approvedMediaProductCount']=len(public_ids)
+    if 'approvedMediaProductIds' in data: data['approvedMediaProductIds']=list(public_ids)
+    if isinstance(data.get('runtime'),dict):
+        for key in ('knowledgeProductCount','approvedMediaProductCount','productCount'):
+            if key in data['runtime']: data['runtime'][key]=len(public_ids)
+    if path.name=='product-master.json':
+        data['authorityScope']="相容資料鏡像；目前公開最高文字權威為 public-product-master.json。公開產品清單與數量依該母資料動態同步；本檔不得覆蓋公開母資料，也不得由舊固定產品數重新加入暫緩對外產品。"
+        policy=data.get('compatibilityPolicy')
+        if not isinstance(policy,dict): raise SystemExit('product-master.json 缺少相容政策')
+        policy['knowledgeProducts']=len(public_ids)
+        policy['approvedMediaProducts']=len(public_ids)
     text=dump(path,data)
     if DEFERRED_ID in text: raise SystemExit(f'{path.name}仍含暫緩對外產品')
 

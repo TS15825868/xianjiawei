@@ -219,6 +219,16 @@ def main():
         req((data.get('knowledge_product_ids') or [])==public_ids,f'{rel}知識產品未跟最新公開母資料同步')
         req((data.get('approved_media_product_ids') or [])==public_ids,f'{rel}媒體產品未跟最新公開母資料同步')
 
+    mirror=load('product-master.json')
+    req([p.get('id') for p in mirror.get('products',[])]==public_ids,'相容母本產品清單與正式母本不符')
+    for key in ('productCount','knowledgeProductCount','approvedMediaProductCount'):
+        req(mirror.get(key)==len(public_ids),f'相容母本 {key} 數量過期')
+    for key in ('officialProductIds','approvedMediaProductIds'):
+        req(mirror.get(key)==public_ids,f'相容母本 {key} 清單過期')
+    for key in ('knowledgeProducts','approvedMediaProducts'):
+        req(mirror.get('compatibilityPolicy',{}).get(key)==len(public_ids),f'相容政策 {key} 數量過期')
+    req('依該母資料動態同步' in mirror.get('authorityScope',''),'相容母本仍未宣告動態權威')
+
     gao=read('product-guilu-gao.html')
     req(CURRENT_GAO in gao,'龜鹿膏顧客頁未同步目前彈性時段')
 
