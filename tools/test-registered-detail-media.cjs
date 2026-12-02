@@ -26,3 +26,14 @@ for(const item of catalog.products.filter(x=>x.public===true&&x.image&&Array.isA
 assert.equal(safety.match('images/guilu-gao.jpg'),'gao','legacy unregistered photo still maps to official main');
 assert.equal(safety.match('images/dm-final/01_guilu-gao-100g-dm.jpg'),'','detail DM remains intact');
 console.log('PASS: public partner and own-product details survive image safety; latest catalog retains main authority');
+
+
+// The selected catalog identity wins even when body copy mentions another product.
+const fakeModal=(id,title,copy)=>({dataset:id===null?{}:{productId:id},textContent:copy,querySelector:selector=>selector==='#product-modal-title'?{textContent:title}:null});
+assert.equal(safety.keyFromModal(fakeModal('guilu-drink-180','龜鹿飲180cc鋁袋','亦有30cc玻璃罐')),'drink180');
+assert.equal(safety.keyFromModal(fakeModal('guilu-gao','龜鹿膏','搭配鹿茸粉或30cc')),'gao');
+assert.equal(safety.keyFromModal(fakeModal('guilu-vitality','龜鹿活力飲（葡萄糖胺）','30cc與龜鹿膏')),'','partner product must never be replaced by a core product');
+assert.equal(safety.keyFromModal(fakeModal(null,'龜鹿飲 180cc 鋁袋','亦有30cc')),'drink180','cached markup uses the title only');
+assert.equal(safety.keyFromModal(fakeModal(null,'二珍寶精華膏湯塊','龜鹿湯塊 30cc')),'','unknown legacy heading cannot select a core product');
+assert.equal(safety.keyFromModal(fakeModal('future-product','龜鹿膏','龜鹿膏')),'','unknown explicit identity never falls back to the title');
+assert.equal(safety.keyFromModal(fakeModal('constructor','龜鹿膏','龜鹿膏')),'','prototype keys cannot be product identities');

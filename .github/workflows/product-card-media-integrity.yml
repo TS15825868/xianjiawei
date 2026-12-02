@@ -7,6 +7,9 @@ on:
       - "images/**"
       - "tools/check-public-product-card-media.cjs"
       - "site-product-media-authority.js"
+      - "site-product-image-safety.js"
+      - "site-core-v410.js"
+      - "tools/test-registered-detail-media.cjs"
       - "product-*.html"
       - ".github/workflows/product-card-media-integrity.yml"
   pull_request:
@@ -15,6 +18,9 @@ on:
       - "images/**"
       - "tools/check-public-product-card-media.cjs"
       - "site-product-media-authority.js"
+      - "site-product-image-safety.js"
+      - "site-core-v410.js"
+      - "tools/test-registered-detail-media.cjs"
       - "product-*.html"
       - ".github/workflows/product-card-media-integrity.yml"
   workflow_dispatch:
@@ -30,3 +36,5 @@ jobs:
           node-version: "22"
       - name: Check product card images and unique product identities
         run: node tools/check-public-product-card-media.cjs
+      - name: Verify registered media and modal identity
+        run: node tools/test-registered-detail-media.cjs

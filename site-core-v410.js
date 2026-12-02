@@ -766,6 +766,8 @@ function openProductModal(product, sourceElement) {
   if (!modal || !body) return;
 
   lastFocusedElement = sourceElement || document.activeElement;
+  // Bind the image safety layer to the selected catalog identity, never the body copy.
+  modal.dataset.productId = String(product.id || "");
   const name = customerFacingProductName(product);
   const mediaAuthority = window.XJW_PRODUCT_MEDIA_AUTHORITY;
   const authorityMain = mediaAuthority?.mainImage?.(product.id) || "";
@@ -817,6 +819,7 @@ function closeModal() {
   const modal = document.getElementById("product-modal");
   if (!modal) return;
   modal.classList.remove("show");
+  delete modal.dataset.productId;
   modal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
   if (lastFocusedElement?.focus) lastFocusedElement.focus({preventScroll:true});

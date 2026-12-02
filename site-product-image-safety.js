@@ -115,8 +115,12 @@
     return'';
   }
   function keyFromModal(modal){
-    const text=String(modal?.textContent||'');
-    if(/30\s*cc/.test(text))return'drink30';if(/180\s*cc/.test(text))return'drink180';if(/龜鹿膏/.test(text))return'gao';if(/龜鹿湯塊/.test(text))return'tangkuai';if(/龜鹿膠/.test(text))return'jiao';if(/鹿茸粉/.test(text))return'luerong';return'';
+    const id=String(modal?.dataset?.productId||'').trim();
+    if(id)return Object.prototype.hasOwnProperty.call(IDS,id)?IDS[id]:'';
+    // Compatibility with cached markup: only an exact product heading may identify a legacy modal.
+    const name=String(modal?.querySelector?.('#product-modal-title')?.textContent||'').replace(/\s+/g,'');
+    const titles=Object.freeze({'龜鹿膏':'gao','龜鹿飲30cc玻璃罐':'drink30','龜鹿飲180cc鋁袋':'drink180','龜鹿湯塊':'tangkuai','龜鹿膠':'jiao','鹿茸粉':'luerong'});
+    return Object.prototype.hasOwnProperty.call(titles,name)?titles[name]:'';
   }
 
   function forceKnownSurfaces(root=document){
@@ -149,6 +153,6 @@
   function queueRepair(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;repair(document);});}
   function start(){repair(document);const observer=new MutationObserver(queueRepair);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','srcset','class']});}
 
-  window.XJWProductImageSafety=Object.freeze({version:VERSION,customer:CUSTOMER,officialIdentity:OFFICIAL,rules:RULES,match,customerFor,isDetailedDm,isImageHref,repair,forceKnownSurfaces});
+  window.XJWProductImageSafety=Object.freeze({version:VERSION,customer:CUSTOMER,officialIdentity:OFFICIAL,rules:RULES,match,customerFor,isDetailedDm,isImageHref,keyFromModal,repair,forceKnownSurfaces});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
