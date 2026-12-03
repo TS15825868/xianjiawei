@@ -4,6 +4,13 @@ name: 仙加味官網目前權威完整驗收
 # 柒玄茶目前暫不放官網、官網AI/GEO、FAQ或公開貼文；LINE公開知識亦暫緩；ERP內部資料保留。
 # 龜鹿飲30cc最新正式用法為每日 1–2 罐，可依個人需求調整；龜鹿膏不得回退固定早上／下午時段。
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'config/public-content-policy.json'
+      - 'content/social-profile-master-v20260909.json'
+      - 'tools/validate-public-service-policy.py'
+      - '.github/workflows/current-release-audit.yml'
   push:
     branches: [main]
     paths:
@@ -28,7 +35,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: xianjiawei-current-release-audit
+  group: xianjiawei-current-release-audit-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 
 jobs:
