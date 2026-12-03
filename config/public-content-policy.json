@@ -157,6 +157,21 @@
         "Threads Bio連結"
       ],
       "rule": "只作入口集合頁；完整內容回官網，交易與個別服務回LINE OA。"
+    },
+    "publicContactPolicy": {
+      "effectiveDate": "2026-12-03",
+      "primaryChannel": "仙加味官方 LINE OA",
+      "lineId": "@762jybnm",
+      "lineUrl": "https://lin.ee/sHZW7NkR",
+      "publicCompanyPhonePromotion": false,
+      "publicPersonalMobile": false,
+      "privateBusinessCardContactsRemain": true,
+      "retainLegallyRequiredContactInformation": true,
+      "retainInternalAndCustomerDeliveryContacts": true,
+      "preserveOriginalProductPackaging": true,
+      "publicServiceCopy": "商品諮詢、試喝、訂購、售後及合作洽詢，歡迎透過仙加味官方 LINE 聯繫。24 小時皆可留言，我們將依訊息順序回覆。",
+      "googleBusinessPhonePolicy": "優先使用平台隱藏電話顯示功能，保留驗證用號碼；不可替換為私人手機。未驗收不得標示已隱藏。",
+      "scope": "一般公開宣傳及客服入口；依法必要資訊另依實際交易、商品標示與法規保存，不做全域刪除。"
     }
   },
   "brandNaming": {

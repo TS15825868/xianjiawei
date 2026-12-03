@@ -21,6 +21,7 @@ on:
       - 'tools/validate-public-service-policy.py'
       - 'tools/validate-public-boundary-v20260808.py'
       - 'config/public-content-policy.json'
+      - 'content/social-profile-master-v20260909.json'
   workflow_dispatch:
 
 permissions:
