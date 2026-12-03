@@ -240,7 +240,18 @@
         "hours": "pending_verification",
         "location": "pending_verification",
         "publicIndependentReadback": false,
-        "maintenance": "不得重送已儲存說明或待審網站。"
+        "maintenance": "不得重送已儲存說明或待審網站。",
+        "phoneVisibility": "manager_hidden_public_pending",
+        "contactEvidence": {
+          "date": "2026-12-03",
+          "source": "品牌擁有者提供的19:12 Google商家聯絡資訊管理畫面",
+          "phoneDisplay": "不公開顯示",
+          "website": "manager_visible_expected_url",
+          "facebookInstagram": "manager_visible_expected_urls",
+          "instantMessaging": "not_configured",
+          "publicIndependentReadback": false,
+          "maintenance": "不重送電話隱藏或已確認連結；只核對公開同步。保留既有地址，不推測其他頁籤狀態。"
+        }
       }
     },
     "facebookGroupTemplate": {
