@@ -10,13 +10,20 @@ on:
       - 'content/organic-social-to-line-links-v20261123.json'
       - 'tools/test-site-analytics.cjs'
       - 'tools/test-organic-social-to-line-links.cjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/organic-lead-funnel-regression.yml'
+      - 'choose.html'
+      - 'trial.html'
+      - 'tools/test-organic-social-to-line-links.cjs'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: xjw-organic-lead-funnel-offline
+  group: xjw-organic-lead-funnel-offline-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
