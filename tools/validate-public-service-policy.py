@@ -44,6 +44,19 @@ def main():
     retired = re.compile(r'10:00\s*[-－–—~～至]\s*20:00|週六.{0,20}(?:取貨|自取|面交)|週日(?:休息|公休)|下一個營業時段|非服務時間一律下一營業日回覆')
     for path in sorted(pages):
         assert not retired.search(unicodedata.normalize('NFKC',read(path))), f'{path}: retired public storefront claim'
+    contact = policy['contactRouting']['publicContactPolicy']
+    assert contact == load('content/social-profile-master-v20260909.json')['profileRules']['publicContactPolicy']
+    assert contact['lineId'] == policy['contactRouting']['lineId'] and contact['lineUrl'] == line_url
+    for flag in ('publicCompanyPhonePromotion','publicPersonalMobile'):
+        assert contact[flag] is False, flag
+    for flag in ('privateBusinessCardContactsRemain','retainLegallyRequiredContactInformation','retainInternalAndCustomerDeliveryContacts','preserveOriginalProductPackaging'):
+        assert contact[flag] is True, flag
+    # Only these audited general-contact surfaces, not legal disclosure pages,
+    # product labels, historic data, or order/delivery form inputs.
+    promotion_surfaces = ('index.html','contact.html','links.html','business-card.html','products.html','faq.html','trial.html','trial-line.html','site.js','site-core-v410.js','geo-data.json','ai-answers.json','llms.txt','llms-full.txt')
+    promoted_phone = re.compile(r'\btel:|["\x27]telephone["\x27]\s*:|(?:\+886[- ()]*2|\(?02\)?)[- ]?\d{4}[- ]?\d{4}|(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)', re.I)
+    for path in promotion_surfaces:
+        assert not promoted_phone.search(unicodedata.normalize('NFKC',read(path))), f'{path}: check general public contact for unintended phone promotion; preserve required legal disclosure separately'
     print(f'PASS public service policy: {len(pages)} current sources; LINE routing and business disclosure retained.')
 if __name__ == '__main__':
     main()
