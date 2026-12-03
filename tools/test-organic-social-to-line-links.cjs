@@ -106,3 +106,16 @@ test('all root HTML pages preserve explicitly declared LINE messages without Jav
  }
  assert.ok(checked>0,'No declared LINE inquiries were found');
 });
+
+
+test('product choice retains official catalog, trial and LINE inquiry routes',()=>{
+ const html=fs.readFileSync('choose.html','utf8');
+ for(const path of ['products.html','trial.html','recipes.html']){
+  assert.ok(html.includes('href="'+path+'"'));
+  assert.ok(fs.existsSync(path));
+ }
+ assert.match(html,/30cc小玻璃罐與180cc鋁袋/);
+ assert.match(html,/溫熱水化開/);
+ assert.match(html,/試喝內容、運費及申請條件/);
+ assert.match(html,/data-line-message=/);
+});
