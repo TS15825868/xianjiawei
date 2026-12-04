@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {classifyClick,classifyCampaign,resolveCampaignAttribution}=require('../site-analytics.js');
+const {classifyClick,classifyCampaign,resolveCampaignAttribution,isGuideFilterControl}=require('../site-analytics.js');
 const fs=require('node:fs');
 const line=message=>new URL('https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent(message));
 test('current trial, historical trial, and opt-in referral are trial clicks, not orders',()=>{
@@ -28,7 +28,7 @@ test('browser listener uses fixed classification, approved display names and cac
  assert(s.includes('track(result.name, result.parameters)'));
  assert(s.includes('product.displayName || product.name'));
  assert(s.includes('entry.page || entry.detailPage'));
- assert(fs.readFileSync('site.js','utf8').includes('site-analytics.js?v=20261123-organic-funnel-attribution-v1'));
+ assert(fs.readFileSync('site.js','utf8').includes('site-analytics.js?v=20261204-guide-filter-coverage-v1'));
 });
 
 test('knowledge attribution is limited to supported organic social sources and public content codes',()=>{
@@ -78,4 +78,21 @@ test('blocked session storage does not break GA4 or expose raw UTM data',()=>{
  const script=fs.readFileSync('site-analytics.js','utf8');
  assert(script.includes('gtag("event", name, { ...attribution, ...parameters, send_to: measurementId })'));
  assert(script.includes('const campaignTtlMs = 30 * 60 * 1000'));
+});
+
+test('scenario links and actual filter buttons count once, without counting recipes or unknown categories',()=>{
+ const scenario=key=>({dataset:{chooseCategory:key},closest(selector){return selector==='a[data-choose-category]'?this:null;}});
+ const button=key=>({dataset:{category:key},closest(selector){return selector==='#choose-current-filters button[data-category]'?this:null;}});
+ for(const element of [scenario('drink'),scenario('warm'),button('all'),button('powder'),button('gift')]){
+  assert.equal(isGuideFilterControl(element,'choose'),true);
+  assert.deepEqual(classifyClick(null,false,isGuideFilterControl(element,'choose')),{name:'guide_filter_click'});
+  assert.equal(isGuideFilterControl(element,'products'),false);
+ }
+ for(const element of [null,scenario('untrusted'),button('unknown'),{closest(){return null;}}]){
+  assert.equal(isGuideFilterControl(element,'choose'),false);
+ }
+ const html=fs.readFileSync('choose.html','utf8');
+ assert.match(html,/data-choose-category="drink"/);
+ assert.match(html,/data-choose-category="warm"/);
+ assert.match(html,/href="recipes.html"/);
 });

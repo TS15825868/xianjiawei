@@ -25,6 +25,16 @@
     if (isGuideFilter) return {name:"guide_filter_click"};
     return null;
   }
+  // Only actual, known public guide controls count as filter clicks.
+  // The two top scenario cards use the same filter as the catalog buttons.
+  const guideCategories = new Set(["all","drink","warm","tea","paste","powder","capsule","gift","other"]);
+  function isGuideFilterControl(target, currentPage) {
+    if (currentPage !== "choose" || !target) return false;
+    const scenario = target.closest("a[data-choose-category]");
+    if (scenario && scenario === target && guideCategories.has(scenario.dataset.chooseCategory)) return true;
+    const filter = target.closest("#choose-current-filters button[data-category]");
+    return Boolean(filter && filter === target && guideCategories.has(filter.dataset.category));
+  }
   function classifyCampaign(query) {
     const source = {
       facebook: "facebook",
@@ -100,7 +110,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = {classifyClick, classifyCampaign, resolveCampaignAttribution};
+    module.exports = {classifyClick, classifyCampaign, resolveCampaignAttribution, isGuideFilterControl};
     return;
   }
   if (!location.href.startsWith(site) || window.__XJW_GA4__) return;
@@ -202,7 +212,7 @@
     if (!target) return;
     const url = target.href ? new URL(target.href) : null;
     const result = classifyClick(url, target.hasAttribute("data-b2b-inquiry"),
-      currentPage === "choose" && Boolean(target.closest("#choose-current-filters")));
+      isGuideFilterControl(target, currentPage));
     const now = performance.now();
     if (!result || (target === lastTarget && now - lastClick < 600)) return;
     lastTarget = target;
