@@ -29,9 +29,8 @@ const state=await p.evaluate(()=>{
   };
   const main=document.querySelector('main');
   const start=main?.querySelector('#knowledge-start');
-  const library=main?.querySelector('section#knowledge-library');
+  const library=main?.querySelector('nav#knowledge-library');
   const hasLink=(scope,path)=>visible(scope?.querySelector('a[href="'+path+'"]'));
-  const jump=main?.querySelector('.hero-actions a[href="#knowledge-library"]');
   return{
     title:main?.querySelector('h1')?.textContent?.trim()||'',
     guide:hasLink(start,'guide.html'),
@@ -39,8 +38,9 @@ const state=await p.evaluate(()=>{
     recipes:hasLink(start,'recipes.html'),
     faq:hasLink(start,'faq.html'),
     trial:hasLink(start,'trial.html'),
-    more:visible(jump)&&jump.textContent.includes('延伸閱讀')&&visible(library)&&
-      ['why-guilu.html','craft.html','hanfang-baike.html','ingredients.html','video.html','sources.html'].every(path=>hasLink(library,path))
+    more:visible(library)&&
+      ['why-guilu.html','hanfang-baike.html','ingredients.html','video.html','sources.html'].every(path=>hasLink(library,path)&&main.querySelectorAll('a[href="'+path+'"]').length===1)&&
+      !main.querySelector('a[href^="craft.html"]')
   };
 });
 if(Object.values(state).some(value=>!value))failures.push({engine,device,file,error:'knowledge navigation missing a visible entry or extension topic',state});

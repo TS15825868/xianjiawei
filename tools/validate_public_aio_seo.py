@@ -18,7 +18,7 @@ SPECS={
  'guilu-gao':'100g／罐','guilu-drink-30':'30cc／罐（小玻璃罐）','guilu-drink-180':'180cc／包（鋁袋）',
  'luerong-fen':'75g／罐'
 }
-STRUCTURED={'knowledge.html','hanfang-baike.html','video.html','sources.html','ingredients.html','quality.html','craft.html'}
+STRUCTURED={'knowledge.html','hanfang-baike.html','video.html','sources.html','ingredients.html','quality.html','why-guilu.html'}
 PRIMARY={'index.html','products.html','choose.html','combo.html','guide.html','faq.html','trial.html','brand.html','product-guilu-gao.html','product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-guilu-tangkuai.html','product-guilu-jiao.html','product-luerong-fen.html'}
 
 class HeadParser(HTMLParser):
