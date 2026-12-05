@@ -107,7 +107,7 @@
     if(!button)return;
     // 已在詳細頁時，導向下方完整資訊；不得打開自己的跳窗。
     button.href='#complete-info';
-    if(button.textContent!=='查看完整產品資訊')button.textContent='查看完整產品資訊';
+    if(button.dataset.completeInfoLabel!=='1' && button.textContent!=='查看完整產品資訊')button.textContent='查看完整產品資訊';
     button.removeAttribute('data-product-intro');
     button.removeAttribute('data-product-intro-current');
     button.removeAttribute('aria-haspopup');
@@ -115,10 +115,11 @@
 
   // 所有商品（包含茶包系列）進入統一跳窗；只有跳窗內「查看詳細」保留前往完整頁。
 
-  // In-page navigation, explicit layout shortcuts and the six named tea variants are real jumps.
+  // In-page navigation, explicit ingredient jumps, layout shortcuts and the six named tea variants are real jumps.
   function isDirectNavigation(anchor){
     const href=anchor?.getAttribute?.('href')||'';
     return href.startsWith('#') || !!anchor?.closest?.('.xjw-page-map') ||
+      /^product-(?:guilu-gao|guilu-drink-30cc|guilu-drink-180cc|luerong-fen)\.html#product-ingredients$/.test(href) ||
       /^product-danshen-tea\.html#jianfeng-(?:rose-fruit|leisure|wudahan|fiber|white|refresh)-tea$/.test(href);
   }
 
@@ -172,7 +173,7 @@
     const target=event.target.closest('[data-product-intro="1"]');
     if(!target)return;
     // 捕捉階段也要放行系列頁及跳窗內連結，避免舊標記殘留造成重開跳窗。
-    // 跳窗內的「查看詳細」是唯一完整商品頁入口，保持正常跳轉，不重開跳窗。
+    // 跳窗內的「查看詳細」和明確的成分段落直達連結保持正常跳轉，不重開跳窗。
     if(isDirectNavigation(target) || target.closest('#product-modal') || target.dataset.productPageDirect === '1')return;
     openIntro(target,event);
   },true);

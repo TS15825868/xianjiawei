@@ -76,3 +76,26 @@ test('trial link source guard rejects lookalike destinations and 180cc trial lab
   assert.deepEqual(labels.filter(labels30ccTrial),['試喝僅限 30cc 玻璃罐']);
   assert.equal(labels30ccTrial('30cc 或 180cc 都能試喝'),false);
 });
+
+test('homepage and own product pages expose one shortcut per customer task',()=>{
+  const home=read('index.html').split('<main')[1].split('</main>')[0];
+  for (const href of ['faq.html','products.html','trial.html','contact.html#business-inquiry']) {
+    assert.equal(visibleInternalLinkText(home,href).length,1,href);
+  }
+  const catalog=read('products.html');
+  for(const name of ['guilu-gao','guilu-drink-30cc','guilu-drink-180cc','luerong-fen']){
+    const file='product-'+name+'.html';
+    const page=read(file);
+    const content=page.split('<main')[1].split('</main>')[0];
+    const afterBreadcrumb=content.replace(/<nav[^>]*aria-label="麵包屑"[^>]*>[\s\S]*?<\/nav>/,'');
+    assert.deepEqual(visibleInternalLinkText(content,'#complete-info'),['看成分、用法與保存']);
+    assert.equal(visibleInternalLinkText(afterBreadcrumb,'products.html').length,1,file);
+    assert.equal(visibleInternalLinkText(content,'choose.html').length,1,file);
+    assert.match(page,/<h3 id="product-ingredients">成分<\/h3>/);
+    assert.equal(visibleInternalLinkText(catalog,file+'#product-ingredients').length,1,file);
+    if(name.includes('drink')){
+      assert.deepEqual(visibleInternalLinkText(content,'choose.html#choose-drink-compare'),['並排比較 30cc 和 180cc']);
+      assert.equal(visibleInternalLinkText(content,'trial.html').length,1);
+    }
+  }
+});
