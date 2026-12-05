@@ -8,6 +8,8 @@ const {chromium, webkit} = require("playwright");
 const engine = process.env.XJW_BROWSER_ENGINE || "chromium";
 const base = process.env.XJW_AUDIT_BASE || "https://ts15825868.github.io/xianjiawei/";
 const redirectTargets = [
+  ["craft.html","why-guilu.html","#xjw-craft-part-1",""],
+  ["craft.html?utm_source=bookmark#xjw-craft-part-3","why-guilu.html","#xjw-craft-part-3","?utm_source=bookmark"],
   ["business-card.html","links.html"],
   ["zheng-tong.html","links.html"],
   ["product-guilu-jiao.html","products.html"],
@@ -63,13 +65,14 @@ async function audit() {
           finally{await page.close()}
         }
         if(viewport.name==="phone") {
-          for(const [source,target] of redirectTargets) {
+          for(const [source,target,hash,search] of redirectTargets) {
             const page=await context.newPage();
             try{
               await page.goto(new URL(source,base).href,{waitUntil:"domcontentloaded",timeout:30000});
               await page.waitForURL(u=>u.pathname.endsWith("/"+target),{timeout:14000});
               const finalUrl=new URL(page.url());
-              const ok=finalUrl.pathname.endsWith("/"+target)&&finalUrl.origin===new URL(base).origin;
+              const ok=finalUrl.pathname.endsWith("/"+target)&&finalUrl.origin===new URL(base).origin&&
+                (hash===undefined||finalUrl.hash===hash)&&(search===undefined||finalUrl.search===search);
               if(!ok)report.errors.push({redirect:source,target,actual:page.url()});
               report.redirects.push({from:source,to:target,ok});
             }catch(e){report.errors.push({redirect:source,target,error:String(e)})}

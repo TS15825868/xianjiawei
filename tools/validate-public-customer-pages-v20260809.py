@@ -14,7 +14,7 @@ DEFERRED_ID = 'qixuan-guilu-drink-powder'
 DEFERRED_NAME = '柒玄茶・龜鹿調飲粉'
 PUBLIC_PAGES = [
     'index.html','products.html','dm.html','choose.html','combo.html','guide.html','recipes.html','faq.html',
-    'brand.html','brand-facts.html','ingredients.html','quality.html','craft.html','knowledge.html','video.html',
+    'brand.html','brand-facts.html','ingredients.html','quality.html','why-guilu.html','knowledge.html','video.html',
     'hanfang-baike.html','sources.html','contact.html','trial.html','product-guilu-gao.html',
     'product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-guilu-tangkuai.html',
     'product-guilu-jiao.html','product-luerong-fen.html'
