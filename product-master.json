@@ -83,14 +83,18 @@
         "可隔水加熱或溫熱飲用",
         "避免冰飲",
         "第一次嘗試或還不熟悉味道時，可先少量食用。",
-        "選購 11 罐，以每次 1 罐計共 11 次；每天 1 罐為 11 天，每天 2 罐為 5 整天另 1 罐",
-        "開罐後請儘速飲用完畢"
+        "選購 11 罐，以每次 1 罐計共 11 次；每天 1 罐為 11 天，每天 2 罐為 5 整天另 1 罐"
       ],
       "fulfillment": "接單後製作，約5～7個工作天出貨",
       "page": "product-guilu-drink-30cc.html",
       "approvedProductImage": "https://ts15825868.github.io/xianjiawei/images/customer-display-v20260812/guilu-drink-30cc.avif?v=20260814-product-modal-media-v3",
       "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/02_guilu-drink-30cc-dm-official-v20260814.jpg?v=20260814-product-modal-media-v3",
-      "usageAdjustment": "可依個人需求調整"
+      "usageAdjustment": "可依個人需求調整",
+      "storage": [
+        "未開封置於陰涼乾燥處",
+        "避免高溫與日光直射",
+        "開罐後請儘速飲用完畢"
+      ]
     },
     {
       "id": "guilu-drink-180",
@@ -115,13 +119,17 @@
         "可隔水加熱或溫熱飲用",
         "避免冰飲",
         "第一次嘗試或還不熟悉味道時，可先少量食用。",
-        "開封後請儘速飲用完畢",
         "選購 11 包，以每天 1 包換算，可喝 11 天"
       ],
       "fulfillment": "接單後製作，約5～7個工作天出貨",
       "page": "product-guilu-drink-180cc.html",
       "approvedProductImage": "https://ts15825868.github.io/xianjiawei/images/customer-display-v20260812/guilu-drink-180cc-product.jpg?v=20260814-product-modal-media-v3",
-      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/03_guilu-drink-180cc-dm.jpg?v=20260814-product-modal-media-v3"
+      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/03_guilu-drink-180cc-dm.jpg?v=20260814-product-modal-media-v3",
+      "storage": [
+        "未開封置於陰涼乾燥處",
+        "避免高溫與日光直射",
+        "開封後請儘速飲用完畢"
+      ]
     },
     {
       "id": "luerong-fen",
