@@ -40,6 +40,22 @@
 <meta name="theme-color" content="#682023"/>
 
 <link rel="stylesheet" href="site.css?v=20261116-readable-mobile-v1"/>
+<style>
+body[data-page="home"] #home-quick-start .home-quickbar{display:block}
+body[data-page="home"] #home-quick-start .home-quickbar__intro{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:12px}
+body[data-page="home"] #home-quick-start .home-quickbar__intro h2{margin:0;font-size:clamp(17px,2vw,22px);white-space:normal}
+body[data-page="home"] #home-quick-start .home-quickbar__intro p{margin:0;color:#514b42;font-size:14px;line-height:1.55}
+body[data-page="home"] #home-quick-start .home-quick-entry-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+body[data-page="home"] #home-quick-start .home-quick-entry{min-width:0;min-height:76px;align-items:center;gap:8px;padding:10px 13px;background:#fffdf8}
+body[data-page="home"] #home-quick-start .home-quick-entry__copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+body[data-page="home"] #home-quick-start .home-quick-entry__detail{display:block;color:#514b42;font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+body[data-page="home"] #home-quick-start .home-quick-entry--trial{border-color:#b08a47;background:#f7eee0}
+body[data-page="home"] #home-quick-start .home-quick-entry:hover,body[data-page="home"] #home-quick-start .home-quick-entry:focus-visible{background:#f1e7d6}
+@media(max-width:760px){
+  body[data-page="home"] #home-quick-start .home-quick-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body[data-page="home"] #home-quick-start .home-quick-entry{min-height:70px;padding:9px 10px}
+}
+</style>
 </head>
 <body data-page="home"><div class="site-header" id="site-header"></div><div id="site-menu-root"></div><main class="page"><div class="brand-landscape" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div>
 <section class="home-hero" aria-labelledby="home-title"><div class="brand-landscape brand-landscape--hero" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div><div class="home-hero-copy">
@@ -58,11 +74,12 @@
   </div><a class="home-hero-next" href="#home-quick-start">快速找到需要的資訊 ↓</a></section>
 <section class="section home-choice-section" id="home-quick-start" aria-labelledby="home-choose-title">
   <div class="home-quickbar">
-    <h2 id="home-choose-title">快速前往</h2>
+    <div class="home-quickbar__intro"><h2 id="home-choose-title">從你想了解的開始</h2><p>初次認識仙加味，先選一個方向。</p></div>
     <nav class="home-quick-entry-grid" aria-label="首頁快速前往">
-      <a class="home-quick-entry" href="choose.html"><span class="home-quick-entry__title">挑選商品</span><span aria-hidden="true">→</span></a>
-      <a class="home-quick-entry" href="knowledge.html"><span class="home-quick-entry__title">使用知識</span><span aria-hidden="true">→</span></a>
-      <a class="home-quick-entry" href="trial.html"><span class="home-quick-entry__title">試喝說明</span><span aria-hidden="true">→</span></a>
+      <a class="home-quick-entry home-quick-entry--trial" href="trial.html"><div class="home-quick-entry__copy"><span class="home-quick-entry__title">先試喝</span><small class="home-quick-entry__detail">3 罐試喝品免費，運費自付</small></div><span aria-hidden="true">→</span></a>
+      <a class="home-quick-entry home-quick-entry--choose" href="choose.html"><div class="home-quick-entry__copy"><span class="home-quick-entry__title">挑選商品</span><small class="home-quick-entry__detail">比較型態、口感與用法</small></div><span aria-hidden="true">→</span></a>
+      <a class="home-quick-entry home-quick-entry--knowledge" href="knowledge.html"><div class="home-quick-entry__copy"><span class="home-quick-entry__title">使用知識</span><small class="home-quick-entry__detail">查看取用、沖泡和保存</small></div><span aria-hidden="true">→</span></a>
+      <a class="home-quick-entry home-quick-entry--faq" href="faq.html"><div class="home-quick-entry__copy"><span class="home-quick-entry__title">常見問題</span><small class="home-quick-entry__detail">看規格、份量與出貨</small></div><span aria-hidden="true">→</span></a>
     </nav>
   </div>
 </section>
