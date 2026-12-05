@@ -8,6 +8,8 @@ const {chromium, webkit} = require("playwright");
 const engine = process.env.XJW_BROWSER_ENGINE || "chromium";
 const base = process.env.XJW_AUDIT_BASE || "https://ts15825868.github.io/xianjiawei/";
 const redirectTargets = [
+  ["combo.html","choose.html","#choose-compare",""],
+  ["combo.html?utm_source=bookmark#combo-grid","choose.html","#choose-compare","?utm_source=bookmark"],
   ["craft.html","why-guilu.html","#xjw-craft-part-1",""],
   ["craft.html?utm_source=bookmark#xjw-craft-part-3","why-guilu.html","#xjw-craft-part-3","?utm_source=bookmark"],
   ["business-card.html","links.html"],
