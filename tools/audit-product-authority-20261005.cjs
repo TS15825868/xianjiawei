@@ -63,7 +63,10 @@ assert(answer30?.answer?.includes(DAILY_30),"ai-answers","30cc 問答未同步�
 assert(!(ai.answers||[]).some(a=>/龜鹿湯塊|龜鹿膠/.test(a.answer||'')),"ai-answers","暫緩產品不得回流公開問答");
 
 const geo=read("geo-data.json");
-assert(geo.includes(DAILY_30),"geo-data","GEO 未同步 30cc 目前正式用法");
+const geoProduct30=(JSON.parse(geo)["@graph"]||[]).flatMap(node=>node["@type"]==="ItemList"?(node.itemListElement||[]).map(entry=>entry.item):[node]).find(node=>node?.sku==="guilu-drink-30"||node?.name==="仙加味・龜鹿飲30cc玻璃罐");
+const geoUsage30=geoProduct30?.additionalProperty?.find(prop=>prop.name==="一般使用方式")?.value;
+assert(usage30Matches(String(geoUsage30||"").split("；")[0]),"geo-data","GEO 未同步 30cc 目前正式用法",geoUsage30);
+assert((p30?.usage||[]).every(item=>String(geoUsage30||"").includes(item)),"geo-data","GEO 30cc完整用法未同步公開母資料",geoUsage30);
 assert(!/75g\s*[（(]\s*2\s*兩/.test(geo),"geo-data","GEO 仍含龜鹿湯塊舊 2兩 標示");
 
 const siteAuthority=read("site-product-data-authority.js");

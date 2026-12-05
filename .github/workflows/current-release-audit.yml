@@ -15,6 +15,7 @@ on:
       - 'ai-answers.json'
       - 'geo-data.json'
       - 'tools/test-portion-authority.cjs'
+      - 'tools/audit-product-authority-20261005.cjs'
       - 'config/public-content-policy.json'
       - 'content/social-profile-master-v20260909.json'
       - 'tools/validate-public-service-policy.py'
@@ -94,7 +95,9 @@ jobs:
         run: node --test tools/test-website-entry-source.cjs
 
       - name: Verify portion guidance and public page parity
-        run: node --test tools/test-portion-authority.cjs
+        run: |
+          node --test tools/test-portion-authority.cjs
+          node tools/audit-product-authority-20261005.cjs
 
       - name: Validate current compatibility sync without committing
         run: python tools/sync-current-derived-authority.py
