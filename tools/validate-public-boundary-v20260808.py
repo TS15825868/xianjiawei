@@ -63,7 +63,7 @@ def main():
             assert 'images/dm-final/' not in hero,f'{page}把詳細DM誤用為產品主視覺'
             assert 'images/dm-final/' not in source,f'{page}外層HTML不得直接嵌入正式詳細DM；DM只可由查看介紹Modal載入'
             has_modal_intro = '查看介紹' in hero and 'data-product-intro' in hero
-            has_inpage_details = 'href="#complete-info"' in hero and 'id="complete-info"' in source and '查看完整產品資訊' in hero
+            has_inpage_details = 'id="complete-info"' in source and bool(re.search(r'<a\b[^>]*\bhref="#complete-info"[^>]*>\s*(?:查看完整產品資訊|看成分、用法與保存)\s*</a>', hero))
             assert has_modal_intro or has_inpage_details,f'{page}缺有效的產品詳情入口（跳窗或頁內資訊）'
             pid=PRODUCT_PAGE_IDS[page]
             media_row=media_products.get(pid) or {}

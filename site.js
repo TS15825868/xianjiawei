@@ -22,7 +22,7 @@
   const PRODUCT_DISPLAY = `site-customer-display-v20260812.js?v=${VERSION}`;
   const DM_AUTHORITY = `site-dm-authority-v20260811.js?v=${VERSION}`;
   const CORE = `site-core-v410.js?v=${VERSION}&catalog-display=20261113-unified&entry-source=20261118&footer-copy=20261128&section-nav=20261206`;
-  const MEDIA_MODAL = `site-media-modal-final-v20260814.js?v=${VERSION}&layout-jump=1`;
+  const MEDIA_MODAL = `site-media-modal-final-v20260814.js?v=${VERSION}&layout-jump=2`;
   const SAFETY = `site-product-image-safety.js?v=${VERSION}&detail-preservation=v7`;
   const VARIANTS = `site-official-product-variants.js?v=${VERSION}`;
   const PUBLIC_CLEANUP = `site-public-content-cleanup-v20260809.js?v=${VERSION}`;
