@@ -115,9 +115,16 @@
 
   // 所有商品（包含茶包系列）進入統一跳窗；只有跳窗內「查看詳細」保留前往完整頁。
 
+  // In-page navigation, explicit layout shortcuts and the six named tea variants are real jumps.
+  function isDirectNavigation(anchor){
+    const href=anchor?.getAttribute?.('href')||'';
+    return href.startsWith('#') || !!anchor?.closest?.('.xjw-page-map') ||
+      /^product-danshen-tea\.html#jianfeng-(?:rose-fruit|leisure|wudahan|fiber|white|refresh)-tea$/.test(href);
+  }
+
   function normalizeIntroActions(root=document){
     root.querySelectorAll('a[href*="product-"]').forEach(anchor=>{
-      if(anchor.closest('.breadcrumb,#product-modal')){
+      if(isDirectNavigation(anchor) || anchor.closest('.breadcrumb,#product-modal')){
         anchor.removeAttribute('data-product-intro');
         anchor.removeAttribute('aria-haspopup');
         return;
@@ -166,7 +173,7 @@
     if(!target)return;
     // 捕捉階段也要放行系列頁及跳窗內連結，避免舊標記殘留造成重開跳窗。
     // 跳窗內的「查看詳細」是唯一完整商品頁入口，保持正常跳轉，不重開跳窗。
-    if(target.closest('#product-modal') || target.dataset.productPageDirect === '1')return;
+    if(isDirectNavigation(target) || target.closest('#product-modal') || target.dataset.productPageDirect === '1')return;
     openIntro(target,event);
   },true);
 
