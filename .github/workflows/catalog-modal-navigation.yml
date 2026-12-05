@@ -23,6 +23,12 @@ on:
       - 'tools/test-registered-detail-media.cjs'
       - 'tools/audit-catalog-modal-navigation.cjs'
       - '.github/workflows/catalog-modal-navigation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'links.html'
+      - 'tools/test-links-qr-safari.cjs'
+      - '.github/workflows/catalog-modal-navigation.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,7 +59,7 @@ jobs:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}
           XJW_AUDIT_BASE: http://127.0.0.1:8765/
         run: node tools/audit-catalog-modal-navigation.cjs
-      - name: Verify iPhone Safari links QR recovery and contrast of original seal
+      - name: Verify iPhone links, trial, product chooser, back navigation and seal contrast
         env:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}
           XJW_AUDIT_BASE: http://127.0.0.1:8765/
