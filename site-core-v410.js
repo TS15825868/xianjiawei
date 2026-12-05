@@ -12,8 +12,8 @@ const NAV_ITEMS = [
   { href: "index.html", label: "首頁", keys: ["home", "404"] },
   { href: "products.html", label: "全部商品", keys: ["products", "product-detail", "dm"] },
   { href: "choose.html", label: "商品怎麼選", keys: ["choose", "combo"] },
-  { href: "knowledge.html", label: "使用與知識", keys: ["knowledge", "guide", "recipes", "faq", "why-guilu", "hanfang-baike", "ingredients", "video", "sources"] },
-  { href: "brand.html", label: "品牌故事", keys: ["brand", "brand-origin", "craft", "quality"] },
+  { href: "knowledge.html", label: "使用與知識", keys: ["knowledge", "guide", "recipes", "faq", "why-guilu", "craft", "hanfang-baike", "ingredients", "video", "sources"] },
+  { href: "brand.html", label: "品牌故事", keys: ["brand", "brand-origin", "brand-facts", "quality"] },
   { href: "contact.html", label: "聯絡我們", keys: ["contact", "trial"] }
 ];
 
