@@ -30,9 +30,17 @@ const fs = require('fs'), assert = require('node:assert/strict');
   assert.equal(state.links[0],'https://lin.ee/sHZW7NkR');
   assert.equal(errors.length,0);
   assert(!state.links.some(x=>x.startsWith('tel:')||x.includes('.vcf')||x.includes('~')));
-  await page.goto(base+'zheng-tong.html');await page.waitForURL('**/business-card.html');
   await page.screenshot({path:'contact-evidence/'+name+'.png',fullPage:true});
-  results.push({name,...state,officialLine:true,errors});
+  for (const suffix of ['', '?src=legacy&next=https%3A%2F%2Fexample.invalid%2F%3Fx%3Dy#contact-alias']) {
+   const target = base+'links.html'+suffix;
+   await page.goto(base+'zheng-tong.html'+suffix);
+   await page.waitForURL(target);
+   assert.equal(page.url(),target);
+   await page.getByRole('heading',{level:1,name:'仙加味',exact:true}).waitFor();
+   assert.equal(await page.locator('a.hub-primary').getAttribute('href'),'https://lin.ee/sHZW7NkR');
+  }
+  assert.equal(errors.length,0);
+  results.push({name,...state,officialLine:true,aliasVerified:true,errors});
   await browser.close();
  }
  fs.writeFileSync('contact-evidence/results.json',JSON.stringify(results,null,2));
