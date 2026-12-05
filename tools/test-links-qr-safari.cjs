@@ -16,7 +16,18 @@ async function main(){
   assert.equal(await line.isVisible(),true,'LINE CTA visible');
   assert.match(await line.innerText(),/商品詢問、訂購與商家合作/);
   assert.doesNotMatch(await line.innerText(),/試喝/,'Trial should be its own clear choice');
+  const tiles=await page.locator('.hub-grid > a').evaluateAll(nodes=>nodes.map(a=>{
+    const r=a.getBoundingClientRect();
+    return {href:a.getAttribute('href'), top:r.top, left:r.left};
+  }));
+  assert.deepEqual(tiles.map(a=>a.href),['https://lin.ee/sHZW7NkR','index.html','products.html','trial.html','choose.html']);
+  assert.ok(tiles[0].top<tiles[1].top&&tiles[1].top<tiles[3].top,'LINE remains first, followed by the requested rows');
+  assert.equal(tiles[1].top,tiles[2].top);
+  assert.equal(tiles[3].top,tiles[4].top);
+  assert.ok(tiles[1].left<tiles[2].left&&tiles[3].left<tiles[4].left);
+
   for (const [label, destination, heading] of [
+   [/產品總覽/, 'products.html', /商品總覽/],
    [/龜鹿飲試喝/, 'trial.html', /試喝/],
    [/商品怎麼選/, 'choose.html', /商品更好選/]
   ]) {
