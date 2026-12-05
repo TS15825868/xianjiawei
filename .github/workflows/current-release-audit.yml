@@ -7,6 +7,14 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'public-product-master.json'
+      - 'partner-catalog.json'
+      - 'product-*.html'
+      - 'guide.html'
+      - 'faq.html'
+      - 'ai-answers.json'
+      - 'geo-data.json'
+      - 'tools/test-portion-authority.cjs'
       - 'config/public-content-policy.json'
       - 'content/social-profile-master-v20260909.json'
       - 'tools/validate-public-service-policy.py'
@@ -84,6 +92,9 @@ jobs:
 
       - name: Validate explicit LINE trial and selection entry messages
         run: node --test tools/test-website-entry-source.cjs
+
+      - name: Verify portion guidance and public page parity
+        run: node --test tools/test-portion-authority.cjs
 
       - name: Validate current compatibility sync without committing
         run: python tools/sync-current-derived-authority.py
