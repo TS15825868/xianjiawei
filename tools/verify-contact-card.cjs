@@ -26,9 +26,14 @@ const fs = require('fs'), assert = require('node:assert/strict');
    exposedPrivateLinks:[...document.querySelectorAll('a[href]')].some(a=>{const href=a.getAttribute('href');return href.startsWith('tel:')||href.includes('.vcf')||href.includes('~')}),
    logoRatio:document.querySelector('.logo').naturalWidth/document.querySelector('.logo').naturalHeight
   }));
-  assert.equal(state.overflow,false);assert.equal(state.allVisible,true);assert.equal(state.clipped,false);assert.equal(state.images,true);assert.deepEqual(state.links,['https://lin.ee/sHZW7NkR','index.html','products.html']);
+  assert.equal(state.overflow,false);assert.equal(state.allVisible,true);assert.equal(state.clipped,false);assert.equal(state.images,true);assert.deepEqual(state.links,['https://lin.ee/sHZW7NkR','trial.html','choose.html','index.html','products.html']);
   assert.equal(await page.getByRole('heading',{level:1,name:'仙加味',exact:true}).count(),1);
   assert.equal(await page.locator('nav.hub-social a').count(),4);
+  for (const [label, dest] of [['龜鹿飲試喝','trial.html'],['商品怎麼選','choose.html']]) {
+   await page.getByRole('link',{name:new RegExp(label)}).click();
+   await page.waitForURL(base+dest);
+   await page.goto(base+'links.html');
+  }
   assert.equal(errors.length,0);
   assert.equal(state.exposedPrivateLinks,false);
   await page.screenshot({path:'contact-evidence/'+name+'.png',fullPage:true});
