@@ -1932,6 +1932,6 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 @media (max-width: 850px) {
   .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(3,minmax(0,1fr))}
 }
-@media (max-width: 370px) {
+@media (max-width: 470px) {
   .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(2,minmax(0,1fr))}
 }
