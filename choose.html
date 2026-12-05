@@ -90,6 +90,16 @@ body[data-page="choose"] .choose-current-card__spec{font-size:14px}
 body[data-page="choose"] .choose-help{flex-direction:column;align-items:stretch;padding:20px 17px}
 body[data-page="choose"] .choose-help .btn{width:100%;justify-content:center}
 }
+body[data-page="choose"] .choose-drink-compare{padding-block:16px 30px}
+body[data-page="choose"] .choose-drink-compare .section-heading{max-width:none;margin-bottom:16px}
+body[data-page="choose"] .choose-drink-compare__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body[data-page="choose"] .choose-drink-compare__item{min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid rgba(176,138,71,.38);border-radius:15px;background:#fffdf8}
+body[data-page="choose"] .choose-drink-compare__item h3{margin:0;font-size:clamp(17px,2vw,22px);color:#0b1f3b;line-height:1.45}
+body[data-page="choose"] .choose-drink-compare__item p{margin:0;color:#4e5967;line-height:1.65;font-size:15px}
+body[data-page="choose"] .choose-drink-compare__item .btn{align-self:flex-start;margin-top:auto;min-height:44px;max-width:100%;white-space:normal}
+body[data-page="choose"] .choose-drink-compare__next{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:7px}
+body[data-page="choose"] .choose-drink-compare__next a{display:inline-flex;align-items:center;min-height:44px;color:#75272d;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){body[data-page="choose"] .choose-drink-compare__grid{grid-template-columns:minmax(0,1fr);gap:9px}}
 </style></head>
 <body data-page="choose"><div class="site-header" id="site-header"></div><div id="site-menu-root"></div>
 <main class="page"><div class="brand-landscape" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div><nav aria-label="麵包屑" class="breadcrumb"><a href="index.html">首頁</a><span>›</span><span>商品怎麼選</span></nav>
@@ -100,6 +110,7 @@ body[data-page="choose"] .choose-help .btn{width:100%;justify-content:center}
     <p>偏好直接飲用、沖泡成溫熱飲，或從家常料理開始？先看生活情境，再查看正式公開商品與包裝。</p>
     <div class="choose-hero__actions">
       <a class="btn btn-primary" href="#choose-compare">先看使用方式 ↓</a>
+      <a href="#choose-drink-compare">比較龜鹿飲兩種包裝 →</a>
       <a href="products.html">直接看全系列商品 →</a>
       <a href="trial.html">第一次認識？查看龜鹿飲試喝 →</a>
     </div>
@@ -130,6 +141,29 @@ body[data-page="choose"] .choose-help .btn{width:100%;justify-content:center}
       <p>想從餐桌上的做法開始了解，可參考日常料理示例。</p>
       <span class="choose-way-card__action">查看料理示例 →</span>
     </a>
+  </div>
+</section>
+<section class="section choose-drink-compare" id="choose-drink-compare" aria-labelledby="choose-drink-heading">
+  <div class="section-heading">
+    <p class="eyebrow">兩種包裝怎麼選</p>
+    <h2 id="choose-drink-heading">龜鹿飲：30cc 與 180cc</h2>
+    <p>兩款都能直接飲用或隔水溫熱。先看單罐、單包容量，以及哪種包裝更適合你。</p>
+  </div>
+  <div class="choose-drink-compare__grid">
+    <article class="choose-drink-compare__item">
+      <h3>30cc 玻璃罐</h3>
+      <p><strong>30cc／罐</strong>。想先認識口味，或偏好小容量，可以從小玻璃罐開始。</p>
+      <a class="btn btn-outline" href="product-guilu-drink-30cc.html">看 30cc 商品介紹 →</a>
+    </article>
+    <article class="choose-drink-compare__item">
+      <h3>180cc 鋁袋</h3>
+      <p><strong>180cc／包</strong>。想選容量較大的包裝，可以看鋁袋版的使用與保存說明。</p>
+      <a class="btn btn-outline" href="product-guilu-drink-180cc.html">看 180cc 商品介紹 →</a>
+    </article>
+  </div>
+  <div class="choose-drink-compare__next">
+    <a href="trial.html">看 30cc 試喝內容與運費 →</a>
+    <a href="faq.html#faq-product-portions">看份量及使用天數試算 →</a>
   </div>
 </section>
 <section class="section choose-catalog" id="choose-live-catalog" aria-labelledby="choose-current-heading">
