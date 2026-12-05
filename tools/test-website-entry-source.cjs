@@ -25,3 +25,31 @@ test('chooser shows both drink sizes together with script-free product, trial an
   assert.match(html,/id="choose-current-filters"/);
   assert.match(html,/id="choose-current-products"/);
 });
+
+
+test('trial quote and fast handoff require prepaid delivery, not COD; structured page agrees',()=>{
+  for(const path of ['trial.html','trial-line.html']){
+    const html=read(path),view=html.split('<body')[1];
+    assert.match(view,/運費須先付款，不使用貨到付款/);
+    assert.match(view,/7-11店到店60元/);
+    assert.match(view,/郵局宅配100元/);
+    assert.match(view,/每位顧客、電話及地址限申請一次/);
+    assert.match(view,/5～7個工作天/);
+    assert.ok(view.includes('href="'+url(trial)+'"'));
+  }
+  const html=read('trial.html');
+  assert.match(html,/<h3>確認收件資料與運費<\/h3>[\s\S]*?先付運費。不使用貨到付款/);
+  assert.match(html,/收件資料及運費付款確認後安排製作/);
+  const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.match(ld.description,/運費須先付，不使用貨到付款/);
+});
+test('legacy public card alias points straight to official links and preserves query/anchor',()=>{
+  const html=read('zheng-tong.html');
+  assert.match(html,/http-equiv="refresh" content="0;url=links.html"/);
+  assert.match(html,/rel="canonical" href="https:\/\/ts15825868\.github\.io\/xianjiawei\/links\.html"/);
+  assert.match(html,/<a href="links.html">/);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  let got;
+  vm.runInNewContext(script,{location:{search:'?utm_source=card',hash:'#contact',replace:href=>{got=href}}});
+  assert.equal(got,'links.html?utm_source=card#contact');
+});
