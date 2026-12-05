@@ -14,7 +14,22 @@ async function main(){
   const line=page.locator('a.hub-primary[href="https://lin.ee/sHZW7NkR"]');
   assert.equal(await line.count(),1,'One prominent official LINE entry');
   assert.equal(await line.isVisible(),true,'LINE CTA visible');
-  assert.match(await line.innerText(),/諮詢・試喝・訂購・合作/);
+  assert.match(await line.innerText(),/商品詢問、訂購與商家合作/);
+  assert.doesNotMatch(await line.innerText(),/試喝/,'Trial should be its own clear choice');
+  for (const [label, destination, heading] of [
+   [/龜鹿飲試喝/, 'trial.html', /試喝/],
+   [/商品怎麼選/, 'choose.html', /商品更好選/]
+  ]) {
+   const shortcut=page.getByRole('link',{name:label});
+   assert.equal(await shortcut.count(),1,'Exactly one dedicated shortcut');
+   assert.equal(await shortcut.getAttribute('href'),destination);
+   await shortcut.click();
+   await page.waitForURL(new URL(destination,base).href);
+   const title=page.getByRole('heading',{level:1,name:heading});
+   await title.waitFor({state:'visible'});
+   await page.goBack({waitUntil:'domcontentloaded'});
+   assert.equal(await line.isVisible(),true,'Official LINE remains visible after using shortcuts');
+  }
   assert.equal(await page.locator('#show-line-qr,#line-qr-dialog').count(),0,'No duplicate QR dialog controls');
   const home=page.getByRole('link',{name:/官方網站/}).first();
   await home.click();
@@ -29,7 +44,7 @@ async function main(){
   assert.equal(await line.isVisible(),true,'LINE remains usable after Safari back');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   assert.ok(overflow<=2,'No horizontal overflow');
-  console.log('PASS '+engine+' iPhone direct LINE / home / back and logo contrast');
+  console.log('PASS '+engine+' iPhone LINE / trial / product chooser / home / back and logo contrast');
  }finally{await ctx.close();await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
