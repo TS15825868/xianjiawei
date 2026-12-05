@@ -21,7 +21,7 @@ const fs = require('fs'), assert = require('node:assert/strict');
    overflow:document.documentElement.scrollWidth>innerWidth,
    allVisible:[...document.querySelectorAll('.logo,h1,.hub-primary,.hub-tile')].every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&getComputedStyle(e).visibility==='visible'}),
    images:[...document.images].every(i=>i.complete&&i.naturalWidth>0),
-   links:[...document.querySelectorAll('.hub-grid a')].map(a=>a.getAttribute('href')),
+   links:[...document.querySelectorAll('.hub-grid > a')].map(a=>a.getAttribute('href')),
    clipped:[...document.querySelectorAll('.hub-grid a,h1,.tagline')].some(e=>e.scrollWidth>e.clientWidth),
    exposedPrivateLinks:[...document.querySelectorAll('a[href]')].some(a=>{const href=a.getAttribute('href');return href.startsWith('tel:')||href.includes('.vcf')||href.includes('~')}),
    logoRatio:document.querySelector('.logo').naturalWidth/document.querySelector('.logo').naturalHeight
