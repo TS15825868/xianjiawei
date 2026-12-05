@@ -35,6 +35,7 @@ def normalize_product(item,master_by):
         adjustment=source.get('usageAdjustment') or next((x for x in source['usage'][1:] if isinstance(x,str) and '調整' in x),'')
         if adjustment: out['usageAdjustment']=adjustment
         else: out.pop('usageAdjustment',None)
+    if source.get('storage'): out['storage']=list(source['storage'])
     if source.get('usageTiming'): out['usageTiming']=source['usageTiming']
     if source.get('detail'): out['detailUnitApprox']=source['detail']
     return out
