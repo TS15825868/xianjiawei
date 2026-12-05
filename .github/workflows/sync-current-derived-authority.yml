@@ -129,7 +129,7 @@ jobs:
           python tools/validate-public-boundary-v20260808.py
           python tools/validate-public-customer-pages-v20260809.py
           python tools/validate_public_aio_seo.py
-          python tools/validate-post-bank-current-authority-v20260809.py
+          python tools/validate-public-publishing-boundary.py
 
       - name: Commit synchronized derived outputs
         shell: bash

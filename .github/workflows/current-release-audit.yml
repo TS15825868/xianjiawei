@@ -80,11 +80,10 @@ jobs:
           python tools/validate_public_aio_seo.py
           python tools/validate-site-release.py
 
-      - name: Validate publishing center current authority
+      - name: Validate public publishing boundary
         run: |
           set -euo pipefail
-          python tools/validate-post-bank-current-authority-v20260809.py
-          python tools/validate-publishing-content-match-v20260809.py
+          python tools/validate-public-publishing-boundary.py
 
       - name: Check current runtime syntax
         run: |

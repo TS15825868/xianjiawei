@@ -17,11 +17,8 @@
     'POST-WEATHER-TEMP':{path:COMPAT+'temperature-coat.webp',alt:'早晚溫差明顯時攜帶薄外套的仙加味生活情境',source:'相容生活素材｜temperature-coat｜發布前需即時天氣確認',status:'live-check-required'},
     'POST-WEATHER-RAIN':{path:COMPAT+'rainy-home.webp',alt:'下雨天回到室內收傘並喝溫水的仙加味生活情境',source:'相容生活素材｜rainy-home｜發布前需即時天氣確認',status:'live-check-required'}
   });
-  const WEATHER_COPY=Object.freeze({
-    'POST-WEATHER-HOT':'天氣悶熱、準備外出時，水壺記得帶著，依活動狀況補充水分。仙加味想提醒的不是多做多少，而是讓日常安排保持清楚、順手。',
-    'POST-WEATHER-TEMP':'早晚溫差比較明顯時，出門前可以多帶一件薄外套。仙加味把這種小小的準備也看成生活節奏的一部分。',
-    'POST-WEATHER-RAIN':'下雨天回到室內，先收好雨傘、喝口溫水，再整理手邊的事。仙加味想把補養放進這種實際生活情境裡，讓節奏自然一點。'
-  });
+  // Public code carries rules only; the actual draft body stays private.
+  const WEATHER_REQUIRED=new Set(['POST-WEATHER-HOT','POST-WEATHER-TEMP','POST-WEATHER-RAIN']);
   const KEEP_NEEDS_GENERATION=new Set(['POST-PRODUCT-OVERVIEW','POST-CHOOSE','POST-COMBO','POST-GUIDE','POST-CHOOSE-BY-HABIT']);
 
   function fix(post){
@@ -34,7 +31,7 @@
     if(media&&String(post.image_status||'')!=='approved-existing-pending-copy-review'){
       out={...out,status:'pending_review',image_asset_id:`v18-current-${String(post.id).toLowerCase()}`,image_url:url(media.path),image_alt:media.alt,image_source:media.source,image_status:media.status,candidate_generated:false,candidate_generation_mode:'existing-compatible-lifestyle-media-current-review',owner_review_required:true,approval_required:true,publish_allowed:false,schedule_enabled:false,scheduled_at:null,auto_approve:false,auto_schedule:false,auto_publish:false,image_review_reason:'這是既有相容生活情境候選，不是最新權威本身；必須依目前文案、季節、環境、冷熱、小老闆與16項規則重新審核後才能核准。'};
     }
-    if(WEATHER_COPY[out.id])out={...out,copy:WEATHER_COPY[out.id],live_check_required:true,image_status:'live-check-required',weather_review_required:true,weather_review_max_age_hours:12,publish_allowed:false,schedule_enabled:false,auto_schedule:false,auto_publish:false};
+    if(WEATHER_REQUIRED.has(out.id))out={...out,live_check_required:true,image_status:'live-check-required',weather_review_required:true,weather_review_max_age_hours:12,publish_allowed:false,schedule_enabled:false,auto_schedule:false,auto_publish:false};
     return out;
   }
   function countDuplicateLifestyle(posts){
@@ -57,6 +54,6 @@
       const headers=new Headers(response.headers);headers.set('content-type','application/json; charset=utf-8');headers.set('cache-control','no-store');headers.set('x-xianjiawei-post-bank-semantic-media',VERSION);return new Response(JSON.stringify(merged),{status:response.status,statusText:response.statusText,headers});
     }catch{return response;}
   };
-  window.XJWPostBankV18=Object.freeze({version:VERSION,media:MEDIA,weatherCopy:WEATHER_COPY,keepNeedsGeneration:[...KEEP_NEEDS_GENERATION],fix,countDuplicateLifestyle});
+  window.XJWPostBankV18=Object.freeze({version:VERSION,media:MEDIA,weatherRequired:[...WEATHER_REQUIRED],keepNeedsGeneration:[...KEEP_NEEDS_GENERATION],fix,countDuplicateLifestyle});
 })();
 
