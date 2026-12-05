@@ -1,11 +1,25 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const read=p=>fs.readFileSync(p,'utf8');const trial="我從仙加味官網試喝頁進來，想申請龜鹿飲30cc試喝組。",choose="我從仙加味官網怎麼選頁面進來，想請你幫我比較產品。";const url=t=>'https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent(t);
+function visibleInternalLinkText(html, expectedHref) {
+  return [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+    .filter(([,attrs])=>{
+      const link=attrs.match(/(?:^|\s)href\s*=\s*(["'])([^"']*)\1/i)?.[2];
+      return link===expectedHref && !/(?:^|\s)hidden(?:\s|=|$)|aria-hidden\s*=\s*["']true["']|display\s*:\s*none/i.test(attrs);
+    })
+    .map(([,attrs,body])=>body.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|\u00a0/gi,' ').replace(/\s+/g,' ').trim())
+    .filter(Boolean);
+}
+function labels30ccTrial(text) {
+  const visible=text.replace(/\s+/g,'');
+  return /(?:^|[^0-9])30cc/i.test(visible) && /試喝/.test(visible) && !/(?:^|[^0-9])180cc/i.test(visible);
+}
+
 test('website core supplies exact trial/choose messages accepted by LINE PR 159',()=>{const s=read('site-core-v410.js');const start=s.indexOf('function normalizeLineMessage('),end=s.indexOf('function buildShell()',start);const c={getLineId:()=> '@762jybnm'};vm.runInNewContext(s.slice(start,end)+'\nthis.message=pageLineMessage;this.link=buildLineAutoLink;',c);for(const [k,v] of [['trial',trial],['choose',choose]]){assert.equal(c.message(k),v);assert.equal(c.link(v),url(v));}assert.equal(c.link('申請試喝'),url('申請試喝'));});
 test('static trial and choose links preserve source even without JS; product inquiry unchanged',()=>{const t=read('trial.html'),c=read('choose.html');assert.equal(t.split('data-line-message="'+trial+'" href="'+url(trial)+'"').length-1,2);assert(c.includes('data-line-message="'+choose+'" href="'+url(choose)+'"'));for(const v of ['30cc玻璃罐','180cc鋁袋'])assert(t.includes('data-line-message="我想了解龜鹿飲'+v+'的價格與目前方案。"'));assert(t.includes('3罐試喝品免費，運費自付'));});
 test('trial bridge auto and manual destination are identical, no client personal fields',()=>{const t=read('trial-line.html');assert(t.includes("const target='"+url(trial)+"';"));assert(t.includes('id="line" class="btn" href="'+url(trial)+'"'));assert(t.includes('noindex,follow'));assert(!url(trial).includes('utm_'));});
 
 test('voluntary referral entry preserves exact explicit self-report and ordinary trial links',()=>{const t=read('trial.html');const referral='我是經親友介紹認識仙加味，想申請龜鹿飲30cc試喝組。';assert.equal(t.split('data-line-message="'+referral+'" href="'+url(referral)+'"').length-1,1);assert.equal(t.split('data-line-message="'+trial+'" href="'+url(trial)+'"').length-1,2);assert(t.includes('若您是經親友介紹認識仙加味'));assert(t.includes('每位顧客、電話及地址限申請一次'));assert(t.includes('readonly value="https://ts15825868.github.io/xianjiawei/trial.html"'));assert(read('sitemap.xml').includes('trial.html</loc><lastmod>2026-11-19</lastmod>'));});
 
-test('B2B and contact entry retain explicit self-report without Javascript; product pages link trial terms',()=>{const b2b='我從仙加味官網合作頁進來，想進行商家合作。',contact='我從仙加味官網聯絡頁進來，想詢問產品、規格、使用方式或購買配送。',home='我從仙加味官網進來，想詢問產品、試喝、購買或合作。';const c=read('contact.html'),h=read('index.html');assert(c.includes('data-b2b-inquiry href="'+url(b2b)+'"'));assert(c.includes('data-line-message="'+contact+'" href="'+url(contact)+'"'));assert(h.includes('data-line-message="'+home+'" href="'+url(home)+'"'));for(const p of ['product-guilu-drink-30cc.html','product-guilu-drink-180cc.html']){assert(read(p).includes('href="trial.html">先了解30cc試喝組'));assert(read('sitemap.xml').includes(p+'</loc><lastmod>2026-11-19</lastmod>'));}assert(c.includes('也可直接輸入「商家合作」'));});
+test('B2B and contact entry retain explicit self-report without Javascript; product pages link trial terms',()=>{const b2b='我從仙加味官網合作頁進來，想進行商家合作。',contact='我從仙加味官網聯絡頁進來，想詢問產品、規格、使用方式或購買配送。',home='我從仙加味官網進來，想詢問產品、試喝、購買或合作。';const c=read('contact.html'),h=read('index.html');assert(c.includes('data-b2b-inquiry href="'+url(b2b)+'"'));assert(c.includes('data-line-message="'+contact+'" href="'+url(contact)+'"'));assert(h.includes('data-line-message="'+home+'" href="'+url(home)+'"'));for(const p of ['product-guilu-drink-30cc.html','product-guilu-drink-180cc.html']){assert.ok(visibleInternalLinkText(read(p),'trial.html').some(labels30ccTrial),p+' must visibly link to the 30cc trial, not an 180cc trial');assert(read('sitemap.xml').includes(p+'</loc><lastmod>2026-11-19</lastmod>'));}assert(c.includes('也可直接輸入「商家合作」'));});
 
 test('four product pages preserve exact opt-in source with or without script, without changing product or trial details',()=>{for(const [label,path,original] of [["龜鹿膏","product-guilu-gao.html","我想了解龜鹿膏100g的使用與購買方式。"],["龜鹿飲30cc玻璃罐","product-guilu-drink-30cc.html","我想了解龜鹿飲30cc玻璃罐的使用、交期與購買方式。"],["龜鹿飲180cc鋁袋","product-guilu-drink-180cc.html","我想了解龜鹿飲180cc鋁袋的使用、交期與購買方式。"],["鹿茸粉","product-luerong-fen.html","我想了解鹿茸粉75g的使用與購買方式。"]]){const msg='我從仙加味官網'+label+'商品頁進來，'+original;const page=read(path);assert.equal(page.split('data-line-message="'+msg+'"').length-1,2);assert.equal(page.split('href="'+url(msg)+'"').length-1,2);assert(read('sitemap.xml').includes(path+'</loc><lastmod>2026-11-19</lastmod>'));}});
 
@@ -20,8 +34,45 @@ test('chooser shows both drink sizes together with script-free product, trial an
   assert.match(html,/<a href="#choose-drink-compare">比較龜鹿飲兩種包裝/);
   assert.match(comparison,/<h3>30cc 玻璃罐<\/h3>[\s\S]*?<strong>30cc／罐<\/strong>[\s\S]*?href="product-guilu-drink-30cc.html"/);
   assert.match(comparison,/<h3>180cc 鋁袋<\/h3>[\s\S]*?<strong>180cc／包<\/strong>[\s\S]*?href="product-guilu-drink-180cc.html"/);
-  assert.match(comparison,/href="trial.html">看 30cc 試喝內容與運費/);
+  assert.ok(visibleInternalLinkText(comparison,'trial.html').some(label=>labels30ccTrial(label)&&label.includes('運費')),'the comparison must visibly link to 30cc trial conditions and shipping fees');
   assert.match(comparison,/href="faq.html#faq-product-portions"/);
   assert.match(html,/id="choose-current-filters"/);
   assert.match(html,/id="choose-current-products"/);
+});
+
+
+test('trial quote and fast handoff require prepaid delivery, not COD; structured page agrees',()=>{
+  for(const path of ['trial.html','trial-line.html']){
+    const html=read(path),view=html.split('<body')[1];
+    assert.match(view,/運費須先付款，不使用貨到付款/);
+    assert.match(view,/7-11店到店60元/);
+    assert.match(view,/郵局宅配100元/);
+    assert.match(view,/每位顧客、電話及地址限申請一次/);
+    assert.match(view,/5～7個工作天/);
+    assert.ok(view.includes('href="'+url(trial)+'"'));
+  }
+  const html=read('trial.html');
+  assert.match(html,/<h3>確認收件資料與運費<\/h3>[\s\S]*?先付運費。不使用貨到付款/);
+  assert.match(html,/收件資料及運費付款確認後安排製作/);
+  const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.match(ld.description,/運費須先付，不使用貨到付款/);
+});
+test('legacy public card alias points straight to official links and preserves query/anchor',()=>{
+  const html=read('zheng-tong.html');
+  assert.match(html,/http-equiv="refresh" content="0;url=links.html"/);
+  assert.match(html,/rel="canonical" href="https:\/\/ts15825868\.github\.io\/xianjiawei\/links\.html"/);
+  assert.match(html,/<a href="links.html">/);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  let got;
+  vm.runInNewContext(script,{location:{search:'?utm_source=card',hash:'#contact',replace:href=>{got=href}}});
+  assert.equal(got,'links.html?utm_source=card#contact');
+});
+
+
+test('trial link source guard rejects lookalike destinations and 180cc trial labels',()=>{
+  const html='<a href="trial.html?wrong=1">30cc 試喝</a><a hidden href="trial.html">30cc 試喝</a><a href="trial.html">180cc 試喝</a><a href="trial.html">試喝僅限 <strong>30cc</strong> 玻璃罐</a>';
+  const labels=visibleInternalLinkText(html,'trial.html');
+  assert.deepEqual(labels,['180cc 試喝','試喝僅限 30cc 玻璃罐']);
+  assert.deepEqual(labels.filter(labels30ccTrial),['試喝僅限 30cc 玻璃罐']);
+  assert.equal(labels30ccTrial('30cc 或 180cc 都能試喝'),false);
 });
