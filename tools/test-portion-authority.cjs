@@ -8,7 +8,8 @@ test('portion links find the expanded answer in Use and Storage, with no script 
  assert.ok(use);
  assert.match(use,/<details id="faq-product-portions" open>/);
  assert.equal((faq.match(/id="faq-product-portions"/g)||[]).length,1);
- assert.match(faq,/<a href="#faq-product-portions">看份量試算/);
+ assert.equal((faq.match(/href="#faq-product-portions"/g)||[]).length,1,"FAQ only needs one on-page portion shortcut");
+ assert.match(faq,/<a href="#faq-product-portions"><span>份量試算<\/span>/);
  for(const path of ['guide.html','choose.html'])assert.match(fs.readFileSync(path,'utf8'),/href="faq\.html#faq-product-portions"/,path);
 });
 
