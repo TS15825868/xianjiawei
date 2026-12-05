@@ -48,12 +48,16 @@
       "usagePrimary": "食用時間可依個人使用習慣與作息時間安排",
       "usage": [
         "食用時間可依個人使用習慣與作息時間安排",
-        "初次可先從半匙開始",
-        "可直接取用或以溫熱水化開"
+        "一般每次取約一顆玻璃小彈珠大小，依產品標示及個人飲食習慣適量調整",
+        "第一次嘗試或還不熟悉味道時，可先少量食用。",
+        "可直接食用，或加入約100～300mL溫熱水化開；水量越多口感越清淡",
+        "日常可每日一次，亦可依標示及個人習慣安排早上、下午各一次",
+        "100g／罐，使用次數與天數依實際取用量及頻率而異，非開封保存期限"
       ],
       "page": "product-guilu-gao.html",
       "approvedProductImage": "https://ts15825868.github.io/xianjiawei/images/customer-display-v20260812/guilu-gao.avif?v=20260814-product-modal-media-v3",
-      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/01_guilu-gao-100g-dm.jpg?v=20260814-product-modal-media-v3"
+      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/01_guilu-gao-100g-dm.jpg?v=20260814-product-modal-media-v3",
+      "usageAdjustment": "一般每次取約一顆玻璃小彈珠大小，依產品標示及個人飲食習慣適量調整"
     },
     {
       "id": "guilu-drink-30",
@@ -75,13 +79,18 @@
       "usageTiming": "飲用時間可依個人使用習慣與作息時間安排",
       "usage": [
         "每日 1～2 罐，可依個人需求調整",
+        "可依個人需求調整",
         "可隔水加熱或溫熱飲用",
-        "避免冰飲"
+        "避免冰飲",
+        "第一次嘗試或還不熟悉味道時，可先少量食用。",
+        "以每次一罐計，11罐共11次；每天1罐為11天，每天2罐為5整天另1罐",
+        "開罐後請儘速飲用完畢"
       ],
       "fulfillment": "接單後製作，約5～7個工作天出貨",
       "page": "product-guilu-drink-30cc.html",
       "approvedProductImage": "https://ts15825868.github.io/xianjiawei/images/customer-display-v20260812/guilu-drink-30cc.avif?v=20260814-product-modal-media-v3",
-      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/02_guilu-drink-30cc-dm-official-v20260814.jpg?v=20260814-product-modal-media-v3"
+      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/02_guilu-drink-30cc-dm-official-v20260814.jpg?v=20260814-product-modal-media-v3",
+      "usageAdjustment": "可依個人需求調整"
     },
     {
       "id": "guilu-drink-180",
@@ -104,7 +113,10 @@
       "usage": [
         "每日一包",
         "可隔水加熱或溫熱飲用",
-        "避免冰飲"
+        "避免冰飲",
+        "第一次嘗試或還不熟悉味道時，可先少量食用。",
+        "一包為一天的份量，可一次飲用或當日分兩次；開封後請儘速飲用完畢",
+        "11包若每日一包為11天；每包分兩次則共22次"
       ],
       "fulfillment": "接單後製作，約5～7個工作天出貨",
       "page": "product-guilu-drink-180cc.html",
@@ -122,7 +134,16 @@
       ],
       "page": "product-luerong-fen.html",
       "approvedProductImage": "https://ts15825868.github.io/xianjiawei/images/customer-display-v20260812/luerong-fen.avif?v=20260814-product-modal-media-v3",
-      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/04_luerong-fen-75g-dm.jpg?v=20260814-product-modal-media-v3"
+      "approvedDm": "https://ts15825868.github.io/xianjiawei/images/dm-final/04_luerong-fen-75g-dm.jpg?v=20260814-product-modal-media-v3",
+      "usage": [
+        "使用時間可依個人使用習慣與作息時間安排",
+        "第一次嘗試或還不熟悉味道時，可先少量食用。",
+        "依個人習慣及包裝標示取適量",
+        "加入溫開水、牛奶、豆漿或其他飲品攪拌均勻，可依飲品量調整濃淡",
+        "75g／罐，使用次數與天數依實際取用量及頻率而異"
+      ],
+      "usagePrimary": "使用時間可依個人使用習慣與作息時間安排",
+      "usageAdjustment": "加入溫開水、牛奶、豆漿或其他飲品攪拌均勻，可依飲品量調整濃淡"
     }
   ],
   "fulfillmentPolicy": {
