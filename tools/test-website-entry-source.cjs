@@ -99,3 +99,14 @@ test('homepage and own product pages expose one shortcut per customer task',()=>
     }
   }
 });
+
+test('FAQ is a distinct menu destination and not a secondary trial link',()=>{
+  const core=read('site-core-v410.js'), faq=read('faq.html'), knowledge=read('knowledge.html');
+  assert.match(core,/\{ href: "faq.html", label: "常見問題", keys: \["faq"\] \}/);
+  assert.doesNotMatch(core,/href: "knowledge.html"[^\n]+"faq"/);
+  assert.match(faq,/<h1>常見問題<\/h1>/);
+  assert.match(faq,/<details[^>]+id="faq-product-portions"/);
+  assert.doesNotMatch(faq,/<nav class="breadcrumb"[^\n]+knowledge\.html/);
+  assert.deepEqual(visibleInternalLinkText(knowledge,'faq.html'),['查看全部問答']);
+  assert.deepEqual(visibleInternalLinkText(knowledge,'trial.html'),['看試喝方式']);
+});
