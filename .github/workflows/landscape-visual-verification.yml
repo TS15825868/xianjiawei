@@ -3,12 +3,15 @@ on:
   push:
     branches: [main, visual-landscape-20261008]
     paths: ['**/*.html', '**/*.css', '**/*.js', '**/*.cjs', 'images/**', '.github/workflows/landscape-visual-verification.yml']
+  pull_request:
+    branches: [main]
+    paths: ['**/*.html', '**/*.css', '**/*.js', '**/*.cjs', 'images/**', '.github/workflows/landscape-visual-verification.yml']
   workflow_dispatch:
 permissions:
   contents: read
 
 concurrency:
-  group: xianjiawei-landscape-visual-verification
+  group: xianjiawei-landscape-visual-verification-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
