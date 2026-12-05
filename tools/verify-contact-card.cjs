@@ -15,25 +15,26 @@ const fs = require('fs'), assert = require('node:assert/strict');
   const browser=await type.launch();
   const page=await browser.newPage(config);
   const errors=[];page.on('pageerror', e=>errors.push(e.message));
-  const response=await page.goto(base+'business-card.html');
+  const response=await page.goto(base+'links.html');
   assert.equal(response.status(),200);await page.locator('.logo').waitFor();await page.waitForLoadState('networkidle');
   const state=await page.evaluate(()=>({
    overflow:document.documentElement.scrollWidth>innerWidth,
-   verticalOverflow:document.documentElement.scrollHeight>innerHeight+1,
-   allVisible:[...document.querySelectorAll('.logo,h1,.actions,.detail')].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}),
+   allVisible:[...document.querySelectorAll('.logo,h1,.hub-primary,.hub-tile')].every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&getComputedStyle(e).visibility==='visible'}),
    images:[...document.images].every(i=>i.complete&&i.naturalWidth>0),
-   links:[...document.querySelectorAll('.action')].map(a=>a.getAttribute('href')),
-   clipped:[...document.querySelectorAll('.action,h1,.role')].some(e=>e.scrollWidth>e.clientWidth),
+   links:[...document.querySelectorAll('.hub-grid a')].map(a=>a.getAttribute('href')),
+   clipped:[...document.querySelectorAll('.hub-grid a,h1,.tagline')].some(e=>e.scrollWidth>e.clientWidth),
+   exposedPrivateLinks:[...document.querySelectorAll('a[href]')].some(a=>{const href=a.getAttribute('href');return href.startsWith('tel:')||href.includes('.vcf')||href.includes('~')}),
    logoRatio:document.querySelector('.logo').naturalWidth/document.querySelector('.logo').naturalHeight
   }));
-  assert.equal(state.overflow,false);assert.equal(state.verticalOverflow,false);assert.equal(state.allVisible,true);assert.equal(state.clipped,false);assert.equal(state.images,true);assert.equal(state.links.length,3);
-  assert.equal(state.links[0],'https://lin.ee/sHZW7NkR');
+  assert.equal(state.overflow,false);assert.equal(state.allVisible,true);assert.equal(state.clipped,false);assert.equal(state.images,true);assert.deepEqual(state.links,['https://lin.ee/sHZW7NkR','index.html','products.html']);
+  assert.equal(await page.getByRole('heading',{level:1,name:'仙加味',exact:true}).count(),1);
+  assert.equal(await page.locator('nav.hub-social a').count(),4);
   assert.equal(errors.length,0);
-  assert(!state.links.some(x=>x.startsWith('tel:')||x.includes('.vcf')||x.includes('~')));
+  assert.equal(state.exposedPrivateLinks,false);
   await page.screenshot({path:'contact-evidence/'+name+'.png',fullPage:true});
-  for (const suffix of ['', '?src=legacy&next=https%3A%2F%2Fexample.invalid%2F%3Fx%3Dy#contact-alias']) {
+  for (const alias of ['business-card.html','zheng-tong.html']) for (const suffix of ['', '?src=legacy&next=https%3A%2F%2Fexample.invalid%2F%3Fx%3Dy#contact-alias']) {
    const target = base+'links.html'+suffix;
-   await page.goto(base+'zheng-tong.html'+suffix);
+   await page.goto(base+alias+suffix);
    await page.waitForURL(target);
    assert.equal(page.url(),target);
    await page.getByRole('heading',{level:1,name:'仙加味',exact:true}).waitFor();
