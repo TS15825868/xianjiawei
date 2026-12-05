@@ -2,13 +2,16 @@ name: Personal contact card verification
 on:
   push:
     branches: [main]
-    paths: ['business-card*', 'zheng-tong*', 'images/contact/**', 'tools/verify-contact-card.cjs', '.github/workflows/contact-card-verification.yml']
+    paths: ['business-card*', 'zheng-tong*', 'links.html', 'images/contact/**', 'tools/verify-contact-card.cjs', '.github/workflows/contact-card-verification.yml']
+  pull_request:
+    branches: [main]
+    paths: ['business-card*', 'zheng-tong*', 'links.html', 'images/contact/**', 'tools/verify-contact-card.cjs', '.github/workflows/contact-card-verification.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
