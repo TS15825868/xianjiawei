@@ -11,3 +11,17 @@ test('four product pages preserve exact opt-in source with or without script, wi
 
 
 test('homepage four starting points retain existing destinations and disclose trial shipping at entry',()=>{const html=read('index.html');const quick=html.match(/<section class="section home-choice-section" id="home-quick-start"[\s\S]*?<\/section>/)?.[0];assert.ok(quick);const actual=[...quick.matchAll(/<a class="home-quick-entry[^"]*" href="([^"]+)">/g)].map(x=>x[1]);assert.deepEqual(actual,['trial.html','choose.html','knowledge.html','faq.html']);assert.match(quick,/3 罐試喝品免費，運費自付/);assert.match(html,/@media\(max-width:760px\)\s*\{\s*body\[data-page="home"\] #home-quick-start \.home-quick-entry-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);assert.match(html,/#home-quick-start \.home-quick-entry\{min-height:70px/);assert.ok(html.includes('id="home-product-carousel"'));assert.ok(html.includes('data-line-message="我從仙加味官網進來，想詢問產品、試喝、購買或合作。"'));});
+
+
+test('chooser shows both drink sizes together with script-free product, trial and portion routes',()=>{
+  const html=read('choose.html');
+  const comparison=html.match(/<section class="section choose-drink-compare" id="choose-drink-compare"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(comparison);
+  assert.match(html,/<a href="#choose-drink-compare">比較龜鹿飲兩種包裝/);
+  assert.match(comparison,/<h3>30cc 玻璃罐<\/h3>[\s\S]*?<strong>30cc／罐<\/strong>[\s\S]*?href="product-guilu-drink-30cc.html"/);
+  assert.match(comparison,/<h3>180cc 鋁袋<\/h3>[\s\S]*?<strong>180cc／包<\/strong>[\s\S]*?href="product-guilu-drink-180cc.html"/);
+  assert.match(comparison,/href="trial.html">看 30cc 試喝內容與運費/);
+  assert.match(comparison,/href="faq.html#faq-product-portions"/);
+  assert.match(html,/id="choose-current-filters"/);
+  assert.match(html,/id="choose-current-products"/);
+});
