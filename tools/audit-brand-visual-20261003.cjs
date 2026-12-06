@@ -9,11 +9,13 @@ const sitemap=fs.readFileSync('sitemap.xml','utf8');
 const pages=[...sitemap.matchAll(/<loc>https:\/\/ts15825868\.github\.io\/xianjiawei\/([^<]+\.html)<\/loc>/g)].map(m=>m[1]);
 // Each page can intentionally use its own cache token. Compare against the same
 // page in this release, not the homepage's tokens.
+function sharedStylesheets(html){return [...html.matchAll(/<link\b[^>]*\bhref=["'](site\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(m=>m[1]);}
+function hasOneVersionedStylesheet(urls){return urls.length===1&&/^site\.css\?v=[A-Za-z0-9._-]+$/.test(urls[0]);}
 const expectedAssets=new Map(pages.filter(file=>file!=='links.html').map(file=>{
   const raw=fs.readFileSync(file,'utf8');
-  const css=[...raw.matchAll(/<link\b[^>]*\bhref=["'](site\.css\?v=[A-Za-z0-9._-]+)["'][^>]*>/gi)].map(m=>m[1]);
+  const css=sharedStylesheets(raw);
   const js=[...raw.matchAll(/<script\b[^>]*\bsrc=["'](site\.js\?v=[A-Za-z0-9._-]+)["'][^>]*>/gi)].map(m=>m[1]);
-  if(css.length!==1||js.length!==1)throw new Error(file+': expected one versioned shared stylesheet and runtime');
+  if(!hasOneVersionedStylesheet(css)||js.length!==1)throw new Error(file+': expected one versioned shared stylesheet and runtime');
   return [file,{css:css[0],js:js[0]}];
 }));
 const visualPages=new Set(['links.html','index.html','products.html','product-guilu-gao.html','brand.html','guide.html','faq.html','contact.html','choose.html','trial.html','recipes.html','knowledge.html','why-guilu.html']);
@@ -120,5 +122,5 @@ if(!coreRaw.includes('querySelectorAll("[data-line-message]")'))failures.push({f
 if(/line-qr-official\.png[^>]+loading="eager"/.test(coreRaw))failures.push({file:'site-core-v410.js',error:'footer LINE QR must lazy-load'});
 for(const file of ['product-guilu-gao.html','product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-luerong-fen.html']){const html=fs.readFileSync(file,'utf8');if(!html.includes('"@type":"BreadcrumbList"'))failures.push({file,error:'BreadcrumbList missing'});}
 for(const file of ['product-guilu-tangkuai.html','product-guilu-jiao.html']){const html=fs.readFileSync(file,'utf8');if(!/noindex/i.test(html)||/"@type"\s*:\s*"Product"/.test(html))failures.push({file,error:'retired product must remain a non-public noindex tombstone'});}
-const trialLine=fs.readFileSync('trial-line.html','utf8');if(!trialLine.includes(expectedBrandCss)||!trialLine.includes('data-page="trial-line"')||!trialLine.includes('site.webmanifest?v=20261003')||!trialLine.includes('apple-mobile-web-app-title" content="仙加味"')||!trialLine.includes('images/trial/trial-poster-small-boss-official-v20260814.jpg')||!trialLine.includes('https://line.me/R/oaMessage/%40762jybnm/'))failures.push({error:'trial-line redirect bridge invalid'});
+const trialLine=fs.readFileSync('trial-line.html','utf8');if(!hasOneVersionedStylesheet(sharedStylesheets(trialLine))||!trialLine.includes('data-page="trial-line"')||!trialLine.includes('site.webmanifest?v=20261003')||!trialLine.includes('apple-mobile-web-app-title" content="仙加味"')||!trialLine.includes('images/trial/trial-poster-small-boss-official-v20260814.jpg')||!trialLine.includes('https://line.me/R/oaMessage/%40762jybnm/'))failures.push({error:'trial-line redirect bridge invalid'});
 const m=JSON.parse(fs.readFileSync('site.webmanifest'));const lm=JSON.parse(fs.readFileSync('links.webmanifest'));if(m.name!=='仙加味'||m.short_name!=='仙加味'||m.id!=='./'||m.start_url!=='./index.html'||!m.icons.some(x=>x.purpose==='maskable'))failures.push({error:'site manifest invalid',manifest:m});if(lm.name!=='仙加味'||lm.short_name!=='仙加味'||lm.id!=='./links.html'||lm.start_url!=='./links.html'||!lm.icons.some(x=>x.purpose==='maskable'))failures.push({error:'links manifest invalid',manifest:lm});fs.writeFileSync(out+'/report.json',JSON.stringify({base,pages,checks,manifests:{site:m,links:lm},failures},null,2));console.log(JSON.stringify({checks:checks.length,failures},null,2));if(failures.length)process.exit(1);})().catch(e=>{console.error(e);process.exit(1)});
