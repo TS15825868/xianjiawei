@@ -123,3 +123,18 @@ test('guide puts six product types first with separate storage and still points 
   assert.match(s,/100～300mL溫熱水/);
   assert.match(s,/每份 3 公克不是建議食用量/);
 });
+
+test('all knowledge pages expose the same ordered section nav and only mark the current page',()=>{
+  const pages=['knowledge','guide','recipes','why-guilu','hanfang-baike','ingredients','video','sources'];
+  for(const name of pages){
+    const s=read(name+'.html');
+    const nav=s.match(/<nav class="knowledge-section-nav"[^>]*>[\s\S]*?<\/nav>/g);
+    assert.equal(nav?.length,1,name);
+    assert.deepEqual([...nav[0].matchAll(/href="([^"]+)"/g)].map(x=>x[1]),pages.map(x=>x+'.html'),name);
+    assert.deepEqual([...nav[0].matchAll(/<a href="([^"]+)"[^>]*aria-current="page"/g)].map(x=>x[1]),[name+'.html'],name);
+    assert.match(s,/<main[^>]+xjw-knowledge-series/);
+    assert.doesNotMatch(s,/<div class="xjw-page-map__back"><a href="knowledge.html">回知識專區<\/a>/);
+  }
+  assert.match(read('knowledge.html'),/id="knowledge-library"/);
+  assert.match(read('faq.html'),/<h1>常見問題<\/h1>/); // FAQ keeps its own global menu entry.
+});
