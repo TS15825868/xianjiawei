@@ -1880,7 +1880,7 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
   .xjw-layout-cards > .section > .grid {grid-template-columns: minmax(0, 1fr); gap: 12px}
 }
 
-/* One reading shell for the knowledge landing page and the five linked topics. */
+/* One reading shell for all eight knowledge pages. */
 .xjw-knowledge-series > :is(.breadcrumb,.knowledge-section-nav,.xjw-knowledge-hero,.xjw-page-map) {
   box-sizing: border-box;
   width: min(70rem, calc(100% - 2 * clamp(14px, 4vw, 32px)));
@@ -1889,7 +1889,7 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 .xjw-knowledge-series > .breadcrumb {padding-inline: 0; margin-block: 12px 8px}
 .xjw-knowledge-series > .knowledge-section-nav {
   display: grid;
-  grid-template-columns: repeat(6,minmax(0,1fr));
+  grid-template-columns: repeat(8,minmax(0,1fr));
   gap: 6px;
   margin-block: 0 10px;
   padding: 7px;
@@ -1929,8 +1929,8 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 .xjw-knowledge-series > .xjw-knowledge-hero h1 {max-width: none; text-wrap: balance}
 .xjw-knowledge-series > .xjw-knowledge-hero .hero-actions {gap: 8px 12px}
 .xjw-knowledge-series > :is(#knowledge-start,#knowledge-library) {scroll-margin-top: clamp(78px, 11dvh, 130px)}
-@media (max-width: 850px) {
-  .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(3,minmax(0,1fr))}
+@media (max-width: 1120px) {
+  .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(4,minmax(0,1fr))}
 }
 @media (max-width: 470px) {
   .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(2,minmax(0,1fr))}
