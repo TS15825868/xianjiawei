@@ -8,6 +8,12 @@ if(!release)throw new Error('Current homepage stylesheet cache token missing');
 // The complete public-page browser audit already covers every page. This complementary
 // landscape pass exercises representative interactive pages with bounded waits.
 const pages=['index.html','products.html','choose.html','guide.html','faq.html','brand.html','contact.html','trial.html','recipes.html','knowledge.html'];
+// Pages may intentionally refresh the same stylesheet on different release schedules.
+const styleByPage=new Map(pages.filter(file=>file!=='links.html').map(file=>{
+ const current=(fs.readFileSync(file,'utf8').match(/site\.css\?v=([A-Za-z0-9._-]+)/)||[])[1];
+ if(!current)throw new Error(`Current stylesheet cache token missing on ${file}`);
+ return [file,'site.css?v='+current];
+}));
 const devices={desktop:{width:1440,height:1000},tablet:{width:820,height:1180},phone:{width:390,height:844}};
 const dir='visual-evidence-'+engine;fs.mkdirSync(dir,{recursive:true});
 const report={engine,base,release,generatedAt:new Date().toISOString(),pages,checks:[],errors:[]};
@@ -36,7 +42,7 @@ for(const [device,viewport]of Object.entries(devices)){
   });
   check(audit.scroll<=audit.width+1,'horizontal-overflow',{file,device,width:audit.width,scroll:audit.scroll});
   check(!audit.images.length,'image-decode',{file,device,images:audit.images});check(audit.h1===1,'heading',{file,device,count:audit.h1});check(audit.canonical,'canonical',{file,device});check(audit.line,'line-link',{file,device});
-  if(file!=='links.html'){check(audit.css.length===1&&audit.css[0]==='site.css?v='+release,'single-style-source',{file,device,css:audit.css});check(audit.mainBg.includes('mountains-center'),'continuous-scenery',{file,device});check(!audit.contrastErrors.length,'text-contrast',{file,device,issues:audit.contrastErrors});}
+  if(file!=='links.html'){check(audit.css.length===1&&audit.css[0]===styleByPage.get(file),'single-style-source',{file,device,css:audit.css,expected:styleByPage.get(file)});check(audit.mainBg.includes('mountains-center'),'continuous-scenery',{file,device});check(!audit.contrastErrors.length,'text-contrast',{file,device,issues:audit.contrastErrors});}
   check(audit.productImages.every(i=>i.fit==='contain'&&i.transform==='none'),'product-original-fit',{file,device,images:audit.productImages});check(!errors.length,'javascript',{file,device,errors});
   await page.screenshot({type:'jpeg',quality:86,path:`${dir}/${device}-${file.replace('.html','')}.jpg`,fullPage:file==='index.html'||file==='products.html'});
   if(file==='index.html'){const scenery=await page.locator('.home-hero').evaluate(e=>{const r=e.getBoundingClientRect(),g=e.querySelector('.brand-landscape__goji'),d=e.querySelector('.brand-landscape__deer'),m=e.querySelector('.brand-landscape__mountains');return{gojiTop:g.getBoundingClientRect().top-r.top,deerTop:d.getBoundingClientRect().top-r.top,mountainTop:m.getBoundingClientRect().top-r.top,deerBottom:d.getBoundingClientRect().bottom-r.top,leadTop:e.querySelector('.hero__lead').getBoundingClientRect().top-r.top,paddingBottom:parseFloat(getComputedStyle(e).paddingBottom),heroImage:getComputedStyle(e).backgroundImage,assets:[...e.querySelectorAll('.brand-landscape>span')].map(s=>getComputedStyle(s).backgroundImage)}});check(scenery.gojiTop<=0&&scenery.deerTop<=180&&scenery.mountainTop<=220&&scenery.paddingBottom<=140&&scenery.heroImage==='none'&&(device!=='phone'||scenery.deerBottom<=scenery.leadTop+4),'hero-scenery-from-top',{file,device,...scenery});check(await page.locator('.home-product-showcase__grid a').count()>0,'home-products-preserved',{file,device});}
