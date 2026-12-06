@@ -110,3 +110,16 @@ test('FAQ is a distinct menu destination and not a secondary trial link',()=>{
   assert.deepEqual(visibleInternalLinkText(knowledge,'faq.html'),['查看全部問答']);
   assert.deepEqual(visibleInternalLinkText(knowledge,'trial.html'),['看試喝方式']);
 });
+
+test('guide puts six product types first with separate storage and still points to the current product pages',()=>{
+  const s=read('guide.html');
+  for (const id of ['usage-drink','usage-paste','usage-powder','usage-soup','usage-tea','usage-snack','xjw-guide-part-3']){
+    assert.equal((s.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+    assert.equal(visibleInternalLinkText(s,'#'+id).length,1,id);
+  }
+  for (const slug of ['guilu-drink-30cc','guilu-drink-180cc','guilu-gao','luerong-fen','er-zhen-bao','four-treasures','danshen-tea','jinan-siwuyin','guilu-vitality','baumann-ginseng-loquat','sun-e-ginseng-citrus']){
+    assert.ok(visibleInternalLinkText(s,'product-'+slug+'.html').length,slug);
+  }
+  assert.match(s,/100～300mL溫熱水/);
+  assert.match(s,/每份 3 公克不是建議食用量/);
+});
