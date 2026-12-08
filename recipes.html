@@ -16,6 +16,9 @@
 .recipe-quick-toggle > summary:focus-visible{outline:2px solid #791f23;outline-offset:3px}
 .recipe-quick-toggle[open] > summary{margin-bottom:12px}
 .recipe-quick-toggle[open] > summary .recipe-quick-toggle__arrow{transform:rotate(180deg)}
+
+.recipe-quick-group + .recipe-quick-group{margin-top:12px}
+.recipe-quick-group__label{font-weight:750;margin:0 0 6px}
 </style>
 <link href="https://ts15825868.github.io/xianjiawei/recipes.html" rel="canonical"/>
 <link href="https://ts15825868.github.io/xianjiawei/recipes.html" hreflang="zh-Hant-TW" rel="alternate"/>
@@ -47,17 +50,11 @@
   <details class="recipe-quick-toggle">
     <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
     <div class="xjw-page-map__heading"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
-  <ul class="xjw-page-map__links" aria-label="常用食譜快選">
-    <li><a href="#soup-drumstick"><span>雞腿湯｜香菇薑片</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#soup-chicken"><span>雞湯｜紅棗枸杞</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#soup-duck"><span>鴨湯｜冬瓜薑片</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#soup-fish"><span>魚湯｜薑絲鱸魚</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#soup-pork-ribs"><span>一家人煮排骨湯</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#soup-corn-egg"><span>想煮快速蛋花湯</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#tea-red-date-goji"><span>想煮紅棗枸杞茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-by-method"><span>按口味選茶</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#dessert-sweet-potato-ginger"><span>想喝地瓜甜湯</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#recipes-start"><span>想查商品沖泡</span><span aria-hidden="true">↓</span></a></li>
-  </ul>
+  <div class="recipe-quick-groups">
+    <div class="recipe-quick-group"><p class="recipe-quick-group__label">家常湯品</p><ul class="xjw-page-map__links" aria-label="家常湯品快選"><li><a href="#soup-pork-ribs"><span>一家人煮排骨湯</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-drumstick"><span>雞腿湯｜香菇薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-chicken"><span>雞湯｜紅棗枸杞</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-duck"><span>鴨湯｜冬瓜薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-fish"><span>魚湯｜薑絲鱸魚</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-corn-egg"><span>想煮快速蛋花湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
+    <div class="recipe-quick-group"><p class="recipe-quick-group__label">茶飲與甜湯</p><ul class="xjw-page-map__links" aria-label="茶飲與甜湯快選"><li><a href="#tea-by-method"><span>按口味選茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-red-date-goji"><span>想煮紅棗枸杞茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#dessert-sweet-potato-ginger"><span>想喝地瓜甜湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
+    <div class="recipe-quick-group"><p class="recipe-quick-group__label">商品用法</p><ul class="xjw-page-map__links" aria-label="商品用法快選"><li><a href="#recipes-start"><span>想查商品沖泡</span><span aria-hidden="true">↓</span></a></li></ul></div>
+  </div>
   <details><summary>看所有料理分類</summary>
   <ul class="xjw-page-map__links"><li><a href="#recipes-ready"><span>即飲搭餐</span><span aria-hidden="true">↓</span></a></li><li><a href="#recipes-start"><span>溫熱沖泡</span><span aria-hidden="true">↓</span></a></li><li><a href="#cookware-guide"><span>器具怎麼用</span><span aria-hidden="true">↓</span></a></li><li><a href="#xjw-recipes-part-2"><span>家常湯品</span><span aria-hidden="true">↓</span></a></li><li><a href="#home-cooking"><span>家常菜</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-timing"><span>漢方風味茶飲</span><span aria-hidden="true">↓</span></a></li></ul></details>
   </details>
