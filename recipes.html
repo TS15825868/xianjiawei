@@ -10,7 +10,13 @@
 <meta name="ai-summary" content="仙加味日常料理指南，整理雞湯、排骨湯、龜鹿膏熱飲和茶包沖泡方式，並提供商品標示與料理搭配入口。"/>
 
 
-<style>.reveal{opacity:1!important;transform:none!important;visibility:visible!important}</style>
+<style>.reveal{opacity:1!important;transform:none!important;visibility:visible!important}
+.recipe-quick-toggle > summary{display:flex;justify-content:space-between;gap:12px;inline-size:100%;box-sizing:border-box;cursor:pointer;list-style:none}
+.recipe-quick-toggle > summary::-webkit-details-marker{display:none}
+.recipe-quick-toggle > summary:focus-visible{outline:2px solid #791f23;outline-offset:3px}
+.recipe-quick-toggle[open] > summary{margin-bottom:12px}
+.recipe-quick-toggle[open] > summary .recipe-quick-toggle__arrow{transform:rotate(180deg)}
+</style>
 <link href="https://ts15825868.github.io/xianjiawei/recipes.html" rel="canonical"/>
 <link href="https://ts15825868.github.io/xianjiawei/recipes.html" hreflang="zh-Hant-TW" rel="alternate"/>
 <link href="https://ts15825868.github.io/xianjiawei/recipes.html" hreflang="x-default" rel="alternate"/>
@@ -36,9 +42,11 @@
 <nav class="breadcrumb" aria-label="麵包屑"><a href="index.html">首頁</a><span aria-hidden="true">›</span><a href="knowledge.html">知識專區</a><span aria-hidden="true">›</span><span aria-current="page">料理搭配</span></nav>
 <nav class="knowledge-section-nav" aria-label="知識專區頁面導覽"><a href="knowledge.html" data-knowledge-link="knowledge">知識專區</a><a href="guide.html" data-knowledge-link="guide">使用指南</a><a href="recipes.html" data-knowledge-link="recipes" aria-current="page">料理搭配</a><a href="why-guilu.html" data-knowledge-link="why-guilu">龜鹿文化與工藝</a><a href="hanfang-baike.html" data-knowledge-link="hanfang-baike">原料與飲食知識</a><a href="ingredients.html" data-knowledge-link="ingredients">選料與產品成分</a><a href="video.html" data-knowledge-link="video">知識影音</a><a href="sources.html" data-knowledge-link="sources">資料來源</a></nav>
 
-<section class="hero hero--compact xjw-knowledge-hero"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>漢方食譜與料理搭配</h1><p>一人煮一碗、全家煮一鍋，或只想泡杯茶？先選今天想做的料理，直接看材料、份量和步驟。手上有仙加味商品，也能按品項查用法。</p><div class="hero-actions"><a class="btn btn-primary" href="#recipe-quick-pick">快速選食譜</a><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
-<nav class="xjw-page-map" aria-label="本頁快速導覽">
-  <div class="xjw-page-map__heading" id="recipe-quick-pick"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
+<section class="hero hero--compact xjw-knowledge-hero"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>漢方食譜與料理搭配</h1><p>一人煮一碗、全家煮一鍋，或只想泡杯茶？先選今天想做的料理，直接看材料、份量和步驟。手上有仙加味商品，也能按品項查用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
+<nav class="xjw-page-map" id="recipe-quick-pick" aria-label="本頁快速導覽">
+  <details class="recipe-quick-toggle">
+    <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
+    <div class="xjw-page-map__heading"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
   <ul class="xjw-page-map__links" aria-label="常用食譜快選">
     <li><a href="#soup-drumstick"><span>雞腿湯｜香菇薑片</span><span aria-hidden="true">↓</span></a></li>
     <li><a href="#soup-chicken"><span>雞湯｜紅棗枸杞</span><span aria-hidden="true">↓</span></a></li>
@@ -52,6 +60,7 @@
   </ul>
   <details><summary>看所有料理分類</summary>
   <ul class="xjw-page-map__links"><li><a href="#recipes-ready"><span>即飲搭餐</span><span aria-hidden="true">↓</span></a></li><li><a href="#recipes-start"><span>溫熱沖泡</span><span aria-hidden="true">↓</span></a></li><li><a href="#cookware-guide"><span>器具怎麼用</span><span aria-hidden="true">↓</span></a></li><li><a href="#xjw-recipes-part-2"><span>家常湯品</span><span aria-hidden="true">↓</span></a></li><li><a href="#home-cooking"><span>家常菜</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-timing"><span>漢方風味茶飲</span><span aria-hidden="true">↓</span></a></li></ul></details>
+  </details>
 </nav>
 
 <section class="section" id="recipes-ready" aria-labelledby="recipes-ready-title"><div class="section-heading"><p class="eyebrow">不必開火</p><h2 id="recipes-ready-title">即飲怎麼搭一餐？</h2><p>把飲品當作搭餐選擇，不一定要倒進料理。不同商品是否能加熱，請分別查包裝。</p></div><div class="grid grid-2">
