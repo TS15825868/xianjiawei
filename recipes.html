@@ -17,6 +17,11 @@
 .recipe-quick-toggle[open] > summary{margin-bottom:12px}
 .recipe-quick-toggle[open] > summary .recipe-quick-toggle__arrow{transform:rotate(180deg)}
 
+.recipe-fast-search__controls{display:flex;gap:8px;align-items:center;margin:6px 0}
+.recipe-fast-search__controls input{flex:1;min-width:0;max-width:100%;padding:8px 10px;box-sizing:border-box;min-height:44px;font:inherit;color:inherit;background:#fff;border:1px solid #927764;border-radius:8px}
+.recipe-fast-search__controls button{flex:none;min-height:44px}
+.recipe-fast-search [role="status"]:empty{display:none}
+.recipe-fast-search[hidden],.recipe-quick-groups[hidden]{display:none!important}
 .recipe-quick-group + .recipe-quick-group{margin-top:12px}
 .recipe-quick-group__label{font-weight:750;margin:0 0 6px}
 </style>
@@ -50,6 +55,12 @@
   <details class="recipe-quick-toggle">
     <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
     <div class="xjw-page-map__heading"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
+  <div class="recipe-fast-search" hidden>
+      <label for="recipe-search-input"><strong>搜尋這頁的食譜與用法</strong></label>
+      <div class="recipe-fast-search__controls"><input id="recipe-search-input" type="search" maxlength="60" placeholder="例如：薑絲、排骨、龜鹿膏" autocomplete="off"/><button type="button" class="btn btn-outline" data-recipe-search-clear>清除</button></div>
+      <p data-recipe-search-status role="status"></p>
+      <ul class="xjw-page-map__links" aria-label="搜尋結果" data-recipe-search-results></ul>
+    </div>
   <div class="recipe-quick-groups">
     <div class="recipe-quick-group"><p class="recipe-quick-group__label">家常湯品</p><ul class="xjw-page-map__links" aria-label="家常湯品快選"><li><a href="#soup-pork-ribs"><span>一家人煮排骨湯</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-drumstick"><span>雞腿湯｜香菇薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-chicken"><span>雞湯｜紅棗枸杞</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-duck"><span>鴨湯｜冬瓜薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-fish"><span>魚湯｜薑絲鱸魚</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-corn-egg"><span>想煮快速蛋花湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
     <div class="recipe-quick-group"><p class="recipe-quick-group__label">茶飲與甜湯</p><ul class="xjw-page-map__links" aria-label="茶飲與甜湯快選"><li><a href="#tea-by-method"><span>按口味選茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-red-date-goji"><span>想煮紅棗枸杞茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#dessert-sweet-potato-ginger"><span>想喝地瓜甜湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
@@ -61,14 +72,14 @@
 </nav>
 
 <section class="section" id="recipes-ready" aria-labelledby="recipes-ready-title"><div class="section-heading"><p class="eyebrow">不必開火</p><h2 id="recipes-ready-title">即飲怎麼搭一餐？</h2><p>把飲品當作搭餐選擇，不一定要倒進料理。不同商品是否能加熱，請分別查包裝。</p></div><div class="grid grid-2">
-<article class="card reveal"><h3>早餐：吐司、蛋搭配龜鹿飲</h3><p class="recipe-portion"><strong>一人份：</strong>吐司 1～2 片、熟蛋 1 顆；飲品另杯，依自己的包裝取用。<br/><strong>家庭份：</strong>以 4 人為例，吐司 4～8 片、熟蛋 4 顆；飲品按需要各自準備，不倒進同一壺。</p><p><strong>準備：</strong>吐司、熟蛋，與依商品說明取用的龜鹿飲。</p><p><strong>做法：</strong>先把吐司和蛋準備好，飲品另放一杯或依建議開罐飲用。<strong>為什麼分開？</strong>吐司和蛋好準備，飲品分開喝，也能嚐到它原本的味道。第一次可從<a href="product-guilu-drink-30cc.html">30cc 玻璃罐</a>認識風味。想溫熱，先倒入適合加熱的容器，再隔水溫熱。</p></article>
-<article class="card reveal"><h3>參仲四物飲與龜鹿活力飲</h3><p class="recipe-portion"><strong>一人份：</strong>依手上原廠標示取用，可另配一份早餐或點心。<br/><strong>家庭份：</strong>家人各自選擇飲品及份量，依各款標示，不把兩款混成一壺。</p><p>這類完整包裝飲品以原廠食用方式為主。可依個人習慣搭配早餐或點心，不自行建議加熱、燉煮或混入其他飲品。</p><p><a href="product-jinan-siwuyin.html">參仲四物飲</a>、<a href="product-guilu-vitality.html">龜鹿活力飲</a></p></article></div></section>
+<article class="card reveal" id="ready-breakfast"><h3>早餐：吐司、蛋搭配龜鹿飲</h3><p class="recipe-portion"><strong>一人份：</strong>吐司 1～2 片、熟蛋 1 顆；飲品另杯，依自己的包裝取用。<br/><strong>家庭份：</strong>以 4 人為例，吐司 4～8 片、熟蛋 4 顆；飲品按需要各自準備，不倒進同一壺。</p><p><strong>準備：</strong>吐司、熟蛋，與依商品說明取用的龜鹿飲。</p><p><strong>做法：</strong>先把吐司和蛋準備好，飲品另放一杯或依建議開罐飲用。<strong>為什麼分開？</strong>吐司和蛋好準備，飲品分開喝，也能嚐到它原本的味道。第一次可從<a href="product-guilu-drink-30cc.html">30cc 玻璃罐</a>認識風味。想溫熱，先倒入適合加熱的容器，再隔水溫熱。</p></article>
+<article class="card reveal" id="ready-bottled-drinks"><h3>參仲四物飲與龜鹿活力飲</h3><p class="recipe-portion"><strong>一人份：</strong>依手上原廠標示取用，可另配一份早餐或點心。<br/><strong>家庭份：</strong>家人各自選擇飲品及份量，依各款標示，不把兩款混成一壺。</p><p>這類完整包裝飲品以原廠食用方式為主。可依個人習慣搭配早餐或點心，不自行建議加熱、燉煮或混入其他飲品。</p><p><a href="product-jinan-siwuyin.html">參仲四物飲</a>、<a href="product-guilu-vitality.html">龜鹿活力飲</a></p></article></div></section>
 <section class="section" id="recipes-start"><div class="section-heading"><p class="eyebrow">沖泡與熱飲</p><h2>膏品、膏湯塊與粉品怎麼沖泡？</h2><p>依手上的商品查用法，不同產品的份量與使用方式請以各自包裝標示為準。</p></div><div class="grid grid-2">
 <article class="card reveal" id="recipe-paste-drink"><h3>龜鹿膏熱飲</h3><p class="recipe-portion"><strong>一人份：</strong>照下方準備一杯，先用少量溫熱水化開再試濃淡。<br/><strong>家庭份：</strong>依每人需要分杯沖泡，水量各自調整；取用量依包裝，不整鍋按人數加膏。</p><p><strong>準備：</strong>一般取約一顆玻璃小彈珠大小的龜鹿膏，搭配約100～300mL溫熱水。第一次可先少量嘗試。</p><p><strong>做法：</strong>先用少量溫熱水攪拌化開，再加到喜歡的濃淡。這樣較容易攪勻，也不會一開始加太多水。調至適合溫度後飲用。</p><h4>也能加進煮好的湯或茶</h4><ul><li><strong>入湯：</strong>湯煮熟、關火後，先盛一碗。用一小口溫熱湯把龜鹿膏攪開，再拌回碗裡，試味後才調整。雞湯或排骨湯都可以這樣試。</li><li><strong>入茶：</strong>紅棗枸杞茶或薑片紅棗茶煮好後，先試原味。想加龜鹿膏，就用少量溫熱茶湯先化開，再倒回杯中攪勻；先嚐一口，再決定加不加糖。</li></ul><p>加入量按商品標示與口味調整。家庭鍋可以先留原味，盛碗或分杯後各自調；不需要把個人份的用量乘上人數。</p><a class="btn btn-outline" href="product-guilu-gao.html">看龜鹿膏</a></article>
 
 
 <article class="card reveal" id="steam-a-bowl"><h3>二珍寶／四珍寶：電鍋溫熱一碗</h3><p class="recipe-portion"><strong>一人份：</strong>照下方的一碗示例，碗內飲用水跟電鍋外鍋水分開。<br/><strong>家庭份：</strong>想一起煮，可看<a href="#stew-with-blocks">家庭燉湯做法</a>，湯塊按包裝和湯量酌加，不用一人一塊換算。</p><p><strong>準備：</strong>選二珍寶或四珍寶其中一款，拆封取 1 塊、約半碗飲用水、耐熱飯碗，以及可加外鍋水的電鍋。</p><ol><li><strong>碗內：</strong>一塊放進可蒸煮的耐熱飯碗，倒約半碗飲用水。這是要喝的水。</li><li><strong>外鍋：</strong>只用說明書允許加外鍋水的傳統電鍋。依機型用原廠量杯加水，按說明書放置蒸架及耐熱碗或專用內鍋，蓋上外鍋蓋，按下加熱開關。外鍋水是用來產生蒸氣，不倒進碗裡。</li><li><strong>煮多久：</strong>等加熱開關跳起，掀蓋時讓蒸氣遠離臉和手，用隔熱手套取碗後攪拌。湯塊沒有硬心、攪得開就可以。若還沒化開，可用少量熱開水繼續攪，不要壓住開關或立刻重按。覺得太濃再補熱水，放到適合入口的溫度再喝。</li></ol><p><strong>份量說明：</strong>這是一碗的調飲示例，不是每日建議量。也可按原廠標示用熱開水化開；燉整鍋另看<a href="#stew-with-blocks">膏湯塊一起燉的做法</a>。</p><p><a href="product-er-zhen-bao.html">查看二珍寶</a>、<a href="product-four-treasures.html">查看四珍寶</a></p></article>
-<article class="card reveal"><h3>鹿茸粉牛奶或豆漿</h3><p class="recipe-portion"><strong>一人份：</strong>準備一杯溫熱飲品，依包裝取用。<br/><strong>家庭份：</strong>牛奶或豆漿先分杯，各自按需要攪入；不以人數推算整壺用量。</p><p><strong>準備：</strong>鹿茸粉適量、溫熱牛奶或豆漿。</p><p><strong>做法：</strong>加入飲品中攪拌均勻；第一次可先從少量開始。</p><a class="btn btn-outline" href="product-luerong-fen.html">看鹿茸粉</a></article>
+<article class="card reveal" id="powder-milk-soy"><h3>鹿茸粉牛奶或豆漿</h3><p class="recipe-portion"><strong>一人份：</strong>準備一杯溫熱飲品，依包裝取用。<br/><strong>家庭份：</strong>牛奶或豆漿先分杯，各自按需要攪入；不以人數推算整壺用量。</p><p><strong>準備：</strong>鹿茸粉適量、溫熱牛奶或豆漿。</p><p><strong>做法：</strong>加入飲品中攪拌均勻；第一次可先從少量開始。</p><a class="btn btn-outline" href="product-luerong-fen.html">看鹿茸粉</a></article>
 </div></section>
 <section class="section" id="cookware-guide" aria-labelledby="cookware-guide-title"><div class="section-heading"><p class="eyebrow">開火前先選器具</p><h2 id="cookware-guide-title">電磁爐、瓦斯爐、電鍋、微波爐怎麼用？</h2><p>從生料煮，可以用爐具或有煲湯功能的電鍋；只想熱一碗，可用合適的微波容器。下方食譜的分鐘數是爐上做法，不直接套到電鍋或微波爐。</p></div><div class="grid grid-2">
 <article class="card reveal"><h3>電磁爐／瓦斯爐：從生料煮</h3><p>電磁爐用標示適用 IH 的平底湯鍋；瓦斯爐把火控制在鍋底範圍內。先把湯煮滾，再調小，看到湯面只微微冒泡就開始計時。電磁爐的數字各機型不同，看湯的狀態比背段數好用。</p></article>
@@ -100,5 +111,44 @@
 <section class="section section--narrow"><div class="final-cta reveal"><h2>想確認手上的產品怎麼料理？</h2><p>把產品名稱、規格與想做的熱飲或湯品傳給我們，我們協助整理一般使用步驟。</p><div class="final-cta__actions"><a class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">前往 LINE 詢問搭配</a><a class="btn btn-outline" href="guide.html">看完整使用方式</a></div></div></section>
 
 <div data-rich-recipes=""></div><section class="section section--narrow" aria-labelledby="xjw-more-products-title"><div class="section-heading"><p class="eyebrow">更多商品選擇</p><h2 id="xjw-more-products-title">還有其他商品可以看看</h2><p>從膏品、即飲、粉品到茶飲與其他系列，完整商品與正式包裝資訊都整理在商品總覽。</p></div><div class="section-actions"><a class="btn btn-primary" href="products.html">查看全系列商品</a><a class="btn btn-outline" href="choose.html">依使用方式挑選</a></div></section>
-</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261116-unified-runtime-v1"></script></body></html>
+</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261116-unified-runtime-v1"></script><script>
+(() => {
+  const box = document.querySelector(".recipe-fast-search");
+  const groups = document.querySelector(".recipe-quick-groups");
+  if (!box || !groups) return;
+  const input = box.querySelector("input");
+  const results = box.querySelector("[data-recipe-search-results]");
+  const status = box.querySelector("[data-recipe-search-status]");
+  const clear = box.querySelector("[data-recipe-search-clear]");
+  const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase("zh-TW");
+  const index = Array.from(document.querySelectorAll(".recipe-portion")).flatMap((part) => {
+    const card = part.closest(".card[id]");
+    const heading = card?.querySelector("h3")?.textContent.trim();
+    return heading ? [{ id: card.id, heading, title: normalize(heading), text: normalize(card.textContent) }] : [];
+  });
+  if (!index.length) return;
+  const show = () => {
+    const words = normalize(input.value).trim().split(/\s+/u).filter(Boolean);
+    groups.hidden = words.length > 0;
+    results.replaceChildren();
+    status.textContent = "";
+    if (!words.length) return;
+    const titleScore = (card) => Number(words.every((word) => card.title.includes(word)));
+    const matches = index.filter((x) => words.every((word) => x.text.includes(word)))
+      .sort((a,b) => titleScore(b) - titleScore(a));
+    status.textContent = matches.length ? "找到 " + matches.length + " 項，點名稱看做法。" : "沒有找到。試試「雞腿」「紅棗」或清除搜尋回到分類。";
+    for (const match of matches) {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#" + match.id;
+      link.textContent = match.heading;
+      li.append(link);
+      results.append(li);
+    }
+  };
+  input.addEventListener("input", show);
+  input.addEventListener("search", show);
+  clear.addEventListener("click", () => { input.value = ""; show(); input.focus(); });
+  box.hidden = false;
+})();</script></body></html>
 
