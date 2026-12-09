@@ -55,12 +55,122 @@
 <meta name="theme-color" content="#682023"/>
 
 <link rel="stylesheet" href="site.css?v=20261206-knowledge-nav-v3"/>
+<style>
+/* Recipe catalogue: scoped to this page; retain native disclosures and deep links. */
+body[data-page="recipes"] main{
+  --recipe-navy:#0b1f3b;--recipe-red:#791f23;--recipe-cream:#f7f4ed;
+  --recipe-muted:#465365;--recipe-gold:#b08a55;--recipe-line:#dfd5c4;
+}
+body[data-page="recipes"] main > .recipe-lead{
+  position:relative;overflow:hidden;text-align:left;padding:clamp(23px,5vw,56px);
+  border-radius:clamp(18px,2.8vw,30px);border:1px solid #1c3554;
+  background:linear-gradient(120deg,#0b1f3b 9%,#173553 100%);
+  color:#fff;box-shadow:0 12px 28px rgba(11,31,59,.15);
+}
+body[data-page="recipes"] .recipe-lead .hero__content{position:relative;z-index:1;margin:0;max-width:43rem}
+body[data-page="recipes"] .recipe-lead .hero__content > h1{
+  color:#fff;text-align:left;font-size:clamp(1.65rem,4.25vw,3.25rem);line-height:1.23;
+  letter-spacing:.02em;margin-block:.3em .42em;text-wrap:balance;
+}
+body[data-page="recipes"] .recipe-lead__term{white-space:nowrap}
+body[data-page="recipes"] .recipe-lead .hero__content > p{color:#f7f4ed;text-align:left;margin-inline:0}
+body[data-page="recipes"] .recipe-lead .hero__content > .eyebrow{color:#f1d29d}
+body[data-page="recipes"] .recipe-lead .hero-actions{justify-content:flex-start;margin-top:clamp(12px,2vw,22px)}
+body[data-page="recipes"] .recipe-lead::before{
+  content:"";position:absolute;inset-block:auto -65%;inset-inline:auto -7%;width:min(43%,25rem);
+  aspect-ratio:1;border:1px solid #8f7956;border-radius:50%;
+  box-shadow:inset 0 0 0 18px #173553,inset 0 0 0 19px #8f7956,inset 0 0 0 42px #173553,inset 0 0 0 43px #8f7956;opacity:.65;
+}
+body[data-page="recipes"] main > .recipe-directory{
+  position:relative;z-index:1;box-sizing:border-box;
+  width:min(70rem,calc(100% - 2 * clamp(14px,4vw,32px)));margin:0 auto clamp(10px,2vw,18px);
+}
+.recipe-directory ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.4vw,14px);list-style:none;padding:0;margin:0}
+.recipe-directory li{min-width:0;margin:0}
+.recipe-directory a{
+  position:relative;display:flex;box-sizing:border-box;flex-direction:column;justify-content:center;
+  gap:4px;height:100%;min-height:86px;padding:12px clamp(9px,2vw,20px);
+  border:1px solid var(--recipe-line);border-radius:16px;background:#fffdfa;
+  text-decoration:none;color:var(--recipe-navy);box-shadow:0 3px 9px rgba(11,31,59,.05);
+}
+.recipe-directory a > strong{font-size:clamp(.93rem,1.7vw,1.11rem);color:var(--recipe-navy);padding-inline-end:1rem;line-height:1.35}
+.recipe-directory a > span:not([aria-hidden]){display:block;font-size:1rem;color:var(--recipe-muted);line-height:1.45}
+.recipe-directory a > [aria-hidden]{position:absolute;inset-inline-end:12px;inset-block-start:12px;font-size:1rem;font-weight:750;color:var(--recipe-red)}
+.recipe-directory a:hover{border-color:var(--recipe-gold);background:#fff8e9}
+.recipe-directory a:focus-visible{outline:2px solid var(--recipe-red);outline-offset:3px}
+body[data-page="recipes"] #recipe-quick-pick{padding:clamp(9px,1.7vw,16px);border-radius:16px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary{
+  min-height:48px;padding:10px 15px;color:#fff;background:var(--recipe-red);border:1px solid var(--recipe-red);border-radius:11px;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary:hover{background:#641b20}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search{padding:12px 0 8px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search__controls{margin-block:6px 8px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search input{font-size:1rem;border-color:#8d7a62}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search input:focus-visible{outline:2px solid var(--recipe-red);outline-offset:2px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-group{
+  border-top:1px solid var(--recipe-line);padding-top:10px;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details > summary{
+  display:flex;align-items:center;min-height:44px;margin-top:6px;cursor:pointer;color:var(--recipe-red);font-weight:700;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details > summary::after{content:"＋";margin-inline-start:7px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details[open] > summary::after{content:"−"}
+body[data-page="recipes"] main > section[id]{scroll-margin-top:clamp(78px,13dvh,130px)}
+body[data-page="recipes"] .recipe-card[id]{scroll-margin-top:clamp(78px,13dvh,130px)}
+body[data-page="recipes"] main :is(#recipes-ready,#recipes-start,#cookware-guide,#xjw-recipes-part-2,#home-cooking,#tea-timing) > .section-heading{
+  padding:0 0 0 clamp(11px,2vw,19px);border-inline-start:3px solid var(--recipe-gold);
+}
+body[data-page="recipes"] main :is(#recipes-ready,#recipes-start,#cookware-guide,#xjw-recipes-part-2,#home-cooking,#tea-timing) > .section-heading .eyebrow{color:var(--recipe-red)}
+body[data-page="recipes"] .section-heading > .xjw-page-map__links{margin-top:12px}
+body[data-page="recipes"] .section-heading > .xjw-page-map__links a{color:var(--recipe-navy);background:#fbf7ef;font-size:.9rem;text-decoration:none}
+body[data-page="recipes"] .card.recipe-card{
+  box-sizing:border-box;min-width:0;padding:0;border:1px solid var(--recipe-line);border-radius:16px;
+  background:#fffdfa;box-shadow:0 4px 12px rgba(11,31,59,.055);color:var(--recipe-navy);
+}
+body[data-page="recipes"] .recipe-card:not(:has([open])):hover{border-color:var(--recipe-gold)}
+body[data-page="recipes"] .recipe-card:has(> .recipe-card__details[open]){border-color:#b79b72}
+body[data-page="recipes"] .recipe-card__details > summary{
+  min-height:58px;padding:9px clamp(12px,2vw,19px);border-radius:15px;
+}
+body[data-page="recipes"] .recipe-card__details > summary > h3{color:var(--recipe-navy);font-size:clamp(1rem,1.8vw,1.18rem);line-height:1.4}
+body[data-page="recipes"] .recipe-card__details > summary > h3::after{
+  display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f3eadd;color:var(--recipe-red);
+  font:700 .98rem/1 system-ui,sans-serif;
+}
+body[data-page="recipes"] .recipe-card__details[open] > summary{background:#f7f0e4;border-radius:15px 15px 0 0;border-bottom:1px solid var(--recipe-line)}
+body[data-page="recipes"] .recipe-card__details[open] > summary > h3::after{background:var(--recipe-red);color:#fff}
+body[data-page="recipes"] .recipe-card__body{padding:clamp(13px,2vw,19px);line-height:1.7;overflow-wrap:anywhere}
+body[data-page="recipes"] .recipe-card__body .recipe-portion,
+body[data-page="recipes"] .recipe-card__body .recipe-pairing{
+  padding:10px 12px;border-radius:9px;background:#f7f4ed;color:var(--recipe-navy);
+}
+body[data-page="recipes"] .recipe-card__body .recipe-portion{margin-top:0;border-inline-start:2px solid #b08a55}
+body[data-page="recipes"] .recipe-card__body .recipe-pairing{border-inline-start:2px solid var(--recipe-red)}
+body[data-page="recipes"] .recipe-card__body :is(.recipe-portion,.recipe-pairing) strong{color:var(--recipe-red)}
+body[data-page="recipes"] .recipe-card__body > details > summary{min-height:44px;cursor:pointer}
+body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
+@media(max-width:670px){
+  .recipe-directory ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .recipe-directory a{min-height:67px;border-radius:12px}
+  body[data-page="recipes"] .grid:has(> .recipe-card){grid-template-columns:minmax(0,1fr);gap:8px}
+  body[data-page="recipes"] main > .recipe-lead{padding:19px 20px}
+  body[data-page="recipes"] .recipe-lead .hero__content > p:not(.eyebrow){font-size:1rem;line-height:1.6}
+  body[data-page="recipes"] .recipe-lead::before{display:none}
+}
+</style>
 </head>
 <body data-page="recipes"><div class="site-header" id="site-header"></div><div id="site-menu-root"></div><main class="xjw-layout-cards page xjw-knowledge-series"><div class="brand-landscape" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div>
 <nav class="breadcrumb" aria-label="麵包屑"><a href="index.html">首頁</a><span aria-hidden="true">›</span><a href="knowledge.html">知識專區</a><span aria-hidden="true">›</span><span aria-current="page">料理搭配</span></nav>
-<nav class="knowledge-section-nav" aria-label="知識專區頁面導覽"><a href="knowledge.html" data-knowledge-link="knowledge">知識專區</a><a href="guide.html" data-knowledge-link="guide">使用指南</a><a href="recipes.html" data-knowledge-link="recipes" aria-current="page">料理搭配</a><a href="why-guilu.html" data-knowledge-link="why-guilu">龜鹿文化與工藝</a><a href="hanfang-baike.html" data-knowledge-link="hanfang-baike">原料與飲食知識</a><a href="ingredients.html" data-knowledge-link="ingredients">選料與產品成分</a><a href="video.html" data-knowledge-link="video">知識影音</a><a href="sources.html" data-knowledge-link="sources">資料來源</a></nav>
 
-<section class="hero hero--compact xjw-knowledge-hero"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：家常湯、茶飲與料理搭配</h1><p>一人煮一碗、全家煮一鍋，或只想泡杯茶？先選今天想做的料理，直接看材料、份量和步驟。手上有仙加味商品，也能按品項查用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
+<section class="hero hero--compact xjw-knowledge-hero recipe-lead"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：<wbr/><span class="recipe-lead__term">家常湯</span>、茶飲與料理搭配</h1><p>一人煮一碗，全家煮一鍋。選一道料理，就能看材料、份量和步驟；也可查仙加味商品用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
+<nav class="recipe-directory" aria-label="依料理分類瀏覽">
+  <ul>
+    <li><a href="#xjw-recipes-part-2"><strong>家常湯品</strong><span>一人一碗或全家一鍋</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#home-cooking"><strong>家常菜</strong><span>今天想煮的下飯菜</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#tea-timing"><strong>茶飲與甜湯</strong><span>從果香、花香到焙香</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#recipes-start"><strong>商品用法</strong><span>膏品、膏湯塊與粉品</span><span aria-hidden="true">↓</span></a></li>
+  </ul>
+</nav>
 <nav class="xjw-page-map" id="recipe-quick-pick" aria-label="本頁快速導覽">
   <details class="recipe-quick-toggle">
     <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
@@ -81,6 +191,8 @@
   </details>
 </nav>
 
+<nav class="knowledge-section-nav" aria-label="知識專區頁面導覽"><a href="knowledge.html" data-knowledge-link="knowledge">知識專區</a><a href="guide.html" data-knowledge-link="guide">使用指南</a><a href="recipes.html" data-knowledge-link="recipes" aria-current="page">料理搭配</a><a href="why-guilu.html" data-knowledge-link="why-guilu">龜鹿文化與工藝</a><a href="hanfang-baike.html" data-knowledge-link="hanfang-baike">原料與飲食知識</a><a href="ingredients.html" data-knowledge-link="ingredients">選料與產品成分</a><a href="video.html" data-knowledge-link="video">知識影音</a><a href="sources.html" data-knowledge-link="sources">資料來源</a></nav>
+
 <section class="section" id="recipes-ready" aria-labelledby="recipes-ready-title"><div class="section-heading"><p class="eyebrow">不必開火</p><h2 id="recipes-ready-title">即飲怎麼搭一餐？</h2><p>把飲品當作搭餐選擇，不一定要倒進料理。不同商品是否能加熱，請分別查包裝。</p></div><div class="grid grid-2">
 <article class="card reveal recipe-card" id="ready-breakfast"><details class="recipe-card__details"><summary><h3>早餐：吐司、蛋搭配龜鹿飲</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>吐司 1～2 片、熟蛋 1 顆；飲品另杯，依自己的包裝取用。<br/><strong>家庭份：</strong>以 4 人為例，吐司 4～8 片、熟蛋 4 顆；飲品按需要各自準備，不倒進同一壺。</p><p><strong>準備：</strong>吐司、熟蛋，與依商品說明取用的龜鹿飲。</p><p><strong>做法：</strong>先把吐司和蛋準備好，飲品另放一杯或依建議開罐飲用。<strong>為什麼分開？</strong>吐司和蛋好準備，飲品分開喝，也能嚐到它原本的味道。第一次可從<a href="product-guilu-drink-30cc.html">30cc 玻璃罐</a>認識風味。想溫熱，先倒入適合加熱的容器，再隔水溫熱。</p></div></details></article>
 <article class="card reveal recipe-card" id="ready-bottled-drinks"><details class="recipe-card__details"><summary><h3>參仲四物飲與龜鹿活力飲</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>依手上原廠標示取用，可另配一份早餐或點心。<br/><strong>家庭份：</strong>家人各自選擇飲品及份量，依各款標示，不把兩款混成一壺。</p><p>這類完整包裝飲品以原廠食用方式為主。可依個人習慣搭配早餐或點心，不自行建議加熱、燉煮或混入其他飲品。</p><p><a href="product-jinan-siwuyin.html">參仲四物飲</a>、<a href="product-guilu-vitality.html">龜鹿活力飲</a></p></div></details></article></div></section>
@@ -100,12 +212,17 @@
 <ul class="xjw-page-map__links" aria-label="按食材選湯"><li><a href="#soup-chicken">雞塊｜紅棗枸杞</a></li><li><a href="#soup-drumstick">整支雞腿｜香菇薑片</a></li><li><a href="#soup-pork-ribs">排骨｜白蘿蔔或玉米</a></li><li><a href="#soup-duck">鴨肉｜冬瓜薑片</a></li><li><a href="#soup-fish">鱸魚｜薑絲豆腐</a></li><li><a href="#soup-vegetables">蔬菜｜番茄高麗菜</a></li><li><a href="#soup-corn-egg">快煮｜玉米蛋花</a></li><li><a href="#traditional-stew-packs">藥膳風味｜山藥紅棗</a></li></ul></div><div class="grid grid-2">
 <article class="card reveal recipe-card" id="soup-chicken"><details class="recipe-card__details"><summary><h3>紅棗枸杞雞湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>雞腿肉約 180 克、乾紅棗 2 顆、枸杞 1 小匙、薑 1～2 片、水約 500 mL；用小鍋煮。<br/><strong>家庭份：</strong>2～3 人用下方整鍋配方；份量變小不代表煮熟時間減半，雞肉最厚處仍須達 74°C。</p><p><strong>2～3 人份｜小火約 30～35 分鐘</strong></p><p><strong>食材：</strong>帶骨雞腿肉 450 克、乾紅棗 6 顆、枸杞 1 大匙、薑 3 片、水 1.2 公升、鹽少許。</p><ol><li>紅棗與枸杞分開沖洗。雞腿切塊汆燙，撈起瀝乾。</li><li>雞肉、紅棗、薑片加水煮滾，撇去浮沫，轉小火約 30 分鐘。</li><li>加入枸杞再煮約 5 分鐘，雞肉最厚處中心達 74°C 再起鍋，最後試味加鹽。</li></ol><p class="recipe-pairing"><strong>可選商品搭配：</strong>想試和清甜棗香不同的燉湯風味，可加二珍寶或四珍寶膏湯塊，二選一。湯滾、撇沫後轉小火，先酌量加入，同鍋燉煮；起鍋試味再加鹽。<a href="#stew-with-blocks">看湯塊下鍋方式</a>。手上是<a href="#recipe-paste-drink">龜鹿膏</a>的話，也可在雞湯煮好後盛一碗，先化開再拌入，不必兩款一起加。</p><p><strong>為什麼這樣搭：</strong>紅棗的甜味襯雞湯的鮮，薑片添一點辛香；白飯味道淡，不搶湯的香氣，清炒青菜則讓整餐多一種口感。</p></div></details></article><article class="card reveal recipe-card" id="soup-drumstick"><details class="recipe-card__details"><summary><h3>香菇薑片燉雞腿</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>1 支雞腿、乾香菇 2 朵、薑 2 片、水約 600 mL；細節見下方。<br/><strong>家庭份：</strong>2 人可照下方配方；4 人可用雞腿 4 支、乾香菇 8 朵、薑 6～8 片，先用約 2 公升水。用合適的大鍋，每支都煮到熟。</p><p><strong>2 人份｜小火約 35～45 分鐘</strong></p><p><strong>食材：</strong>帶骨雞腿 2 支（共約 500 克）、乾香菇 4 朵、薑 4 片、水約 1.2 公升、鹽少許。</p><p><strong>一個人煮：</strong>用小鍋煮 1 支雞腿，配乾香菇 2 朵、薑 2 片，先加約 600 mL 水；若鍋較寬，可再補水到雞腿大致浸在湯裡。煮到熟透，不是把時間減半。</p><ol><li>香菇沖洗後用冷水泡軟。雞腿不用切；如果想讓湯清一點，可以先汆燙，再換乾淨的水。</li><li>雞腿、香菇和薑片加水煮滾，撇去浮沫，再轉小火燉約 35～45 分鐘。</li><li>溫度計插入雞腿最厚處、避開骨頭，中心達 74°C 再起鍋，試味後加鹽。</li></ol><p class="recipe-pairing"><strong>可選商品搭配：</strong>想保留香菇為主、又多一點燉湯風味，可加二珍寶或四珍寶膏湯塊，二選一。煮滾撇沫後再加，先少放，別蓋過香菇和薑片的味道。</p><p><strong>為什麼這樣搭：</strong>香菇帶出湯底的鮮味，薑片多一點香氣。想喝清甜選紅棗枸杞雞湯，想要菇香濃一點就選這鍋。</p></div></details></article><article class="card reveal recipe-card" id="soup-pork-ribs"><details class="recipe-card__details"><summary><h3>家常排骨湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>排骨約 150 克、白蘿蔔 100 克、乾紅棗 1～2 顆、薑 1 片、水約 450 mL。<br/><strong>家庭份：</strong>2～3 人煮蘿蔔排骨；4～6 人打開本卡的「玉米排骨湯」看整鍋用量。</p><p><strong>2～3 人份｜小火約 35～45 分鐘</strong></p><p><strong>食材：</strong>小排骨 450 克、白蘿蔔 300 克、乾紅棗 4 顆、薑 3 片、水 1.2 公升、鹽少許。</p><ol><li>排骨汆燙後撈起；白蘿蔔去皮切塊，紅棗洗淨。</li><li>裝入乾淨湯鍋，排骨、薑片、紅棗加水煮滾，小火煮約 20 分鐘。</li><li>放白蘿蔔再煮約 15～25 分鐘，直到排骨熟透、蘿蔔可用筷子穿過，再試味加鹽。</li></ol><p class="recipe-pairing"><strong>可選商品搭配：</strong>喜歡白蘿蔔和玉米的清甜就照原方；想換成味道較濃的版本，可在排骨湯滾後加二珍寶或四珍寶膏湯塊，二選一，轉小火燉到化開。家庭鍋也先按湯量酌量，不按人頭乘。也可留整鍋原味，盛一碗再加<a href="#recipe-paste-drink">龜鹿膏</a>拌開。</p><p><strong>為什麼這樣搭：</strong>白蘿蔔讓排骨湯喝起來多一點清甜。想吃一碗有主食的湯，可以加另煮好的麵線；麵線本身有鹹味，先嚐再加鹽。</p><details><summary>家裡 4～6 人喝？看玉米排骨湯做法</summary><p><strong>食材：</strong>排骨 800 克、白蘿蔔 500 克、玉米 2 根、薑 4 片、水約 2 公升、鹽少許。</p><ol><li>排骨汆燙撈起，白蘿蔔切塊、玉米切段。</li><li>排骨、薑和清水煮滾，撇去浮沫，小火煮約 25 分鐘。</li><li>加白蘿蔔、玉米，再煮約 25～30 分鐘，直到肉熟透、蘿蔔可用筷子穿過，再試味。</li></ol></details></div></details></article><article class="card reveal recipe-card" id="soup-duck"><details class="recipe-card__details"><summary><h3>冬瓜薑片鴨湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>帶骨鴨肉 180～200 克、冬瓜 150 克、薑 2～3 片、水約 550 mL。<br/><strong>家庭份：</strong>3～4 人：帶骨鴨肉約 650 克、冬瓜 500 克、薑 6 片、水約 1.6 公升。</p><p><strong>小火約 60～80 分鐘；鴨肉較老時煮到筷子能插入。</strong></p><ol><li>冬瓜去皮去籽切厚塊。鴨肉汆燙後撈起，換乾淨的水和薑片煮開，撇去浮沫。</li><li>轉小火先燉約 45～60 分鐘；最後 15～20 分鐘放冬瓜，煮到冬瓜透亮、鴨肉軟。</li><li>確認鴨肉最厚處避骨達 74°C 再起鍋，最後再試味加鹽。</li></ol><p><strong>搭配建議：</strong>冬瓜後放才不容易煮散；想吃成一餐，可搭另煮的麵線，先嚐鹹度再決定加不加鹽。</p></div></details></article>
 <article class="card reveal recipe-card" id="soup-fish"><details class="recipe-card__details"><summary><h3>薑絲鱸魚豆腐湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>去刺鱸魚肉 120 克、板豆腐 80 克、薑絲約 1 小匙、水約 400 mL。<br/><strong>家庭份：</strong>3～4 人：去刺鱸魚肉 400 克、板豆腐 250 克、薑絲 1～2 大匙、水約 1.2 公升。</p><p><strong>魚後下鍋，小火約 5～8 分鐘，依魚塊厚度調整。</strong></p><ol><li>豆腐切塊；魚切大塊並檢查細刺。水和薑絲煮開後先下豆腐。</li><li>湯再微滾時放魚，維持小火，不翻攪魚肉。</li><li>魚肉最厚處達 63°C，魚肉不透明且能輕易分開，再試味加鹽；盛碗前再檢查魚刺。</li></ol><p><strong>搭配建議：</strong>薑絲和豆腐就能襯出清湯的鮮味。想搭即飲品可以另杯，不必加進魚湯。</p></div></details></article>
-<article class="card reveal recipe-card" id="soup-vegetables"><details class="recipe-card__details"><summary><h3>番茄高麗菜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>番茄 1 顆、高麗菜 100 克、洋蔥 1/4 顆、水約 400 mL。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用番茄約 4 顆、高麗菜 400 克、洋蔥 1 顆、水約 1.5 公升，煮到菜軟嫩再調味。</p><p><strong>2 人份｜小火約 15～20 分鐘</strong></p><p><strong>食材：</strong>番茄 2 顆、高麗菜約 200 克、洋蔥半顆、水 800 mL、鹽少許。</p><ol><li>番茄切塊、高麗菜切片，洋蔥切絲。</li><li>洋蔥和水煮滾後放番茄、高麗菜，小火煮至高麗菜軟嫩。</li><li>試味後再加鹽；想讓湯底更有番茄味，可用湯匙壓碎幾塊番茄。</li></ol><p><strong>為什麼這樣搭：</strong>番茄的酸味和高麗菜、洋蔥的甜味很合。烤吐司可以沾湯，添一點酥脆；想吃成正餐，也可配白飯和煎蛋。</p></div></details></article><article class="card reveal recipe-card" id="soup-corn-egg"><details class="recipe-card__details"><summary><h3>清湯玉米蛋花</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>甜玉米粒約 50 克、蛋 1 顆、水約 300 mL；想少一點蛋花，可留一部分蛋液另作料理。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用玉米粒 200 克、蛋 2 顆、水或無鹽高湯約 1 公升，淋入的蛋液要煮熟。</p><p><strong>2 人份｜湯滾後約 10 分鐘</strong></p><p><strong>食材：</strong>甜玉米粒 100 克、雞蛋 1 顆、水或無鹽高湯 500 mL、蔥花與鹽少許。</p><ol><li>蛋打散，玉米粒放進湯中煮至熟透。用冷凍玉米時，先依包裝指示煮熟。</li><li>湯重新煮滾後轉小火，將蛋液細細淋入，等蛋花凝固，再輕輕攪開。</li><li>煮到蛋花完全熟透，關火後試味，撒上蔥花。</li></ol><p><strong>小提醒：</strong>想要柔嫩的蛋花，倒蛋液時別一直大力攪拌。配白飯或香菇嫩燒豆腐，便是一餐。</p></div></details></article><article class="card reveal recipe-card" id="traditional-stew-packs"><details class="recipe-card__details"><summary><h3>藥膳風味：山藥紅棗香菇湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>山藥 90～100 克、乾香菇 1 朵、乾紅棗 1～2 顆、薑 1 片、水約 350 mL。<br/><strong>家庭份：</strong>3～4 人用下方配方；山藥等湯底煮出香味再放。</p><p><strong>3～4 人份｜小火約 25～30 分鐘</strong></p><p><strong>食材：</strong>新鮮山藥 300 克、乾香菇 4 朵、乾紅棗 5 顆、薑 3 片、水約 1 公升、鹽少許。</p><ol><li>香菇沖洗、泡軟切半；紅棗洗淨，可剪開去籽。山藥去皮、切約 3 公分塊。</li><li>香菇、紅棗和薑加水煮滾，轉小火先煮約 10 分鐘。</li><li>加山藥再小火煮約 15～20 分鐘，煮至筷子容易穿過，再試味加鹽。</li></ol><p><strong>為什麼這樣搭：</strong>香菇帶鮮味，紅棗加一點甜香；山藥晚放，才不容易煮散。1～2 人可把食材和水減半，用小鍋煮，以山藥煮透為準。</p><p class="recipe-pairing"><strong>可選商品搭配：</strong>想在山藥、紅棗的清甜以外多一點燉湯風味，可選二珍寶或四珍寶擇一，在湯滾轉小火後酌量加入，攪到化開；山藥仍晚下。起鍋先試味，再決定要不要加鹽。<a href="#stew-with-blocks">看膏湯塊燉煮說明</a>。</p><h4>料理燉包怎麼用？</h4><p><strong>食品燉包：</strong>選有完整食品標示的料理用燉包。先看它適合哪種肉，再按包裝的水量、用量和步驟下鍋，把肉煮熟。包裝沒寫清楚，就向販售者確認，不拿清湯食譜的份量猜。</p><p><strong>如果是中藥方劑「十全大補湯」：</strong>和食品燉包是兩回事，不拿來代替料理包；如果想自行加不熟悉的藥材，先向中醫師或藥師確認。</p></div></details></article><article class="card reveal recipe-card" id="stew-with-blocks"><details class="recipe-card__details"><summary><h3>膏湯塊怎麼跟食材一起燉？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>先選小鍋雞湯或排骨湯的份量，湯塊依包裝和湯的濃淡酌加；想單獨溫一碗，看<a href="#steam-a-bowl">電鍋做法</a>。<br/><strong>家庭份：</strong>按家庭份先備好雞肉或排骨與湯水，再選一款膏湯塊酌量試味。不要把單碗示例乘上人數。</p><p><strong>準備：</strong>選上面的雞湯或排骨湯食譜，以及二珍寶或四珍寶膏湯塊，選其中一款即可。</p><ol><li>先按人數備料。以 2～3 人份雞湯為例，雞腿肉 450 克、水 1.2 公升；這是湯底份量，不是湯塊比例。</li><li>雞肉或排骨汆燙後換清水煮開，撇去浮沫，再加入薑片、紅棗與酌量的膏湯塊，轉小火一起燉，攪到湯塊化開。</li><li>按上面的食譜把肉煮熟；枸杞可後放。起鍋前試味，再決定要不要調整濃淡或加鹽。</li></ol><p><strong>放幾塊？</strong>看幾個人喝，也看實際煮了多少湯。二珍寶和四珍寶的外盒都只說燉食可酌量調整，沒有固定每人幾塊。第一次可先少放，煮好再調；不按人頭硬乘。</p><p><strong>已經煮好湯？</strong>也可以先盛一碗熱湯，把少量湯塊攪到化開，試自己喜歡的濃淡。</p><p><a href="product-er-zhen-bao.html">二珍寶</a>、<a href="product-four-treasures.html">四珍寶</a></p></div></details></article></div></section>
+<article class="card reveal recipe-card" id="soup-vegetables"><details class="recipe-card__details"><summary><h3>番茄高麗菜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>番茄 1 顆、高麗菜 100 克、洋蔥 1/4 顆、水約 400 mL。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用番茄約 4 顆、高麗菜 400 克、洋蔥 1 顆、水約 1.5 公升，煮到菜軟嫩再調味。</p><p><strong>2 人份｜小火約 15～20 分鐘</strong></p><p><strong>食材：</strong>番茄 2 顆、高麗菜約 200 克、洋蔥半顆、水 800 mL、鹽少許。</p><ol><li>番茄切塊、高麗菜切片，洋蔥切絲。</li><li>洋蔥和水煮滾後放番茄、高麗菜，小火煮至高麗菜軟嫩。</li><li>試味後再加鹽；想讓湯底更有番茄味，可用湯匙壓碎幾塊番茄。</li></ol><p><strong>為什麼這樣搭：</strong>番茄的酸味和高麗菜、洋蔥的甜味很合。烤吐司可以沾湯，添一點酥脆；想吃成正餐，也可配白飯和煎蛋。</p></div></details></article><article class="card reveal recipe-card" id="soup-corn-egg"><details class="recipe-card__details"><summary><h3>清湯玉米蛋花</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>甜玉米粒約 50 克、蛋 1 顆、水約 300 mL；想少一點蛋花，可留一部分蛋液另作料理。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用玉米粒 200 克、蛋 2 顆、水或無鹽高湯約 1 公升，淋入的蛋液要煮熟。</p><p><strong>2 人份｜湯滾後約 10 分鐘</strong></p><p><strong>食材：</strong>甜玉米粒 100 克、雞蛋 1 顆、水或無鹽高湯 500 mL、蔥花與鹽少許。</p><ol><li>蛋打散，玉米粒放進湯中煮至熟透。用冷凍玉米時，先依包裝指示煮熟。</li><li>湯重新煮滾後轉小火，將蛋液細細淋入，等蛋花凝固，再輕輕攪開。</li><li>煮到蛋花完全熟透，關火後試味，撒上蔥花。</li></ol><p><strong>小提醒：</strong>想要柔嫩的蛋花，倒蛋液時別一直大力攪拌。配白飯或香菇嫩燒豆腐，便是一餐。</p></div></details></article><article class="card reveal recipe-card" id="traditional-stew-packs"><details class="recipe-card__details"><summary><h3>藥膳風味：山藥紅棗香菇湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>山藥 90～100 克、乾香菇 1 朵、乾紅棗 1～2 顆、薑 1 片、水約 350 mL。<br/><strong>家庭份：</strong>3～4 人用下方配方；山藥等湯底煮出香味再放。</p><p><strong>3～4 人份｜小火約 25～30 分鐘</strong></p><p><strong>食材：</strong>新鮮山藥 300 克、乾香菇 4 朵、乾紅棗 5 顆、薑 3 片、水約 1 公升、鹽少許。</p><ol><li>香菇沖洗、泡軟切半；紅棗洗淨，可剪開去籽。山藥去皮、切約 3 公分塊。</li><li>香菇、紅棗和薑加水煮滾，轉小火先煮約 10 分鐘。</li><li>加山藥再小火煮約 15～20 分鐘，煮至筷子容易穿過，再試味加鹽。</li></ol><p><strong>為什麼這樣搭：</strong>香菇帶鮮味，紅棗加一點甜香；山藥晚放，才不容易煮散。1～2 人可把食材和水減半，用小鍋煮，以山藥煮透為準。</p><p class="recipe-pairing"><strong>可選商品搭配：</strong>想在山藥、紅棗的清甜以外多一點燉湯風味，可選二珍寶或四珍寶擇一，在湯滾轉小火後酌量加入，攪到化開；山藥仍晚下。起鍋先試味，再決定要不要加鹽。<a href="#stew-with-blocks">看膏湯塊燉煮說明</a>。</p><h4>料理燉包怎麼用？</h4><p><strong>食品燉包：</strong>選有完整食品標示的料理用燉包。先看它適合哪種肉，再按包裝的水量、用量和步驟下鍋，把肉煮熟。包裝沒寫清楚，就向販售者確認，不拿清湯食譜的份量猜。</p><p><strong>如果是中藥方劑「十全大補湯」：</strong>和食品燉包是兩回事，不拿來代替料理包；如果想自行加不熟悉的藥材，先向中醫師或藥師確認。</p></div></details></article><article class="card reveal recipe-card" id="stew-with-blocks"><details class="recipe-card__details"><summary><h3>膏湯塊怎麼跟食材一起燉？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>先選小鍋雞湯或排骨湯的份量，湯塊依包裝和湯的濃淡酌加；想單獨溫一碗，看<a href="#steam-a-bowl">電鍋做法</a>。<br/><strong>家庭份：</strong>按家庭份先備好雞肉或排骨與湯水，再選一款膏湯塊酌量試味。不要把單碗示例乘上人數。</p><p><strong>準備：</strong>選上面的雞湯或排骨湯食譜，以及二珍寶或四珍寶膏湯塊，選其中一款即可。</p><ol><li>先按人數備料。以 2～3 人份雞湯為例，雞腿肉 450 克、水 1.2 公升；這是湯底份量，不是湯塊比例。</li><li>雞肉或排骨汆燙後換清水煮開，撇去浮沫，再加入薑片、紅棗與酌量的膏湯塊，轉小火一起燉，攪到湯塊化開。</li><li>按上面的食譜把肉煮熟；枸杞可後放。起鍋前試味，再決定要不要調整濃淡或加鹽。</li></ol><p><strong>放幾塊？</strong>看幾個人喝，也看實際煮了多少湯。二珍寶和四珍寶的外盒都只說燉食可酌量調整，沒有固定每人幾塊。第一次可先少放，煮好再調；不按人頭硬乘。</p><p><strong>已經煮好湯？</strong>也可以先盛一碗熱湯，把少量湯塊攪到化開，試自己喜歡的濃淡。</p><p><a href="product-er-zhen-bao.html">二珍寶</a>、<a href="product-four-treasures.html">四珍寶</a></p></div></details></article><article class="card reveal recipe-card" id="soup-lotus-rib"><details class="recipe-card__details"><summary><h3>蓮藕排骨湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>排骨 150 克、蓮藕 100 克、薑 2 片、水約 550 mL。<br/><strong>家庭份：</strong>約 4 人：排骨 500 克、蓮藕 350 克、薑 5 片、水約 1.5 公升。</p><p><strong>燉出蓮藕的清甜：</strong>蓮藕刷乾淨後去皮切厚片，排骨先汆燙。另起一鍋清水放薑、排骨和蓮藕，煮滾後轉小火燉約 45～60 分鐘，確認排骨熟透、蓮藕軟硬合口，再試味加鹽。</p><p>清甜帶點脆糯，適合配白飯。</p></div></details></article>
+<article class="card reveal recipe-card" id="soup-luffa-clam"><details class="recipe-card__details"><summary><h3>薑絲絲瓜蛤蜊湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>去皮絲瓜 200 克、帶殼蛤蜊 150 克、薑絲 5 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：去皮絲瓜 650 克、帶殼蛤蜊 500 克、薑絲 15 克、水約 1 公升。</p><p><strong>絲瓜先下，蛤蜊後放：</strong>絲瓜切厚片，蛤蜊依包裝指示處理吐沙後沖洗。水加薑絲煮開，下絲瓜煮約 3 分鐘，再放蛤蜊。開殼後仍須持續煮沸 3～5 分鐘至熟透，煮後未開殼的丟棄。</p><p>蛤蜊有鹹鮮味，先試湯再決定要不要加鹽。</p></div></details></article>
+<article class="card reveal recipe-card" id="soup-seaweed-tofu"><details class="recipe-card__details"><summary><h3>海帶芽豆腐味噌湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>嫩豆腐 100 克、乾海帶芽 1 克、味噌約 2 小匙、蔥花約 1 小匙、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：嫩豆腐 350 克、乾海帶芽 4 克、味噌約 2 大匙、蔥花約 1 大匙、水約 1.25 公升。</p><p><strong>味噌另外化開：</strong>海帶芽依包裝泡開、瀝乾，嫩豆腐切塊。水滾後下豆腐與海帶芽，再沸後煮約 2 分鐘。轉小火，舀一些湯先把味噌化開，再倒回鍋裡，試鹹度後撒蔥花。</p><p>味噌的鹹度不一，第一次可以先少放。</p></div></details></article>
+</div></section>
 
 <section class="section" id="home-cooking" aria-labelledby="home-cooking-title">
-<div class="section-heading"><p class="eyebrow">一鍋下飯菜</p><h2 id="home-cooking-title">家常菜</h2><p>想把煮雞湯剩下的乾香菇和薑用完，也可以拿來煮這道下飯菜。</p></div>
+<div class="section-heading"><p class="eyebrow">一鍋下飯菜</p><h2 id="home-cooking-title">家常菜</h2><p>想配飯可以做香菇豆腐；餐桌上已經有熱湯，就添一道涼拌小黃瓜。</p></div>
+<div class="grid grid-2">
 <article class="card reveal recipe-card" id="shiitake-tofu"><details class="recipe-card__details"><summary><h3>香菇嫩燒豆腐</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>用下方一人份與小鍋。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用板豆腐 600 克、乾香菇約 8 朵，豆腐分批煎，醬汁先用水約 250 mL、醬油 1½ 大匙，再試味。</p><p><strong>2 人份｜下鍋約 15 分鐘</strong></p><p><strong>食材：</strong>板豆腐 300 克、乾香菇 4 朵、薑 3 片、食用油 1 大匙、醬油 1 大匙、水 150 mL。</p><p><strong>一人份：</strong>板豆腐 150 克、乾香菇 2 朵、薑 1～2 片、油和醬油各半大匙、水約 75 mL，用小鍋較好收汁。</p><ol><li>香菇沖洗、用冷水泡軟後切片；板豆腐切成厚塊，用廚房紙巾吸掉表面水分。</li><li>鍋中放油，用中火把豆腐兩面煎到微金黃，翻面時輕一點。加入薑和香菇炒約 2 分鐘。</li><li>倒入水和醬油，煮滾後轉小火煮約 6～8 分鐘，讓香菇熟透、醬汁略收。先試味，太鹹就加一點水，不必把醬汁收乾。</li></ol><p><strong>為什麼這樣搭：</strong>豆腐味道淡，香菇和薑能把醬汁煮得有香氣；留一點醬汁拌白飯就很好吃。</p></div></details></article>
-</section>
+<article class="card reveal recipe-card" id="dish-cucumber"><details class="recipe-card__details"><summary><h3>蒜香涼拌小黃瓜</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>小黃瓜 120 克、蒜 1 瓣、鹽 1/4 小匙、白醋 1 小匙、糖與香油各 1/4 小匙。<br/><strong>家庭份：</strong>約 4 人：小黃瓜 450 克、蒜 3 瓣、鹽 3/4 小匙、白醋 1 大匙、糖與香油各 1 小匙。</p><p><strong>冷藏出水再調味：</strong>小黃瓜用流動的飲用水洗淨，拍裂切段。拌鹽後冷藏 15 分鐘，倒掉出水，再拌入蒜末、醋、糖與香油。拌好冷藏，吃飯時再端上桌。</p><p>酸香爽脆，可配清湯和白飯。</p></div></details></article>
+</div></section>
 
 <section class="section" id="tea-timing" aria-labelledby="tea-timing-title">
 <div class="section-heading"><p class="eyebrow">自己煮茶・原廠茶包・甜湯</p><h2 id="tea-timing-title">漢方風味茶飲與茶包泡法</h2><p><strong>先挑今天想喝的味道：</strong>想喝清甜選紅棗枸杞，喜歡薑的辛香就煮薑片紅棗，想聞到淡淡花香就泡菊花枸杞。手上有茶包，就照包裝的水量與時間。地瓜甜湯有料，要喝清茶則從果香、花香或焙香挑。</p><ul class="xjw-page-map__links" id="tea-by-method" aria-label="按口味和煮法選茶"><li><a href="#tea-red-date-goji">果香煮茶｜紅棗枸杞</a></li><li><a href="#tea-longan-red-date">濃甜果香｜桂圓紅棗</a></li><li><a href="#tea-ginger-red-date">薑香煮茶｜薑片紅棗</a></li><li><a href="#tea-chrysanthemum-goji">花香沖泡｜菊花枸杞</a></li><li><a href="#tea-roasted-black-bean">焙香沖泡｜黑豆茶</a></li><li><a href="#tea-bag">現成茶包｜看包裝</a></li></ul></div>
@@ -116,6 +233,8 @@
 <article class="card reveal recipe-card" id="tea-chrysanthemum-goji"><details class="recipe-card__details"><summary><h3>菊花枸杞茶</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>取耐熱杯，按食用乾杭菊包裝沖泡。<br/><strong>家庭份：</strong>分到各杯、按包裝沖泡，讓家人各自調淡；不同產品不直接套比例。</p><p><strong>熱水沖泡｜先試不加糖</strong></p><p><strong>食材：</strong>食用乾杭菊、枸杞、熱開水。用標示供食用或沖泡的杭菊，不用觀賞用菊花。</p><ol><li>枸杞先洗淨，與乾杭菊放進耐熱杯。</li><li>倒入熱開水，按杭菊包裝上的水量和時間沖泡。沒有標示時，泡到聞得到花香就先嚐一小口；花味偏重，就把花撈起，再添一些熱水。</li></ol><p><strong>為什麼這樣搭：</strong>這杯不走紅棗的濃甜，也沒有薑的辛辣。杭菊是主角，枸杞添一點果甜，先不加糖，才喝得出差別。</p></div></details></article>
 <article class="card reveal recipe-card" id="tea-roasted-black-bean"><details class="recipe-card__details"><summary><h3>焙炒黑豆茶</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>選包裝標明可直接沖泡的焙炒黑豆或黑豆茶包，按標示泡一杯。<br/><strong>家庭份：</strong>有整壺泡法就照包裝；若只有杯泡說明，分杯泡，每杯可各自調濃淡。</p><p><strong>焙香沖泡｜水量與時間依各款包裝。</strong></p><ol><li>準備耐熱杯或茶壺，按標示加入焙炒黑豆或茶包和熱水。</li><li>時間到了取出茶包或濾掉豆粒。覺得濃，另加熱水調淡。</li><li>選純黑豆或先看清楚配料；若有大豆過敏，避開這款。</li></ol><p><strong>搭配建議：</strong>用的是已焙炒、標示可沖泡的原料，不能拿生黑豆直接泡。想試豆香，先喝原味。</p></div></details></article>
 <article class="card reveal recipe-card" id="dessert-sweet-potato-ginger"><details class="recipe-card__details"><summary><h3>薑香地瓜甜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>地瓜約 125 克、薑 1～2 薄片、水約 300 mL；黑糖可省。<br/><strong>家庭份：</strong>2 碗用下方配方；4 碗用地瓜約 500 克、薑 4～6 薄片、水約 1.2 公升，地瓜煮到能用筷子穿過。</p><p><strong>2 碗｜小火約 15～25 分鐘</strong></p><p><strong>食材：</strong>地瓜 250 克、薑 2～3 薄片、水 600 mL、黑糖少許（可省略）。</p><ol><li>地瓜去皮切成約 2～3 公分塊；薑洗淨切片。</li><li>薑片與水先煮開，加入地瓜轉小火，煮到能用筷子輕鬆穿過。塊比較大就多煮幾分鐘。</li><li>先嚐地瓜和湯的甜度，喜歡黑糖香再趁熱加一點；想讓薑味淡些，起鍋前把薑片撈出。</li></ol><p><strong>小提醒：</strong>有甜度的地瓜不用加糖也好喝。這是有地瓜塊的甜湯，想喝清茶就選紅棗枸杞茶。</p></div></details></article>
+<article class="card reveal recipe-card" id="tea-roselle-apple"><details class="recipe-card__details"><summary><h3>蘋果洛神茶</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>約 1 杯：蘋果 80 克、食用乾洛神花 2 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 杯：蘋果 300 克、食用乾洛神花 7 克、水約 1.2 公升。</p><p><strong>先煮蘋果，再泡洛神花：</strong>蘋果洗淨、去核切片。水滾後下蘋果，小火煮約 8 分鐘；關火後放入洛神花，浸約 5 分鐘濾出。</p><p>蘋果帶一點果甜，若洛神味太酸，先加些熱水調淡。</p></div></details></article>
+<article class="card reveal recipe-card" id="sweet-snow-pear"><details class="recipe-card__details"><summary><h3>銀耳雪梨蓮子甜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>新鮮白木耳 45 克、去芯鮮蓮子 25 克、水梨 100 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：新鮮白木耳 160 克、去芯鮮蓮子 100 克、水梨 350 克、水約 1.2 公升。</p><p><strong>梨子最後放：</strong>白木耳洗淨去蒂、撕小朵。水滾後放入白木耳和蓮子，小火煮約 20～30 分鐘至蓮子熟軟，再放洗淨、去核並切丁的水梨煮約 5 分鐘。</p><p>白木耳滑口，水梨清甜。起鍋前先試味，想甜一點再少量加冰糖。</p></div></details></article>
 </div>
 <div class="card reveal recipe-card" id="tea-bag"><details class="recipe-card__details"><summary><h3>茶包泡太久有澀味，下次怎麼調整？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>一杯按茶包外包裝的水量和時間來泡。<br/><strong>家庭份：</strong>照同款包裝的壺泡用法；若只有杯泡說明，就分杯泡，不加倍泡久。</p><p>先照包裝標示。想比較同款茶包的濃淡，可維持水量和水溫，下次提早取出茶包；不同茶款不共用同一套泡法。</p><a class="btn btn-outline" href="product-danshen-tea.html">查看丹參茶包</a></div></details></div></section>
 <section class="section section--narrow"><div class="final-cta reveal"><h2>想確認手上的產品怎麼料理？</h2><p>把產品名稱、規格與想做的熱飲或湯品傳給我們，我們協助整理一般使用步驟。</p><div class="final-cta__actions"><a class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">前往 LINE 詢問搭配</a><a class="btn btn-outline" href="guide.html">看完整使用方式</a></div></div></section>
