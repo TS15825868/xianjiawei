@@ -157,30 +157,50 @@ body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
   body[data-page="recipes"] .recipe-lead .hero__content > p:not(.eyebrow){font-size:1rem;line-height:1.6}
   body[data-page="recipes"] .recipe-lead::before{display:none}
 }
+
+/* Put the frequently used lookup before optional shortcuts and help. */
+body[data-page="recipes"] #recipe-quick-pick{margin-block:0 clamp(10px,2vw,18px);scroll-margin-top:100px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search{padding:2px 0 10px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search[hidden]{display:none}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search__controls{margin-bottom:0}
+body[data-page="recipes"] #recipe-quick-pick ul[data-recipe-search-results]:empty{display:none}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary{
+  min-height:44px;background:#f7f0e4;color:#0b1f3b;border-color:#bfaa8b;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary:hover{background:#efe0cb;color:#0b1f3b}
+body[data-page="recipes"] .recipe-utility{
+  width:min(70rem,calc(100% - 2 * clamp(14px,4vw,32px)));margin:0 auto 12px;text-align:right;
+}
+body[data-page="recipes"] .recipe-utility a{
+  min-height:44px;padding:6px 10px;background:transparent;color:#791f23;border-color:transparent;text-decoration:underline;
+}
+body[data-page="recipes"] .recipe-utility a:focus-visible,
+body[data-page="recipes"] .recipe-return a:focus-visible{outline:2px solid #791f23;outline-offset:2px}
+body[data-page="recipes"] .recipe-return{margin:12px 0 0;text-align:right}
+body[data-page="recipes"] .recipe-return a{
+  display:inline-flex;align-items:center;min-height:44px;padding-inline:4px;color:#791f23;text-decoration:underline;font-size:1rem;
+}
+@media(max-width:670px){
+  body[data-page="recipes"] main > .recipe-lead{padding:16px 18px}
+  body[data-page="recipes"] .recipe-lead .hero__content > h1{font-size:clamp(1.5rem,5vw,1.7rem)}
+  body[data-page="recipes"] .recipe-lead .hero__content > p:last-child{margin-bottom:0}
+}
 </style>
 </head>
 <body data-page="recipes"><div class="site-header" id="site-header"></div><div id="site-menu-root"></div><main class="xjw-layout-cards page xjw-knowledge-series"><div class="brand-landscape" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div>
 <nav class="breadcrumb" aria-label="麵包屑"><a href="index.html">首頁</a><span aria-hidden="true">›</span><a href="knowledge.html">知識專區</a><span aria-hidden="true">›</span><span aria-current="page">料理搭配</span></nav>
 
-<section class="hero hero--compact xjw-knowledge-hero recipe-lead"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：<wbr/><span class="recipe-lead__term">家常湯</span>、茶飲與料理搭配</h1><p>一人煮一碗，全家煮一鍋。選一道料理，就能看材料、份量和步驟；也可查仙加味商品用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
-<nav class="recipe-directory" aria-label="依料理分類瀏覽">
-  <ul>
-    <li><a href="#xjw-recipes-part-2"><strong>家常湯品</strong><span>一人一碗或全家一鍋</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#home-cooking"><strong>家常菜</strong><span>今天想煮的下飯菜</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#tea-timing"><strong>茶飲與甜湯</strong><span>從果香、花香到焙香</span><span aria-hidden="true">↓</span></a></li>
-    <li><a href="#recipes-start"><strong>商品用法</strong><span>膏品、膏湯塊與粉品</span><span aria-hidden="true">↓</span></a></li>
-  </ul>
-</nav>
+<section class="hero hero--compact xjw-knowledge-hero recipe-lead"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：<wbr/><span class="recipe-lead__term">家常湯</span>、茶飲與料理搭配</h1><p>一人煮一碗，全家煮一鍋。用食材搜尋，或從分類開始找。</p></div></section>
 <nav class="xjw-page-map" id="recipe-quick-pick" aria-label="本頁快速導覽">
-  <details class="recipe-quick-toggle">
-    <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
-    <div class="xjw-page-map__heading"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
   <div class="recipe-fast-search" hidden>
-      <label for="recipe-search-input"><strong>搜尋這頁的食譜與用法</strong></label>
+      <label for="recipe-search-input"><strong>搜尋食譜與商品用法</strong></label>
       <div class="recipe-fast-search__controls"><input id="recipe-search-input" type="search" maxlength="60" placeholder="例如：薑絲、排骨、龜鹿膏" autocomplete="off"/><button type="button" class="btn btn-outline" data-recipe-search-clear>清除</button></div>
       <p data-recipe-search-status role="status"></p>
       <ul class="xjw-page-map__links" aria-label="搜尋結果" data-recipe-search-results></ul>
     </div>
+  <details class="recipe-quick-toggle">
+    <summary class="btn btn-primary"><span>食譜快選</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
+    <div class="xjw-page-map__heading"><span class="xjw-page-map__kicker">今天想做什麼？</span></div><p>先選一道；每張食譜卡開頭都有「一人份／家庭份」。湯量可以調整，肉的熟度不能按份量打折。</p>
   <div class="recipe-quick-groups">
     <div class="recipe-quick-group"><p class="recipe-quick-group__label">家常湯品</p><ul class="xjw-page-map__links" aria-label="家常湯品快選"><li><a href="#soup-pork-ribs"><span>一家人煮排骨湯</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-drumstick"><span>雞腿湯｜香菇薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-chicken"><span>雞湯｜紅棗枸杞</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-duck"><span>鴨湯｜冬瓜薑片</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-fish"><span>魚湯｜薑絲鱸魚</span><span aria-hidden="true">↓</span></a></li><li><a href="#soup-corn-egg"><span>想煮快速蛋花湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
     <div class="recipe-quick-group"><p class="recipe-quick-group__label">茶飲與甜湯</p><ul class="xjw-page-map__links" aria-label="茶飲與甜湯快選"><li><a href="#tea-by-method"><span>按口味選茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-red-date-goji"><span>想煮紅棗枸杞茶</span><span aria-hidden="true">↓</span></a></li><li><a href="#dessert-sweet-potato-ginger"><span>想喝地瓜甜湯</span><span aria-hidden="true">↓</span></a></li></ul></div>
@@ -190,6 +210,16 @@ body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
   <ul class="xjw-page-map__links"><li><a href="#recipes-ready"><span>即飲搭餐</span><span aria-hidden="true">↓</span></a></li><li><a href="#recipes-start"><span>溫熱沖泡</span><span aria-hidden="true">↓</span></a></li><li><a href="#cookware-guide"><span>器具怎麼用</span><span aria-hidden="true">↓</span></a></li><li><a href="#xjw-recipes-part-2"><span>家常湯品</span><span aria-hidden="true">↓</span></a></li><li><a href="#home-cooking"><span>家常菜</span><span aria-hidden="true">↓</span></a></li><li><a href="#tea-timing"><span>漢方風味茶飲</span><span aria-hidden="true">↓</span></a></li></ul></details>
   </details>
 </nav>
+<nav class="recipe-directory" aria-label="依料理分類瀏覽">
+  <ul>
+    <li><a href="#xjw-recipes-part-2"><strong>家常湯品</strong><span>一人一碗或全家一鍋</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#home-cooking"><strong>家常菜</strong><span>今天想煮的下飯菜</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#tea-timing"><strong>茶飲與甜湯</strong><span>從果香、花香到焙香</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#recipes-start"><strong>商品用法</strong><span>膏品、膏湯塊與粉品</span><span aria-hidden="true">↓</span></a></li>
+  </ul>
+</nav>
+<div class="recipe-utility"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div>
+
 
 <nav class="knowledge-section-nav" aria-label="知識專區頁面導覽"><a href="knowledge.html" data-knowledge-link="knowledge">知識專區</a><a href="guide.html" data-knowledge-link="guide">使用指南</a><a href="recipes.html" data-knowledge-link="recipes" aria-current="page">料理搭配</a><a href="why-guilu.html" data-knowledge-link="why-guilu">龜鹿文化與工藝</a><a href="hanfang-baike.html" data-knowledge-link="hanfang-baike">原料與飲食知識</a><a href="ingredients.html" data-knowledge-link="ingredients">選料與產品成分</a><a href="video.html" data-knowledge-link="video">知識影音</a><a href="sources.html" data-knowledge-link="sources">資料來源</a></nav>
 
@@ -215,14 +245,14 @@ body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
 <article class="card reveal recipe-card" id="soup-vegetables"><details class="recipe-card__details"><summary><h3>番茄高麗菜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>番茄 1 顆、高麗菜 100 克、洋蔥 1/4 顆、水約 400 mL。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用番茄約 4 顆、高麗菜 400 克、洋蔥 1 顆、水約 1.5 公升，煮到菜軟嫩再調味。</p><p><strong>2 人份｜小火約 15～20 分鐘</strong></p><p><strong>食材：</strong>番茄 2 顆、高麗菜約 200 克、洋蔥半顆、水 800 mL、鹽少許。</p><ol><li>番茄切塊、高麗菜切片，洋蔥切絲。</li><li>洋蔥和水煮滾後放番茄、高麗菜，小火煮至高麗菜軟嫩。</li><li>試味後再加鹽；想讓湯底更有番茄味，可用湯匙壓碎幾塊番茄。</li></ol><p><strong>為什麼這樣搭：</strong>番茄的酸味和高麗菜、洋蔥的甜味很合。烤吐司可以沾湯，添一點酥脆；想吃成正餐，也可配白飯和煎蛋。</p></div></details></article><article class="card reveal recipe-card" id="soup-corn-egg"><details class="recipe-card__details"><summary><h3>清湯玉米蛋花</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>甜玉米粒約 50 克、蛋 1 顆、水約 300 mL；想少一點蛋花，可留一部分蛋液另作料理。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用玉米粒 200 克、蛋 2 顆、水或無鹽高湯約 1 公升，淋入的蛋液要煮熟。</p><p><strong>2 人份｜湯滾後約 10 分鐘</strong></p><p><strong>食材：</strong>甜玉米粒 100 克、雞蛋 1 顆、水或無鹽高湯 500 mL、蔥花與鹽少許。</p><ol><li>蛋打散，玉米粒放進湯中煮至熟透。用冷凍玉米時，先依包裝指示煮熟。</li><li>湯重新煮滾後轉小火，將蛋液細細淋入，等蛋花凝固，再輕輕攪開。</li><li>煮到蛋花完全熟透，關火後試味，撒上蔥花。</li></ol><p><strong>小提醒：</strong>想要柔嫩的蛋花，倒蛋液時別一直大力攪拌。配白飯或香菇嫩燒豆腐，便是一餐。</p></div></details></article><article class="card reveal recipe-card" id="traditional-stew-packs"><details class="recipe-card__details"><summary><h3>藥膳風味：山藥紅棗香菇湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>山藥 90～100 克、乾香菇 1 朵、乾紅棗 1～2 顆、薑 1 片、水約 350 mL。<br/><strong>家庭份：</strong>3～4 人用下方配方；山藥等湯底煮出香味再放。</p><p><strong>3～4 人份｜小火約 25～30 分鐘</strong></p><p><strong>食材：</strong>新鮮山藥 300 克、乾香菇 4 朵、乾紅棗 5 顆、薑 3 片、水約 1 公升、鹽少許。</p><ol><li>香菇沖洗、泡軟切半；紅棗洗淨，可剪開去籽。山藥去皮、切約 3 公分塊。</li><li>香菇、紅棗和薑加水煮滾，轉小火先煮約 10 分鐘。</li><li>加山藥再小火煮約 15～20 分鐘，煮至筷子容易穿過，再試味加鹽。</li></ol><p><strong>為什麼這樣搭：</strong>香菇帶鮮味，紅棗加一點甜香；山藥晚放，才不容易煮散。1～2 人可把食材和水減半，用小鍋煮，以山藥煮透為準。</p><p class="recipe-pairing"><strong>可選商品搭配：</strong>想在山藥、紅棗的清甜以外多一點燉湯風味，可選二珍寶或四珍寶擇一，在湯滾轉小火後酌量加入，攪到化開；山藥仍晚下。起鍋先試味，再決定要不要加鹽。<a href="#stew-with-blocks">看膏湯塊燉煮說明</a>。</p><h4>料理燉包怎麼用？</h4><p><strong>食品燉包：</strong>選有完整食品標示的料理用燉包。先看它適合哪種肉，再按包裝的水量、用量和步驟下鍋，把肉煮熟。包裝沒寫清楚，就向販售者確認，不拿清湯食譜的份量猜。</p><p><strong>如果是中藥方劑「十全大補湯」：</strong>和食品燉包是兩回事，不拿來代替料理包；如果想自行加不熟悉的藥材，先向中醫師或藥師確認。</p></div></details></article><article class="card reveal recipe-card" id="stew-with-blocks"><details class="recipe-card__details"><summary><h3>膏湯塊怎麼跟食材一起燉？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>先選小鍋雞湯或排骨湯的份量，湯塊依包裝和湯的濃淡酌加；想單獨溫一碗，看<a href="#steam-a-bowl">電鍋做法</a>。<br/><strong>家庭份：</strong>按家庭份先備好雞肉或排骨與湯水，再選一款膏湯塊酌量試味。不要把單碗示例乘上人數。</p><p><strong>準備：</strong>選上面的雞湯或排骨湯食譜，以及二珍寶或四珍寶膏湯塊，選其中一款即可。</p><ol><li>先按人數備料。以 2～3 人份雞湯為例，雞腿肉 450 克、水 1.2 公升；這是湯底份量，不是湯塊比例。</li><li>雞肉或排骨汆燙後換清水煮開，撇去浮沫，再加入薑片、紅棗與酌量的膏湯塊，轉小火一起燉，攪到湯塊化開。</li><li>按上面的食譜把肉煮熟；枸杞可後放。起鍋前試味，再決定要不要調整濃淡或加鹽。</li></ol><p><strong>放幾塊？</strong>看幾個人喝，也看實際煮了多少湯。二珍寶和四珍寶的外盒都只說燉食可酌量調整，沒有固定每人幾塊。第一次可先少放，煮好再調；不按人頭硬乘。</p><p><strong>已經煮好湯？</strong>也可以先盛一碗熱湯，把少量湯塊攪到化開，試自己喜歡的濃淡。</p><p><a href="product-er-zhen-bao.html">二珍寶</a>、<a href="product-four-treasures.html">四珍寶</a></p></div></details></article><article class="card reveal recipe-card" id="soup-lotus-rib"><details class="recipe-card__details"><summary><h3>蓮藕排骨湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>排骨 150 克、蓮藕 100 克、薑 2 片、水約 550 mL。<br/><strong>家庭份：</strong>約 4 人：排骨 500 克、蓮藕 350 克、薑 5 片、水約 1.5 公升。</p><p><strong>燉出蓮藕的清甜：</strong>蓮藕刷乾淨後去皮切厚片，排骨先汆燙。另起一鍋清水放薑、排骨和蓮藕，煮滾後轉小火燉約 45～60 分鐘，確認排骨熟透、蓮藕軟硬合口，再試味加鹽。</p><p>清甜帶點脆糯，適合配白飯。</p></div></details></article>
 <article class="card reveal recipe-card" id="soup-luffa-clam"><details class="recipe-card__details"><summary><h3>薑絲絲瓜蛤蜊湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>去皮絲瓜 200 克、帶殼蛤蜊 150 克、薑絲 5 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：去皮絲瓜 650 克、帶殼蛤蜊 500 克、薑絲 15 克、水約 1 公升。</p><p><strong>絲瓜先下，蛤蜊後放：</strong>絲瓜切厚片，蛤蜊依包裝指示處理吐沙後沖洗。水加薑絲煮開，下絲瓜煮約 3 分鐘，再放蛤蜊。開殼後仍須持續煮沸 3～5 分鐘至熟透，煮後未開殼的丟棄。</p><p>蛤蜊有鹹鮮味，先試湯再決定要不要加鹽。</p></div></details></article>
 <article class="card reveal recipe-card" id="soup-seaweed-tofu"><details class="recipe-card__details"><summary><h3>海帶芽豆腐味噌湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>嫩豆腐 100 克、乾海帶芽 1 克、味噌約 2 小匙、蔥花約 1 小匙、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：嫩豆腐 350 克、乾海帶芽 4 克、味噌約 2 大匙、蔥花約 1 大匙、水約 1.25 公升。</p><p><strong>味噌另外化開：</strong>海帶芽依包裝泡開、瀝乾，嫩豆腐切塊。水滾後下豆腐與海帶芽，再沸後煮約 2 分鐘。轉小火，舀一些湯先把味噌化開，再倒回鍋裡，試鹹度後撒蔥花。</p><p>味噌的鹹度不一，第一次可以先少放。</p></div></details></article>
-</div></section>
+</div><p class="recipe-return"><a href="#recipe-quick-pick">回到搜尋與分類 ↑</a></p></section>
 
 <section class="section" id="home-cooking" aria-labelledby="home-cooking-title">
 <div class="section-heading"><p class="eyebrow">一鍋下飯菜</p><h2 id="home-cooking-title">家常菜</h2><p>想配飯可以做香菇豆腐；餐桌上已經有熱湯，就添一道涼拌小黃瓜。</p></div>
 <div class="grid grid-2">
 <article class="card reveal recipe-card" id="shiitake-tofu"><details class="recipe-card__details"><summary><h3>香菇嫩燒豆腐</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>用下方一人份與小鍋。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用板豆腐 600 克、乾香菇約 8 朵，豆腐分批煎，醬汁先用水約 250 mL、醬油 1½ 大匙，再試味。</p><p><strong>2 人份｜下鍋約 15 分鐘</strong></p><p><strong>食材：</strong>板豆腐 300 克、乾香菇 4 朵、薑 3 片、食用油 1 大匙、醬油 1 大匙、水 150 mL。</p><p><strong>一人份：</strong>板豆腐 150 克、乾香菇 2 朵、薑 1～2 片、油和醬油各半大匙、水約 75 mL，用小鍋較好收汁。</p><ol><li>香菇沖洗、用冷水泡軟後切片；板豆腐切成厚塊，用廚房紙巾吸掉表面水分。</li><li>鍋中放油，用中火把豆腐兩面煎到微金黃，翻面時輕一點。加入薑和香菇炒約 2 分鐘。</li><li>倒入水和醬油，煮滾後轉小火煮約 6～8 分鐘，讓香菇熟透、醬汁略收。先試味，太鹹就加一點水，不必把醬汁收乾。</li></ol><p><strong>為什麼這樣搭：</strong>豆腐味道淡，香菇和薑能把醬汁煮得有香氣；留一點醬汁拌白飯就很好吃。</p></div></details></article>
 <article class="card reveal recipe-card" id="dish-cucumber"><details class="recipe-card__details"><summary><h3>蒜香涼拌小黃瓜</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>小黃瓜 120 克、蒜 1 瓣、鹽 1/4 小匙、白醋 1 小匙、糖與香油各 1/4 小匙。<br/><strong>家庭份：</strong>約 4 人：小黃瓜 450 克、蒜 3 瓣、鹽 3/4 小匙、白醋 1 大匙、糖與香油各 1 小匙。</p><p><strong>冷藏出水再調味：</strong>小黃瓜用流動的飲用水洗淨，拍裂切段。拌鹽後冷藏 15 分鐘，倒掉出水，再拌入蒜末、醋、糖與香油。拌好冷藏，吃飯時再端上桌。</p><p>酸香爽脆，可配清湯和白飯。</p></div></details></article>
-</div></section>
+</div><p class="recipe-return"><a href="#recipe-quick-pick">回到搜尋與分類 ↑</a></p></section>
 
 <section class="section" id="tea-timing" aria-labelledby="tea-timing-title">
 <div class="section-heading"><p class="eyebrow">自己煮茶・原廠茶包・甜湯</p><h2 id="tea-timing-title">漢方風味茶飲與茶包泡法</h2><p><strong>先挑今天想喝的味道：</strong>想喝清甜選紅棗枸杞，喜歡薑的辛香就煮薑片紅棗，想聞到淡淡花香就泡菊花枸杞。手上有茶包，就照包裝的水量與時間。地瓜甜湯有料，要喝清茶則從果香、花香或焙香挑。</p><ul class="xjw-page-map__links" id="tea-by-method" aria-label="按口味和煮法選茶"><li><a href="#tea-red-date-goji">果香煮茶｜紅棗枸杞</a></li><li><a href="#tea-longan-red-date">濃甜果香｜桂圓紅棗</a></li><li><a href="#tea-ginger-red-date">薑香煮茶｜薑片紅棗</a></li><li><a href="#tea-chrysanthemum-goji">花香沖泡｜菊花枸杞</a></li><li><a href="#tea-roasted-black-bean">焙香沖泡｜黑豆茶</a></li><li><a href="#tea-bag">現成茶包｜看包裝</a></li></ul></div>
@@ -236,7 +266,7 @@ body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
 <article class="card reveal recipe-card" id="tea-roselle-apple"><details class="recipe-card__details"><summary><h3>蘋果洛神茶</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>約 1 杯：蘋果 80 克、食用乾洛神花 2 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 杯：蘋果 300 克、食用乾洛神花 7 克、水約 1.2 公升。</p><p><strong>先煮蘋果，再泡洛神花：</strong>蘋果洗淨、去核切片。水滾後下蘋果，小火煮約 8 分鐘；關火後放入洛神花，浸約 5 分鐘濾出。</p><p>蘋果帶一點果甜，若洛神味太酸，先加些熱水調淡。</p></div></details></article>
 <article class="card reveal recipe-card" id="sweet-snow-pear"><details class="recipe-card__details"><summary><h3>銀耳雪梨蓮子甜湯</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>新鮮白木耳 45 克、去芯鮮蓮子 25 克、水梨 100 克、水約 350 mL。<br/><strong>家庭份：</strong>約 4 人：新鮮白木耳 160 克、去芯鮮蓮子 100 克、水梨 350 克、水約 1.2 公升。</p><p><strong>梨子最後放：</strong>白木耳洗淨去蒂、撕小朵。水滾後放入白木耳和蓮子，小火煮約 20～30 分鐘至蓮子熟軟，再放洗淨、去核並切丁的水梨煮約 5 分鐘。</p><p>白木耳滑口，水梨清甜。起鍋前先試味，想甜一點再少量加冰糖。</p></div></details></article>
 </div>
-<div class="card reveal recipe-card" id="tea-bag"><details class="recipe-card__details"><summary><h3>茶包泡太久有澀味，下次怎麼調整？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>一杯按茶包外包裝的水量和時間來泡。<br/><strong>家庭份：</strong>照同款包裝的壺泡用法；若只有杯泡說明，就分杯泡，不加倍泡久。</p><p>先照包裝標示。想比較同款茶包的濃淡，可維持水量和水溫，下次提早取出茶包；不同茶款不共用同一套泡法。</p><a class="btn btn-outline" href="product-danshen-tea.html">查看丹參茶包</a></div></details></div></section>
+<div class="card reveal recipe-card" id="tea-bag"><details class="recipe-card__details"><summary><h3>茶包泡太久有澀味，下次怎麼調整？</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>一杯按茶包外包裝的水量和時間來泡。<br/><strong>家庭份：</strong>照同款包裝的壺泡用法；若只有杯泡說明，就分杯泡，不加倍泡久。</p><p>先照包裝標示。想比較同款茶包的濃淡，可維持水量和水溫，下次提早取出茶包；不同茶款不共用同一套泡法。</p><a class="btn btn-outline" href="product-danshen-tea.html">查看丹參茶包</a></div></details></div><p class="recipe-return"><a href="#recipe-quick-pick">回到搜尋與分類 ↑</a></p></section>
 <section class="section section--narrow"><div class="final-cta reveal"><h2>想確認手上的產品怎麼料理？</h2><p>把產品名稱、規格與想做的熱飲或湯品傳給我們，我們協助整理一般使用步驟。</p><div class="final-cta__actions"><a class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">前往 LINE 詢問搭配</a><a class="btn btn-outline" href="guide.html">看完整使用方式</a></div></div></section>
 
 <div data-rich-recipes=""></div><section class="section section--narrow" aria-labelledby="xjw-more-products-title"><div class="section-heading"><p class="eyebrow">更多商品選擇</p><h2 id="xjw-more-products-title">還有其他商品可以看看</h2><p>從膏品、即飲、粉品到茶飲與其他系列，完整商品與正式包裝資訊都整理在商品總覽。</p></div><div class="section-actions"><a class="btn btn-primary" href="products.html">查看全系列商品</a><a class="btn btn-outline" href="choose.html">依使用方式挑選</a></div></section>
