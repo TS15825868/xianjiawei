@@ -55,12 +55,120 @@
 <meta name="theme-color" content="#682023"/>
 
 <link rel="stylesheet" href="site.css?v=20261206-knowledge-nav-v3"/>
+<style>
+/* Recipe catalogue: scoped to this page; retain native disclosures and deep links. */
+body[data-page="recipes"] main{
+  --recipe-navy:#0b1f3b;--recipe-red:#791f23;--recipe-cream:#f7f4ed;
+  --recipe-muted:#465365;--recipe-gold:#b08a55;--recipe-line:#dfd5c4;
+}
+body[data-page="recipes"] main > .recipe-lead{
+  position:relative;overflow:hidden;text-align:left;padding:clamp(23px,5vw,56px);
+  border-radius:clamp(18px,2.8vw,30px);border:1px solid #1c3554;
+  background:linear-gradient(120deg,#0b1f3b 9%,#173553 100%);
+  color:#fff;box-shadow:0 12px 28px rgba(11,31,59,.15);
+}
+body[data-page="recipes"] .recipe-lead .hero__content{position:relative;z-index:1;margin:0;max-width:43rem}
+body[data-page="recipes"] .recipe-lead .hero__content > h1{
+  color:#fff;text-align:left;font-size:clamp(1.65rem,4.25vw,3.25rem);line-height:1.23;
+  letter-spacing:.02em;margin-block:.3em .42em;text-wrap:balance;
+}
+body[data-page="recipes"] .recipe-lead .hero__content > p{color:#f7f4ed;text-align:left;margin-inline:0}
+body[data-page="recipes"] .recipe-lead .hero__content > .eyebrow{color:#f1d29d}
+body[data-page="recipes"] .recipe-lead .hero-actions{justify-content:flex-start;margin-top:clamp(12px,2vw,22px)}
+body[data-page="recipes"] .recipe-lead::before{
+  content:"";position:absolute;inset-block:auto -65%;inset-inline:auto -7%;width:min(43%,25rem);
+  aspect-ratio:1;border:1px solid #8f7956;border-radius:50%;
+  box-shadow:inset 0 0 0 18px #173553,inset 0 0 0 19px #8f7956,inset 0 0 0 42px #173553,inset 0 0 0 43px #8f7956;opacity:.65;
+}
+body[data-page="recipes"] main > .recipe-directory{
+  position:relative;z-index:1;box-sizing:border-box;
+  width:min(70rem,calc(100% - 2 * clamp(14px,4vw,32px)));margin:0 auto clamp(10px,2vw,18px);
+}
+.recipe-directory ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.4vw,14px);list-style:none;padding:0;margin:0}
+.recipe-directory li{min-width:0}
+.recipe-directory a{
+  position:relative;display:flex;box-sizing:border-box;flex-direction:column;justify-content:center;
+  gap:4px;height:100%;min-height:86px;padding:12px clamp(9px,2vw,20px);
+  border:1px solid var(--recipe-line);border-radius:16px;background:#fffdfa;
+  text-decoration:none;color:var(--recipe-navy);box-shadow:0 3px 9px rgba(11,31,59,.05);
+}
+.recipe-directory a > strong{font-size:clamp(.93rem,1.7vw,1.11rem);color:var(--recipe-navy);padding-inline-end:1rem;line-height:1.35}
+.recipe-directory a > span:not([aria-hidden]){display:block;font-size:.83rem;color:var(--recipe-muted);line-height:1.45}
+.recipe-directory a > [aria-hidden]{position:absolute;inset-inline-end:12px;inset-block-start:12px;font-size:1rem;font-weight:750;color:var(--recipe-red)}
+.recipe-directory a:hover{border-color:var(--recipe-gold);background:#fff8e9}
+.recipe-directory a:focus-visible{outline:2px solid var(--recipe-red);outline-offset:3px}
+body[data-page="recipes"] #recipe-quick-pick{padding:clamp(9px,1.7vw,16px);border-radius:16px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary{
+  min-height:48px;padding:10px 15px;color:#fff;background:var(--recipe-red);border:1px solid var(--recipe-red);border-radius:11px;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > summary:hover{background:#641b20}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search{padding:12px 0 8px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search__controls{margin-block:6px 8px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search input{font-size:1rem;border-color:#8d7a62}
+body[data-page="recipes"] #recipe-quick-pick .recipe-fast-search input:focus-visible{outline:2px solid var(--recipe-red);outline-offset:2px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-group{
+  border-top:1px solid var(--recipe-line);padding-top:10px;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details > summary{
+  display:flex;align-items:center;min-height:44px;margin-top:6px;cursor:pointer;color:var(--recipe-red);font-weight:700;
+}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details > summary::after{content:"＋";margin-inline-start:7px}
+body[data-page="recipes"] #recipe-quick-pick .recipe-quick-toggle > details[open] > summary::after{content:"−"}
+body[data-page="recipes"] main > section[id]{scroll-margin-top:clamp(78px,13dvh,130px)}
+body[data-page="recipes"] .recipe-card[id]{scroll-margin-top:clamp(78px,13dvh,130px)}
+body[data-page="recipes"] main :is(#recipes-ready,#recipes-start,#cookware-guide,#xjw-recipes-part-2,#home-cooking,#tea-timing) > .section-heading{
+  padding:0 0 0 clamp(11px,2vw,19px);border-inline-start:3px solid var(--recipe-gold);
+}
+body[data-page="recipes"] main :is(#recipes-ready,#recipes-start,#cookware-guide,#xjw-recipes-part-2,#home-cooking,#tea-timing) > .section-heading .eyebrow{color:var(--recipe-red)}
+body[data-page="recipes"] .section-heading > .xjw-page-map__links{margin-top:12px}
+body[data-page="recipes"] .section-heading > .xjw-page-map__links a{color:var(--recipe-navy);background:#fbf7ef;font-size:.9rem;text-decoration:none}
+body[data-page="recipes"] .card.recipe-card{
+  box-sizing:border-box;min-width:0;padding:0;border:1px solid var(--recipe-line);border-radius:16px;
+  background:#fffdfa;box-shadow:0 4px 12px rgba(11,31,59,.055);color:var(--recipe-navy);
+}
+body[data-page="recipes"] .recipe-card:not(:has([open])):hover{border-color:var(--recipe-gold)}
+body[data-page="recipes"] .recipe-card:has(> .recipe-card__details[open]){border-color:#b79b72}
+body[data-page="recipes"] .recipe-card__details > summary{
+  min-height:58px;padding:9px clamp(12px,2vw,19px);border-radius:15px;
+}
+body[data-page="recipes"] .recipe-card__details > summary > h3{color:var(--recipe-navy);font-size:clamp(1rem,1.8vw,1.18rem);line-height:1.4}
+body[data-page="recipes"] .recipe-card__details > summary > h3::after{
+  display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f3eadd;color:var(--recipe-red);
+  font:700 .98rem/1 system-ui,sans-serif;
+}
+body[data-page="recipes"] .recipe-card__details[open] > summary{background:#f7f0e4;border-radius:15px 15px 0 0;border-bottom:1px solid var(--recipe-line)}
+body[data-page="recipes"] .recipe-card__details[open] > summary > h3::after{background:var(--recipe-red);color:#fff}
+body[data-page="recipes"] .recipe-card__body{padding:clamp(13px,2vw,19px);line-height:1.7;overflow-wrap:anywhere}
+body[data-page="recipes"] .recipe-card__body .recipe-portion,
+body[data-page="recipes"] .recipe-card__body .recipe-pairing{
+  padding:10px 12px;border-radius:9px;background:#f7f4ed;color:var(--recipe-navy);
+}
+body[data-page="recipes"] .recipe-card__body .recipe-portion{margin-top:0;border-inline-start:2px solid #b08a55}
+body[data-page="recipes"] .recipe-card__body .recipe-pairing{border-inline-start:2px solid var(--recipe-red)}
+body[data-page="recipes"] .recipe-card__body :is(.recipe-portion,.recipe-pairing) strong{color:var(--recipe-red)}
+body[data-page="recipes"] .recipe-card__body > details > summary{min-height:44px;cursor:pointer}
+body[data-page="recipes"] #tea-timing > .recipe-card{margin-top:12px}
+@media(max-width:670px){
+  .recipe-directory ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .recipe-directory a{min-height:67px;border-radius:12px}
+  body[data-page="recipes"] .grid:has(> .recipe-card){grid-template-columns:minmax(0,1fr);gap:8px}
+  body[data-page="recipes"] .recipe-lead::before{display:none}
+}
+</style>
 </head>
 <body data-page="recipes"><div class="site-header" id="site-header"></div><div id="site-menu-root"></div><main class="xjw-layout-cards page xjw-knowledge-series"><div class="brand-landscape" aria-hidden="true"><span class="brand-landscape__sun"></span><span class="brand-landscape__mountains"></span><span class="brand-landscape__goji"></span><span class="brand-landscape__deer"></span><span class="brand-landscape__herbs"></span><span class="brand-landscape__turtle"></span></div>
 <nav class="breadcrumb" aria-label="麵包屑"><a href="index.html">首頁</a><span aria-hidden="true">›</span><a href="knowledge.html">知識專區</a><span aria-hidden="true">›</span><span aria-current="page">料理搭配</span></nav>
 <nav class="knowledge-section-nav" aria-label="知識專區頁面導覽"><a href="knowledge.html" data-knowledge-link="knowledge">知識專區</a><a href="guide.html" data-knowledge-link="guide">使用指南</a><a href="recipes.html" data-knowledge-link="recipes" aria-current="page">料理搭配</a><a href="why-guilu.html" data-knowledge-link="why-guilu">龜鹿文化與工藝</a><a href="hanfang-baike.html" data-knowledge-link="hanfang-baike">原料與飲食知識</a><a href="ingredients.html" data-knowledge-link="ingredients">選料與產品成分</a><a href="video.html" data-knowledge-link="video">知識影音</a><a href="sources.html" data-knowledge-link="sources">資料來源</a></nav>
 
-<section class="hero hero--compact xjw-knowledge-hero"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：家常湯、茶飲與料理搭配</h1><p>一人煮一碗、全家煮一鍋，或只想泡杯茶？先選今天想做的料理，直接看材料、份量和步驟。手上有仙加味商品，也能按品項查用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
+<section class="hero hero--compact xjw-knowledge-hero recipe-lead"><div class="hero__content"><p class="eyebrow">料理搭配</p><h1>日常食補：家常湯、茶飲與料理搭配</h1><p>一人煮一碗、全家煮一鍋，或只想泡杯茶？先選今天想做的料理，直接看材料、份量和步驟。手上有仙加味商品，也能按品項查用法。</p><div class="hero-actions"><a aria-label="前往 LINE 官方帳號｜詢問搭配" class="btn btn-line" data-line-message="我從官網料理頁進來，想詢問產品料理與沖泡方式。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E5%AE%98%E7%B6%B2%E6%96%99%E7%90%86%E9%A0%81%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%A9%A2%E5%95%8F%E7%94%A2%E5%93%81%E6%96%99%E7%90%86%E8%88%87%E6%B2%96%E6%B3%A1%E6%96%B9%E5%BC%8F%E3%80%82" rel="noopener noreferrer" target="_blank">LINE 詢問搭配</a></div></div></section>
+<nav class="recipe-directory" aria-label="依料理分類瀏覽">
+  <ul>
+    <li><a href="#xjw-recipes-part-2"><strong>家常湯品</strong><span>一人一碗或全家一鍋</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#home-cooking"><strong>家常菜</strong><span>今天想煮的下飯菜</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#tea-timing"><strong>茶飲與甜湯</strong><span>從果香、花香到焙香</span><span aria-hidden="true">↓</span></a></li>
+    <li><a href="#recipes-start"><strong>商品用法</strong><span>膏品、膏湯塊與粉品</span><span aria-hidden="true">↓</span></a></li>
+  </ul>
+</nav>
 <nav class="xjw-page-map" id="recipe-quick-pick" aria-label="本頁快速導覽">
   <details class="recipe-quick-toggle">
     <summary class="btn btn-primary"><span>快速選食譜</span><span class="recipe-quick-toggle__arrow" aria-hidden="true">⌄</span></summary>
@@ -104,8 +212,9 @@
 
 <section class="section" id="home-cooking" aria-labelledby="home-cooking-title">
 <div class="section-heading"><p class="eyebrow">一鍋下飯菜</p><h2 id="home-cooking-title">家常菜</h2><p>想把煮雞湯剩下的乾香菇和薑用完，也可以拿來煮這道下飯菜。</p></div>
+<div class="grid grid-2">
 <article class="card reveal recipe-card" id="shiitake-tofu"><details class="recipe-card__details"><summary><h3>香菇嫩燒豆腐</h3></summary><div class="recipe-card__body"><p class="recipe-portion"><strong>一人份：</strong>用下方一人份與小鍋。<br/><strong>家庭份：</strong>2 人用下方份量；4 人可用板豆腐 600 克、乾香菇約 8 朵，豆腐分批煎，醬汁先用水約 250 mL、醬油 1½ 大匙，再試味。</p><p><strong>2 人份｜下鍋約 15 分鐘</strong></p><p><strong>食材：</strong>板豆腐 300 克、乾香菇 4 朵、薑 3 片、食用油 1 大匙、醬油 1 大匙、水 150 mL。</p><p><strong>一人份：</strong>板豆腐 150 克、乾香菇 2 朵、薑 1～2 片、油和醬油各半大匙、水約 75 mL，用小鍋較好收汁。</p><ol><li>香菇沖洗、用冷水泡軟後切片；板豆腐切成厚塊，用廚房紙巾吸掉表面水分。</li><li>鍋中放油，用中火把豆腐兩面煎到微金黃，翻面時輕一點。加入薑和香菇炒約 2 分鐘。</li><li>倒入水和醬油，煮滾後轉小火煮約 6～8 分鐘，讓香菇熟透、醬汁略收。先試味，太鹹就加一點水，不必把醬汁收乾。</li></ol><p><strong>為什麼這樣搭：</strong>豆腐味道淡，香菇和薑能把醬汁煮得有香氣；留一點醬汁拌白飯就很好吃。</p></div></details></article>
-</section>
+</div></section>
 
 <section class="section" id="tea-timing" aria-labelledby="tea-timing-title">
 <div class="section-heading"><p class="eyebrow">自己煮茶・原廠茶包・甜湯</p><h2 id="tea-timing-title">漢方風味茶飲與茶包泡法</h2><p><strong>先挑今天想喝的味道：</strong>想喝清甜選紅棗枸杞，喜歡薑的辛香就煮薑片紅棗，想聞到淡淡花香就泡菊花枸杞。手上有茶包，就照包裝的水量與時間。地瓜甜湯有料，要喝清茶則從果香、花香或焙香挑。</p><ul class="xjw-page-map__links" id="tea-by-method" aria-label="按口味和煮法選茶"><li><a href="#tea-red-date-goji">果香煮茶｜紅棗枸杞</a></li><li><a href="#tea-longan-red-date">濃甜果香｜桂圓紅棗</a></li><li><a href="#tea-ginger-red-date">薑香煮茶｜薑片紅棗</a></li><li><a href="#tea-chrysanthemum-goji">花香沖泡｜菊花枸杞</a></li><li><a href="#tea-roasted-black-bean">焙香沖泡｜黑豆茶</a></li><li><a href="#tea-bag">現成茶包｜看包裝</a></li></ul></div>
