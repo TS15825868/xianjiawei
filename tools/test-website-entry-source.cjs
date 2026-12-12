@@ -138,3 +138,24 @@ test('all knowledge pages expose the same ordered section nav and only mark the 
   assert.match(read('knowledge.html'),/id="knowledge-library"/);
   assert.match(read('faq.html'),/<h1>常見問題<\/h1>/); // FAQ keeps its own global menu entry.
 });
+
+test('every active product leads to evidence-bounded ingredient explanations', () => {
+  const ingredientPage = read('ingredients.html');
+  const authority = JSON.parse(read('public-product-master.json'));
+  const partnerCatalog = JSON.parse(read('partner-catalog.json'));
+  const activeOwn = authority.products.map(product => new URL(product.page).pathname.split('/').pop());
+  const activePartner = partnerCatalog.products.filter(product => product.public === true).map(product => product.page);
+  const ingredientUrl = 'ingredients.html#ingredient-role-guide';
+  assert.match(ingredientPage, /id="ingredient-role-guide"/);
+  for (const path of [...activeOwn, ...activePartner]) {
+    assert.ok(read(path).includes(ingredientUrl), path + ' links to glossary');
+  }
+  assert.match(authority.currentSupplyPolicy.rule, /向生技公司直接採購的原廠成品/);
+  for (const path of ['product-er-zhen-bao.html', 'product-four-treasures.html']) {
+    const page = read(path);
+    assert.match(page, /原廠成品，並非仙加味自製，也不是純龜鹿膠/);
+    assert.match(page, /葡萄糖胺與鯊魚軟骨素依原廠標示列出；標籤未載明兩者的型態及個別含量/);
+  }
+  assert.match(ingredientPage, /product-baumann-ginseng-loquat\.html#complete-info/);
+  assert.match(ingredientPage, /product-sun-e-ginseng-citrus\.html#complete-info/);
+});
