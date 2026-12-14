@@ -183,3 +183,48 @@ test('treasure pages keep the original disclosures without republishing figures 
   assert.match(four, /<figure id="nutrition-label"[^>]*><a[^>]*href="images\/catalog-real-owner-v20261019\/uboss-sizhenbao-back\.png"/);
   assert.doesNotMatch(read('brand-facts.html'), /每盒64塊、每份約9\.3公克/);
 });
+
+test('plain-language ingredient guide links shoppers to labeled products and filters the live card content', () => {
+  const page = read('hanfang-baike.html');
+  const glossary = read('ingredients.html');
+  const card = id => page.match(new RegExp('<article[^>]*id="' + id + '"[^>]*>[\\s\\S]*?</article>'))?.[0] || '';
+  for (const [id, pages] of [
+    ['ingredient-glucosamine',['product-er-zhen-bao.html','product-four-treasures.html','product-guilu-vitality.html']],
+    ['ingredient-shark-cartilage',['product-er-zhen-bao.html','product-four-treasures.html']],
+    ['ingredient-gelatin',['product-baumann-ginseng-loquat.html','product-sun-e-ginseng-citrus.html']],
+    ['ingredient-citric-acid',['product-sun-e-ginseng-citrus.html']],
+  ]) {
+    assert.ok(card(id), id);
+    for (const link of pages) assert.ok(card(id).includes('href="' + link), id + ' links the label-backed product');
+    assert.doesNotMatch(card(id), /改善關節|修復軟骨|補鈣|促進鈣吸收|補充膠原蛋白/);
+  }
+  assert.ok(glossary.includes('hanfang-baike.html#ingredient-glucosamine'));
+  assert.ok(glossary.includes('hanfang-baike.html#ingredient-shark-cartilage'));
+  const query = { value: '', addEventListener: (_,fn) => events.input=fn };
+  const status = {};
+  const panel = { hidden: true };
+  const events = {};
+  const location = { hash: '' };
+  const entries = Array.from(page.matchAll(/<article([^>]*)>([\s\S]*?)<\/article>/g))
+    .filter(([,attrs,body]) => attrs.includes('card reveal') && body.includes('對應商品'))
+    .map(([,attrs,body]) => ({
+      id: attrs.match(/id="([^"]+)"/)?.[1], textContent: body.replace(/<[^>]+>/g,' '),
+      style: {}, scrollIntoView() { this.scrolled = true; },
+    }));
+  vm.runInNewContext(page.match(/<script id="ingredient-filter-script">([\s\S]*?)<\/script>/)[1], {
+    document:{ getElementById:id=>({'ingredient-query':query,'ingredient-search':panel,'ingredient-results':status}[id]), querySelectorAll:()=>entries },
+    addEventListener:(name,fn)=>events[name]=fn, location,
+  });
+  assert.equal(panel.hidden,false);
+  assert.equal(entries.length,31);
+  query.value='葡萄糖胺 龜鹿活力飲'; events.input();
+  assert.deepEqual(entries.filter(e=>!e.hidden).map(e=>e.id),['ingredient-glucosamine']);
+  query.value='不存在的食品'; events.input();
+  assert.match(status.textContent,/找不到/);
+  location.hash='#ingredient-gelatin'; events.hashchange();
+  assert.equal(query.value,'');
+  assert.ok(entries.find(e=>e.id==='ingredient-gelatin').scrolled);
+  assert.match(status.textContent,/31/);
+  assert.match(read('faq.html'),/官方 LINE 查詢/);
+  assert.doesNotMatch(read('faq.html'),/歷史優惠價|診所個別報價/);
+});
