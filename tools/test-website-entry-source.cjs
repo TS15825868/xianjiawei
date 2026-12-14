@@ -229,18 +229,39 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
   assert.doesNotMatch(read('faq.html'),/歷史優惠價|診所個別報價/);
 });
 
-test('ingredient explainers show distinct facts, primary sources and package names separately', () => {
+test('ingredient explainers show distinct facts and package names without attached research links', () => {
   const page=read('hanfang-baike.html');
   const find=id=>page.match(new RegExp('<article[^>]+id="'+id+'"[^>]*>[\\s\\S]*?</article>'))?.[0];
   const shark=find('ingredient-shark-cartilage');
   const glucose=find('ingredient-glucosamine');
-  assert.match(shark,/許多小糖單位串起來/);
-  assert.match(shark,/二珍寶、四珍寶外盒寫的是「鯊魚軟骨素」/);
-  assert.match(shark,/https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC6213352\//);
+  assert.match(shark,/一串珠子/);
+  assert.match(shark,/二珍寶和四珍寶的外盒都寫「鯊魚軟骨素」/);
+  assert.doesNotMatch(shark,/https?:\/\/|研究中|商品功效/);
   assert.match(glucose,/小分子/);
-  assert.match(glucose,/https:\/\/pubchem\.ncbi\.nlm\.nih\.gov\/compound\/D-Glucosamine/);
+  assert.doesNotMatch(glucose,/https?:\/\//);
   assert.match(find('ingredient-chenpi'),/油室/);
   for (const id of ['ingredient-gelatin','ingredient-citric-acid','ingredient-mint','ingredient-red-date','ingredient-deer-velvet','ingredient-tea','ingredient-goji']) {
-    assert.match(find(id),/class="source-note">資料：/);
+    assert.ok(find(id), id);
+    assert.doesNotMatch(find(id),/https?:\/\//);
   }
+});
+
+test('all listed product pages explain ingredients plainly and preserve a separate navigation path', () => {
+  const own = JSON.parse(read('public-product-master.json')).products.map(p=>new URL(p.page).pathname.split('/').pop());
+  const partner = JSON.parse(read('partner-catalog.json')).products.filter(p=>p.public === true).map(p=>p.page);
+  const pages = [...new Set([...own,...partner])];
+  assert.equal(pages.length,11);
+  for(const page of pages){
+    const html=read(page);
+    const copy=[...html.matchAll(/<p data-ingredient-plain>([\s\S]*?)<\/p>/g)];
+    assert.equal(copy.length,1,page);
+    assert.ok(copy[0][1].length>30,page);
+    assert.doesNotMatch(copy[0][1],/<a\b|https?:\/\/|修復軟骨|補鈣|改善關節|抗發炎|治療|保證/,page);
+    assert.ok(html.includes('ingredients.html#ingredient-role-guide'),page);
+  }
+  const tea=read('product-danshen-tea.html');
+  const variants=[...tea.matchAll(/<article class="product-variant card reveal" id="jianfeng-[^"]+">([\s\S]*?)<\/article>/g)];
+  assert.equal(variants.length,6);
+  for(const [,html] of variants)assert.equal((html.match(/data-ingredient-variant-note/g)||[]).length,1);
+  assert.doesNotMatch(read('hanfang-baike.html'),/class="source-note">資料：/);
 });
