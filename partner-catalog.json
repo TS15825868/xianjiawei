@@ -1407,10 +1407,9 @@
       ],
       "usage": [
         "開封後加熱開水食用，或置入電鍋內加熱溶解",
-        "燉食亦可酌量增加，每日適量",
+        "可加入家常湯與食材一起燉煮。",
         "第一次嘗試或還不熟悉味道時，可先少量食用。",
-        "沖泡或燉煮可依飲食習慣調整水量與濃淡，實際用量依原廠外盒標示",
-        "每盒64塊；若每次使用1塊，約64次；若每天使用1塊，約64天（僅份量試算，非食用量建議或保存期限）"
+        "沖泡或燉煮可依飲食習慣調整水量與濃淡，實際用量依原廠外盒標示"
       ],
       "storage": [
         "開封後請冷藏或放置陰涼處",
@@ -1429,19 +1428,6 @@
       "informationOnly": true,
       "listingMode": "product-information-only",
       "producerLabelVerified": true,
-      "nutritionPerServing": {
-        "servingGrams": 9.3,
-        "servingsPerPackage": 64,
-        "caloriesKcal": 29,
-        "proteinGrams": 6.8,
-        "fatGrams": 0.1,
-        "saturatedFatGrams": 0,
-        "transFatGrams": 0,
-        "carbohydrateGrams": 0.2,
-        "sugarGrams": 0.2,
-        "sodiumMilligrams": 35,
-        "source": "IMG_9833(3).jpeg"
-      },
       "productLiabilityInsurance": {
         "insurer": "國泰產物",
         "sumInsuredLabel": "五千萬元",
@@ -1450,7 +1436,7 @@
       },
       "publicNeutralCopyReviewed": true,
       "publicCopyPolicy": "商品頁不列療效宣稱、原盒售價或保證理賠等內容；僅使用中性事實、食品包裝標示及保險標示的註明",
-      "versionNote": "2026-10-15新實拍覆核後更正黨蔘文字、營養資訊與保險；主圖仍是未變形同款原廠實拍",
+      "versionNote": "2026-10-15新實拍覆核後更正黨蔘文字與保險；主圖仍是未變形同款原廠實拍",
       "originalFrontPhoto": "images/partner-products/four-treasures-front.jpg",
       "detailImages": [
         "images/catalog-real-owner-v20261019/uboss-sizhenbao-open.png",
@@ -1489,10 +1475,9 @@
       ],
       "usage": [
         "開封後加熱開水食用，或置入電鍋內加熱溶解",
-        "燉食亦可酌量增加，每日適量",
+        "可加入家常湯與食材一起燉煮。",
         "第一次嘗試或還不熟悉味道時，可先少量食用。",
-        "沖泡或燉煮可依飲食習慣調整水量與濃淡，實際用量依原廠外盒標示",
-        "每盒64塊；若每次使用1塊，約64次；若每天使用1塊，約64天（僅份量試算，非食用量建議或保存期限）"
+        "沖泡或燉煮可依飲食習慣調整水量與濃淡，實際用量依原廠外盒標示"
       ],
       "storage": [
         "開封後請冷藏或放置陰涼處",
@@ -1513,19 +1498,6 @@
       "factoryAddressFromLabel": "臺中市大里區瑞城里中興路一段2巷25弄12號",
       "countryOfOrigin": "臺灣",
       "shelfLife": "三年",
-      "nutritionPerServing": {
-        "servingGrams": 9.3,
-        "servings": 64,
-        "caloriesKcal": 38,
-        "proteinGrams": 9.4,
-        "fatGrams": 0,
-        "saturatedFatGrams": 0,
-        "transFatGrams": 0,
-        "carbohydratesGrams": 0.1,
-        "sugarGrams": 0,
-        "sodiumMilligrams": 35,
-        "source": "IMG_9998.jpeg、IMG_0001.jpeg"
-      },
       "foodInsuranceLabel": {
         "description": "原廠盒身標示已投保產品責任險新臺幣五千萬元",
         "status": "package-label-only; no active policy verification",
