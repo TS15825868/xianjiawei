@@ -216,7 +216,7 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
     addEventListener:(name,fn)=>events[name]=fn, location,
   });
   assert.equal(panel.hidden,false);
-  assert.equal(entries.length,31);
+  assert.equal(entries.length,32);
   query.value='葡萄糖胺 龜鹿活力飲'; events.input();
   assert.deepEqual(entries.filter(e=>!e.hidden).map(e=>e.id),['ingredient-glucosamine']);
   query.value='不存在的食品'; events.input();
@@ -224,7 +224,23 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
   location.hash='#ingredient-gelatin'; events.hashchange();
   assert.equal(query.value,'');
   assert.ok(entries.find(e=>e.id==='ingredient-gelatin').scrolled);
-  assert.match(status.textContent,/31/);
+  assert.match(status.textContent,/32/);
   assert.match(read('faq.html'),/官方 LINE 查詢/);
   assert.doesNotMatch(read('faq.html'),/歷史優惠價|診所個別報價/);
+});
+
+test('ingredient explainers show distinct facts, primary sources and package names separately', () => {
+  const page=read('hanfang-baike.html');
+  const find=id=>page.match(new RegExp('<article[^>]+id="'+id+'"[^>]*>[\\s\\S]*?</article>'))?.[0];
+  const shark=find('ingredient-shark-cartilage');
+  const glucose=find('ingredient-glucosamine');
+  assert.match(shark,/許多小糖單位串起來/);
+  assert.match(shark,/二珍寶、四珍寶外盒寫的是「鯊魚軟骨素」/);
+  assert.match(shark,/https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC6213352\//);
+  assert.match(glucose,/小分子/);
+  assert.match(glucose,/https:\/\/pubchem\.ncbi\.nlm\.nih\.gov\/compound\/D-Glucosamine/);
+  assert.match(find('ingredient-chenpi'),/油室/);
+  for (const id of ['ingredient-gelatin','ingredient-citric-acid','ingredient-mint','ingredient-red-date','ingredient-deer-velvet','ingredient-tea','ingredient-goji']) {
+    assert.match(find(id),/class="source-note">資料：/);
+  }
 });
