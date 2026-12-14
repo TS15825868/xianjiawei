@@ -1949,3 +1949,19 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
   overflow-wrap: anywhere;
 }
 .page :is([data-ingredient-plain], [data-ingredient-variant-note]) > strong {color: var(--navy)}
+
+/* The ingredient library benefits from equal, quiet cards rather than stacked panels. */
+.xjw-knowledge-series #ingredient-cards {gap: clamp(12px, 2vw, 22px)}
+.xjw-knowledge-series #ingredient-cards > .card {
+  padding: clamp(15px, 2.1vw, 24px);
+  border: 1px solid var(--rule);
+  border-radius: .8rem;
+  background: var(--paper);
+  box-shadow: none;
+}
+.xjw-knowledge-series #ingredient-cards > .card > h3 {margin: 0 0 .55rem}
+.xjw-knowledge-series #ingredient-cards > .card > p {line-height: 1.65; margin: 0 0 .65rem}
+.xjw-knowledge-series #ingredient-cards > .card > p:last-child {margin-bottom: 0}
+@media (max-width: 560px) {
+  .xjw-knowledge-series #ingredient-cards {grid-template-columns: minmax(0, 1fr)}
+}

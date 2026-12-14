@@ -265,3 +265,14 @@ test('all listed product pages explain ingredients plainly and preserve a separa
   for(const [,html] of variants)assert.equal((html.match(/data-ingredient-variant-note/g)||[]).length,1);
   assert.doesNotMatch(read('hanfang-baike.html'),/class="source-note">資料：/);
 });
+
+test('product and tea notes come before ingredient lists while the searchable encyclopedia uses responsive cards', () => {
+  for (const page of ['product-guilu-gao.html','product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-luerong-fen.html','product-jinan-siwuyin.html','product-guilu-vitality.html','product-four-treasures.html','product-er-zhen-bao.html','product-baumann-ginseng-loquat.html','product-sun-e-ginseng-citrus.html']){
+    const html=read(page);
+    assert.match(html,/<p data-ingredient-plain>[^]*?<\/p><ul class="list"><li>/,page);
+  }
+  assert.equal((read('product-danshen-tea.html').match(/<p data-ingredient-variant-note>[^]*?<\/p><ul class="list"><li>/g)||[]).length,6);
+  assert.match(read('hanfang-baike.html'),/找原料，看懂成分/);
+  assert.match(read('site.css'),/#ingredient-cards > \.card\s*\{[^}]*border-radius/);
+  assert.match(read('site.css'),/@media \(max-width: 560px\)\s*\{\s*\.xjw-knowledge-series #ingredient-cards \{grid-template-columns: minmax\(0, 1fr\)/);
+});
