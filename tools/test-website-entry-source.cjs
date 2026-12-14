@@ -161,3 +161,25 @@ test('every active product leads to evidence-bounded ingredient explanations', (
   assert.match(ingredientPage, /product-baumann-ginseng-loquat\.html#complete-info/);
   assert.match(ingredientPage, /product-sun-e-ginseng-citrus\.html#complete-info/);
 });
+
+test('treasure pages keep the original disclosures without republishing figures or daily usage estimates', () => {
+  const catalog = JSON.parse(read('partner-catalog.json'));
+  for (const [id, path] of [
+    ['royalherb-erzhenbao-64', 'product-er-zhen-bao.html'],
+    ['uboss-sizhenbao', 'product-four-treasures.html'],
+  ]) {
+    const product = catalog.products.find(p => p.id === id);
+    const page = read(path);
+    assert.equal(product.public, true);
+    assert.equal(product.nutritionPerServing, undefined);
+    assert.doesNotMatch(product.usage.join(' '), /64天|64次|每日適量/);
+    assert.doesNotMatch(page, /64天|64次|每份約9\.3公克|<table\b/);
+    assert.ok(page.includes('href="images/catalog-real-owner-v20261019/' + id + '-back.png"'));
+    assert.match(page, /嬰幼兒、孕婦/);
+    assert.match(page, /<h3>產品責任保險<\/h3>/);
+  }
+  const four = read('product-four-treasures.html');
+  assert.match(four, /href="#nutrition-label"/);
+  assert.match(four, /<figure id="nutrition-label"[^>]*><a[^>]*href="images\/catalog-real-owner-v20261019\/uboss-sizhenbao-back\.png"/);
+  assert.doesNotMatch(read('brand-facts.html'), /每盒64塊、每份約9\.3公克/);
+});
