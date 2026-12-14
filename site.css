@@ -1935,3 +1935,17 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 @media (max-width: 470px) {
   .xjw-knowledge-series > .knowledge-section-nav {grid-template-columns: repeat(2,minmax(0,1fr))}
 }
+
+/* Concise ingredient notes, visually distinct from the full package list. */
+.page :is([data-ingredient-plain], [data-ingredient-variant-note]) {
+  margin-block: .8rem .9rem;
+  padding: .7rem .85rem;
+  border-inline-start: 2px solid var(--gold);
+  border-radius: 0 .45rem .45rem 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: .95rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.page :is([data-ingredient-plain], [data-ingredient-variant-note]) > strong {color: var(--navy)}
