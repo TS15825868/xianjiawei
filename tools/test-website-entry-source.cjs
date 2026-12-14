@@ -153,8 +153,10 @@ test('every active product leads to evidence-bounded ingredient explanations', (
   assert.match(authority.currentSupplyPolicy.rule, /向生技公司直接採購的原廠成品/);
   for (const path of ['product-er-zhen-bao.html', 'product-four-treasures.html']) {
     const page = read(path);
-    assert.match(page, /原廠成品，並非仙加味自製，也不是純龜鹿膠/);
-    assert.match(page, /葡萄糖胺與鯊魚軟骨素依原廠標示列出；標籤未載明兩者的型態及個別含量/);
+    assert.match(page, /仙加味精選的原廠膏湯塊/);
+    assert.doesNotMatch(page, /仙加味自製膏湯塊|是純龜鹿膠/);
+    assert.match(page, /<li>葡萄糖胺<\/li>\s*<li>鯊魚軟骨素<\/li>/);
+    assert.match(page, /盒上為原廠建議售價。<a href="https:\/\/line\.me\/R\/oaMessage\/%40762jybnm\//);
   }
   assert.match(ingredientPage, /product-baumann-ginseng-loquat\.html#complete-info/);
   assert.match(ingredientPage, /product-sun-e-ginseng-citrus\.html#complete-info/);
