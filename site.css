@@ -2033,3 +2033,47 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
   .xjw-knowledge-series #ingredient-cards > .card > p {font-size: .94rem; line-height: 1.6; margin-bottom: .45rem}
   .xjw-knowledge-series #ingredient-cards .ingredient-products__links a {min-height: 40px}
 }
+
+/* Compact, single-purpose controls for the product ingredient guide. */
+body[data-page="ingredients"] :is(.ingredient-guide-nav,.ingredient-guide-links) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+body[data-page="ingredients"] .ingredient-guide-nav {margin: -.2rem 0 .85rem}
+body[data-page="ingredients"] :is(.ingredient-guide-nav,.ingredient-guide-links) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  max-width: 100%;
+  padding: .28rem .65rem;
+  border: 1px solid #bda98c;
+  border-radius: .45rem;
+  background: #fffaf1;
+  color: #682023;
+  font-size: .86rem;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body[data-page="ingredients"] :is(.ingredient-guide-nav,.ingredient-guide-links) > a:hover {
+  border-color: #682023;
+  text-decoration: underline;
+}
+body[data-page="ingredients"] .ingredient-guide-grid > article {
+  min-width: 0;
+  scroll-margin-top: 104px;
+}
+body[data-page="ingredients"] .ingredient-guide-grid dl {margin: 0}
+body[data-page="ingredients"] .ingredient-guide-grid dt {margin: .58rem 0 .22rem; line-height: 1.45}
+body[data-page="ingredients"] .ingredient-guide-grid dd {
+  margin: 0 0 .6rem;
+  padding-bottom: .55rem;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.6;
+}
+body[data-page="ingredients"] .ingredient-guide-grid dd:last-child {margin: 0; padding: 0; border: 0}
+@media (max-width: 560px) {
+  body[data-page="ingredients"] .ingredient-guide-grid > article {padding: .95rem}
+  body[data-page="ingredients"] .ingredient-guide-grid dd {font-size: .94rem}
+}
