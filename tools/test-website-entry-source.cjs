@@ -210,6 +210,7 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
     .map(([,attrs,body]) => ({
       id: attrs.match(/id="([^"]+)"/)?.[1], textContent: body.replace(/<[^>]+>/g,' '),
       style: {}, scrollIntoView() { this.scrolled = true; },
+      querySelectorAll() { return [...body.matchAll(/<a href="([^"]+)"/g)].map(([,href]) => ({getAttribute: () => href})); },
     }));
   vm.runInNewContext(page.match(/<script id="ingredient-filter-script">([\s\S]*?)<\/script>/)[1], {
     document:{ getElementById:id=>({'ingredient-query':query,'ingredient-search':panel,'ingredient-results':status}[id]), querySelectorAll:()=>entries },
@@ -219,6 +220,15 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
   assert.equal(entries.length,32);
   query.value='葡萄糖胺 龜鹿活力飲'; events.input();
   assert.deepEqual(entries.filter(e=>!e.hidden).map(e=>e.id),['ingredient-glucosamine']);
+  const matching = text => {
+    query.value=text; events.input();
+    return entries.map((entry,i)=>entry.hidden ? -1 : i).filter(i=>i>=0);
+  };
+  assert.ok(matching('上裕花旗參冰橙檸檬軟糖').length>0);
+  assert.deepEqual(matching('上裕花旗參冰橙檸檬軟糖'), matching('上裕花旗參冰橙檸檬爽喉軟糖'));
+  assert.deepEqual(matching('台灣丹參'), matching('臺灣丹參'));
+  assert.ok(matching('台灣丹參').length>0);
+  assert.deepEqual(matching('四珍寶精華膏湯塊'), matching('四珍寶'));
   query.value='不存在的食品'; events.input();
   assert.match(status.textContent,/找不到/);
   location.hash='#ingredient-gelatin'; events.hashchange();
