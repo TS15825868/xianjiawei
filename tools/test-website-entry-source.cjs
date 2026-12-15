@@ -206,7 +206,7 @@ test('plain-language ingredient guide links shoppers to labeled products and fil
   const events = {};
   const location = { hash: '' };
   const entries = Array.from(page.matchAll(/<article([^>]*)>([\s\S]*?)<\/article>/g))
-    .filter(([,attrs,body]) => attrs.includes('card reveal') && body.includes('對應商品'))
+    .filter(([,attrs,body]) => attrs.includes('card reveal') && body.includes('ingredient-products__links'))
     .map(([,attrs,body]) => ({
       id: attrs.match(/id="([^"]+)"/)?.[1], textContent: body.replace(/<[^>]+>/g,' '),
       style: {}, scrollIntoView() { this.scrolled = true; },
@@ -234,10 +234,11 @@ test('ingredient explainers show distinct facts and package names without attach
   const find=id=>page.match(new RegExp('<article[^>]+id="'+id+'"[^>]*>[\\s\\S]*?</article>'))?.[0];
   const shark=find('ingredient-shark-cartilage');
   const glucose=find('ingredient-glucosamine');
-  assert.match(shark,/一串珠子/);
-  assert.match(shark,/二珍寶和四珍寶的外盒都寫「鯊魚軟骨素」/);
+  assert.match(shark,/長鏈成分/);
+  assert.match(shark,/二珍寶、四珍寶的成分表都標示為「鯊魚軟骨素」/);
   assert.doesNotMatch(shark,/https?:\/\/|研究中|商品功效/);
-  assert.match(glucose,/小分子/);
+  assert.match(glucose,/胺基糖/);
+  assert.doesNotMatch(glucose,/軟骨素/);
   assert.doesNotMatch(glucose,/https?:\/\//);
   assert.match(find('ingredient-chenpi'),/油室/);
   for (const id of ['ingredient-gelatin','ingredient-citric-acid','ingredient-mint','ingredient-red-date','ingredient-deer-velvet','ingredient-tea','ingredient-goji']) {
