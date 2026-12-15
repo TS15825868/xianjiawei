@@ -277,3 +277,19 @@ test('product and tea notes come before ingredient lists while the searchable en
   assert.match(read('site.css'),/#ingredient-cards > \.card\s*\{[^}]*border-radius/);
   assert.match(read('site.css'),/@media \(max-width: 560px\)\s*\{\s*\.xjw-knowledge-series #ingredient-cards \{grid-template-columns: minmax\(0, 1fr\)/);
 });
+
+test('ingredient guide quick links open each ingredient group and use the same glossary definitions', () => {
+  const guide = read('ingredients.html');
+  const library = read('hanfang-baike.html');
+  const options = guide.match(/<nav class="ingredient-guide-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+  const targets = [...options.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
+  assert.deepEqual(targets, ['guide-ingredients-guilu', 'guide-ingredients-tea', 'guide-ingredients-candy']);
+  for (const id of targets) assert.equal(guide.split('id="' + id + '"').length - 1, 1);
+  for (const key of ['ingredient-glucosamine','ingredient-shark-cartilage']) {
+    const definition = library.match(new RegExp('id="' + key + '"><h3>[^<]+</h3><p>([^<]+)</p>'))?.[1];
+    assert.ok(definition);
+    assert.ok(guide.includes(definition + ' <a href="hanfang-baike.html#' + key + '">'));
+  }
+  assert.equal((guide.match(/class="ingredient-guide-links"/g) || []).length, 7);
+  assert.match(guide, /成分名稱、順序與注意事項，以各款實品包裝為準/);
+});
