@@ -45,13 +45,17 @@ jobs:
           check_boundary() {
             local name="$1" url="$2"
             echo "檢查：$name"
-            local code
-            code="$(curl -sS --connect-timeout 15 --max-time 45 -o /tmp/boundary -w '%{http_code}' "$url" || true)"
+            local response code target
+            response="$(curl -sS --connect-timeout 15 --max-time 45 -o /dev/null -w '%{http_code} %{redirect_url}' "$url" || true)"
+            read -r code target <<< "$response"
             echo "$name -> HTTP $code"
-            test -n "$code"
-            test "$code" -ge 200
-            test "$code" -lt 500
-            test "$code" != '404'
+            case "$code" in
+              401|403) return 0 ;;
+              301|302|303|307|308)
+                if [[ "$target" == https://tung314069.cloudflareaccess.com/* ]]; then return 0; fi ;;
+            esac
+            echo "ERROR：$name 未確認 Cloudflare Access 保護；不可把公開 200 或其他轉址當通過。" >&2
+            return 1
           }
 
           wait_ready_200() {
@@ -166,7 +170,20 @@ jobs:
           if(h.ok!==true) throw new Error('LINE healthz ok=false');
           if(h.credentialsConfigured!==true) throw new Error('LINE credentials 未配置');
           if(h.orderOpen!==true) throw new Error('LINE orderOpen=false');
-          if(Number(h.productCount)!==JSON.parse(fs.readFileSync('/tmp/productmaster','utf8')).productCount) throw new Error('LINE 自有品牌 productCount 與公開產品母資料不一致');
+          const own=JSON.parse(fs.readFileSync('/tmp/productmaster','utf8'));
+          const partners=JSON.parse(fs.readFileSync('/tmp/partnercatalog','utf8'));
+          if(Number(h.productCount)!==own.productCount) throw new Error('LINE 自有品牌 productCount 與公開產品母資料不一致');
+          const expected=[...own.products,...partners.products.filter(p=>p.public===true)].map(p=>p.id);
+          const actual=h.swipeProductIds;
+          if(!Array.isArray(actual) || actual.length!==h.swipeProductCount || new Set(actual).size!==actual.length){
+            throw new Error('LINE 公開商品卡缺清單、數量不符或有重複');
+          }
+          const missing=expected.filter(id=>!actual.includes(id));
+          const extra=actual.filter(id=>!expected.includes(id));
+          if(missing.length || extra.length || expected.length!==actual.length){
+            throw new Error(`官網與 LINE 公開商品卡不一致：缺少 ${missing.join(', ')||'無'}；多出 ${extra.length} 張`);
+          }
+          console.log(`PASS: 官網與 LINE 的 ${expected.length} 張公開商品卡一致`);
           if(h.mascotAssetsReady!==true) throw new Error('LINE mascotAssetsReady=false');
           NODE
 
