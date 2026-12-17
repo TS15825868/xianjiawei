@@ -2077,3 +2077,37 @@ body[data-page="ingredients"] .ingredient-guide-grid dd:last-child {margin: 0; p
   body[data-page="ingredients"] .ingredient-guide-grid > article {padding: .95rem}
   body[data-page="ingredients"] .ingredient-guide-grid dd {font-size: .94rem}
 }
+
+/* Shared navigation: the same spacing, touch targets and active state on every public page. */
+.site-menu__panel {
+  overscroll-behavior: contain;
+  padding-block: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));
+  padding-inline: clamp(16px, 5vw, 24px);
+  border-inline-start: 1px solid var(--rule);
+  box-shadow: -12px 0 36px rgba(11, 31, 59, .16);
+}
+.site-menu__panel .menu-topline {
+  gap: 12px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--rule);
+}
+.site-menu__panel :is(.menu-close, .menu-quick-actions .btn) { min-height: 44px; }
+.site-menu__panel .menu-group h4 { margin-bottom: 6px; }
+.site-menu__panel .menu-group a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--rule);
+}
+.site-menu__panel .menu-group a:is(:hover, .is-active, [aria-current="page"]) {
+  color: var(--red);
+  background: var(--paper);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+.site-menu__panel .menu-group a:focus-visible,
+.site-menu__panel .menu-close:focus-visible,
+.site-menu__panel .menu-quick-actions a:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
