@@ -1991,7 +1991,7 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 .xjw-knowledge-series #ingredient-results {
   margin: 0;
   color: var(--ink);
-  font-size: .85rem;
+  font-size: .9rem;
 }
 .xjw-knowledge-series #ingredient-cards .ingredient-products {
   margin-top: .65rem;
@@ -2001,7 +2001,7 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
 .xjw-knowledge-series #ingredient-cards .ingredient-products__label {
   display: block;
   margin-bottom: .25rem;
-  font-size: .75rem;
+  font-size: .9rem;
   font-weight: 650;
 }
 .xjw-knowledge-series #ingredient-cards .ingredient-products__links {
@@ -2019,7 +2019,7 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
   border-radius: .45rem;
   color: #682023;
   background: #fffaf1;
-  font-size: .825rem;
+  font-size: .9rem;
   line-height: 1.35;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -2051,7 +2051,7 @@ body[data-page="ingredients"] :is(.ingredient-guide-nav,.ingredient-guide-links)
   border-radius: .45rem;
   background: #fffaf1;
   color: #682023;
-  font-size: .86rem;
+  font-size: .9rem;
   line-height: 1.35;
   text-decoration: none;
   overflow-wrap: anywhere;
