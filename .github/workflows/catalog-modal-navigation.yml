@@ -28,6 +28,7 @@ on:
     paths:
       - 'links.html'
       - 'tools/test-links-qr-safari.cjs'
+      - 'tools/audit-catalog-modal-navigation.cjs'
       - '.github/workflows/catalog-modal-navigation.yml'
   workflow_dispatch:
 permissions:
