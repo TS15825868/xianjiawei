@@ -109,7 +109,7 @@ if(/rel="preload"[^>]+brand-story\.png/.test(homeRaw))failures.push({file:'index
 if(/images\/product-main\/[^"]+"[^>]+loading="eager"/.test(homeRaw))failures.push({file:'index.html',error:'homepage product showcase must lazy-load'});
 if((homeRaw.match(/width="362" height="700"/g)||[]).length<1)failures.push({file:'index.html',error:'official logo intrinsic ratio missing'});
 // Verify the current canonical public account ID, not the retired vanity URL.
-const officialSocial=['https://www.facebook.com/411869648852531','https://www.instagram.com/xianjiawei.tw/','https://www.threads.net/@xianjiawei.tw','https://lin.ee/sHZW7NkR'];
+const officialSocial=['https://www.facebook.com/XJW00702569','https://www.instagram.com/xianjiawei.tw/','https://www.threads.net/@xianjiawei.tw','https://lin.ee/sHZW7NkR'];
 function readOrganizationFromHtml(html){
   const nodes=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const data=JSON.parse(m[1]);return data['@graph']||[data.about||data];});
   return nodes.find(node=>node['@type']==='Organization'&&node.name==='仙加味');
