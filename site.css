@@ -1783,6 +1783,26 @@ body[data-page="home"] .home-hero-next:focus-visible{outline:3px solid #78282a;o
   .site-footer .footer-legal{padding:16px!important}
 }
 
+/* Keep home wayfinding readable without changing the product-card layout. */
+body[data-page="home"] .home-products-section .home-product-showcase figcaption {
+  font-size: 14px;
+  color: var(--ink);
+}
+body[data-page="home"] .home-products-section .home-product-showcase__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.5;
+}
+body[data-page="home"] .home-hero .home-hero-next {
+  min-height: 44px;
+}
+@media (360px <= width <= 600px) {
+  body[data-page="home"] .home-quickbar .home-quick-entry__title {
+    font-size: 15px !important;
+  }
+}
+
 /* Minimum mobile reading size for the featured-product introduction, confirmed by Chromium/WebKit pixel audits. */
 @media(max-width:600px){
   body[data-page="home"] .home-products-section .home-product-showcase__head p{font-size:14px!important;line-height:1.6!important}
