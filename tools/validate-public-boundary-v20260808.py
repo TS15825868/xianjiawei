@@ -86,7 +86,9 @@ def main():
             assert '300g／盒' not in source and '600g／盒' not in source
         if page=='product-guilu-jiao.html':assert '600g （1斤）／盒｜32塊裝' in source and re.search(r'每塊約18\.75\s*g',source)
         if page=='product-guilu-drink-30cc.html':
-            for phrase in ['30cc／罐','小玻璃罐','裸罐','無貼紙']:assert phrase in source,f'30cc正式頁缺：{phrase}'
+            for phrase in ['30cc／罐','龜鹿飲30cc玻璃罐']:assert phrase in source,f'30cc正式頁缺：{phrase}'
+            assert all(phrase in products[pid].get('package','') for phrase in ('小玻璃罐','裸罐','無貼紙')), '30cc包裝資料不完整'
+            assert not any(phrase in source for phrase in ('裸罐','無貼紙','沒有貼紙')), '30cc公開介紹應使用玻璃罐'
             assert re.search(r'每日\s*1[～–-]2\s*罐', source),'30cc詳頁用法未同步'
         if page=='product-guilu-drink-180cc.html':assert '180cc／包' in source and '鋁袋' in source and '每日一包' in source
 
