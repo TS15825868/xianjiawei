@@ -74,7 +74,8 @@ def main():
     req('食用時間可依個人使用習慣與作息時間安排' in guide, '使用方式頁未同步龜鹿膏目前用法')
 
     p30 = visible('product-guilu-drink-30cc.html')
-    req('30cc／罐（小玻璃罐）' in p30 and '裸罐' in p30 and '無貼紙' in p30, '30cc詳頁包裝事實不完整')
+    req('30cc／罐（小玻璃罐）' in p30 and '龜鹿飲30cc玻璃罐' in p30, '30cc公開商品名或份量缺漏')
+    req(not any(phrase in p30 for phrase in ('裸罐','無貼紙','沒有貼紙')), '30cc公開介紹應使用玻璃罐')
     normalize_usage=lambda value: re.sub(r'\s+', '', value.translate(str.maketrans({'～':'-', '–':'-', '〜':'-', '~':'-'})))
     drink30=next(p for p in master['products'] if p['id']=='guilu-drink-30')
     current_usage=next(text for text in drink30['usage'] if '每日' in text)
