@@ -214,7 +214,12 @@ async function close(page) {
         for(let i=0;i<await backups.count();i++){
           const backup=backups.nth(i),href=await backup.locator('.product-card__actions a').getAttribute("href");
           const name=(await backup.locator("h3").innerText()).trim();
-          await backup.locator(".product-card__img img").click();
+          const image=backup.locator(".product-card__img img");
+          // WebKit may give a lazy image zero width until its card comes into view.
+          await backup.evaluate(element=>element.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"}));
+          await image.waitFor({state:"visible",timeout:10000});
+          await image.evaluate(image=>image.decode());
+          await image.click();
           await opened(page,name,href);await close(page);
         }
         report.checks.push("備援商品主圖也進同一跳窗");
