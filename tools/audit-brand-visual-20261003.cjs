@@ -64,7 +64,36 @@ const state=await p.evaluate(()=>{
 });
 if(Object.values(state).some(value=>!value))failures.push({engine,device,file,error:'knowledge navigation missing a visible entry or extension topic',state});
 }
-if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').first();if(await menuBtn.count()){await menuBtn.click();await p.waitForTimeout(320);const menuState=await p.evaluate(()=>{const menu=document.querySelector('.site-menu'),panel=document.querySelector('.site-menu__panel'),close=document.querySelector('.menu-close');const pr=panel?.getBoundingClientRect(),cr=close?.getBoundingClientRect(),top=cr?document.elementFromPoint(cr.left+cr.width/2,cr.top+cr.height/2):null;return{open:Boolean(menu?.classList.contains('open')),panel:pr?{left:pr.left,right:pr.right,top:pr.top,bottom:pr.bottom}:null,closeHit:Boolean(close&&(top===close||close.contains(top)))};});if(!menuState.open||!menuState.panel||menuState.panel.left<-1||menuState.panel.right>viewport.width+1||!menuState.closeHit)failures.push({engine,device,file,error:'mobile menu covered or outside viewport',menuState});await p.locator('.menu-close').click();await p.waitForTimeout(260);}}if(file==='faq.html'){const detail=p.locator('details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
+if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').first();if(await menuBtn.count()){await menuBtn.click();await p.waitForTimeout(320);const menuState=await p.evaluate(()=>{const menu=document.querySelector('.site-menu'),panel=document.querySelector('.site-menu__panel'),close=document.querySelector('.menu-close');const pr=panel?.getBoundingClientRect(),cr=close?.getBoundingClientRect(),top=cr?document.elementFromPoint(cr.left+cr.width/2,cr.top+cr.height/2):null;return{open:Boolean(menu?.classList.contains('open')),panel:pr?{left:pr.left,right:pr.right,top:pr.top,bottom:pr.bottom}:null,closeHit:Boolean(close&&(top===close||close.contains(top)))};});if(!menuState.open||!menuState.panel||menuState.panel.left<-1||menuState.panel.right>viewport.width+1||!menuState.closeHit)failures.push({engine,device,file,error:'mobile menu covered or outside viewport',menuState});await p.locator('.menu-close').click();await p.waitForTimeout(260);}}if(file==='faq.html'&&(device==='mobile'||device==='small')){
+  const field=p.locator('#faq-search'), results=p.locator('#faq-results details:not([hidden])');
+  const all=await results.count();
+  for(const [query,label] of [
+    ['龜鹿膏可以跟雞湯一起煮嗎？','龜鹿膏可以跟湯一起煮嗎？'],
+    ['龜鹿膏可以跟雞湯一起煮嗎?','龜鹿膏可以跟湯一起煮嗎？'],
+    ['龜鹿膏可以跟雞湯一起煮嗎','龜鹿膏可以跟湯一起煮嗎？'],
+    ['龜鹿膏 雞湯','龜鹿膏可以跟湯一起煮嗎？'],
+    ['多少錢','價格、活動與庫存在哪裡確認？'],
+    ['可以自取嗎','商品是否能自取或配送？'],
+    ['我要試喝','龜鹿飲30cc怎麼申請試喝？'],
+    ['幾天會到','商品是否能自取或配送？'],
+  ]){
+    await field.fill(query);
+    const summaries=await results.locator('summary').allTextContents();
+    if(summaries.length!==1||summaries[0]!==label)failures.push({engine,device,file,error:'FAQ question mapping',query,summaries});
+  }
+  await field.fill('龜鹿膏可以跟雞湯一起煮嗎？');
+  if(await results.count()===1){
+    await results.locator('summary').click();
+    if(!await results.locator('p').first().isVisible())failures.push({engine,device,file,error:'FAQ answer not visible'});
+  }
+  await field.fill('火星電車zzqq');
+  const help=p.locator('#faq-no-results a');
+  if(await results.count()!==0||!await help.isVisible()||await help.getAttribute('href')!=='https://lin.ee/sHZW7NkR'||(await help.boundingBox())?.height<44)
+    failures.push({engine,device,file,error:'FAQ no-result support action'});
+  await p.locator('#faq-clear').click();
+  if(await results.count()!==all||await help.isVisible())failures.push({engine,device,file,error:'FAQ clear failed'});
+}
+if(file==='faq.html'){const detail=p.locator('details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
 if((device==='mobile'&&visualPages.has(file))||(device==='desktop'&&coreVisualPages.has(file)))await p.screenshot({path:`${out}/${engine}-${device}-${file}.png`,fullPage:true});checks.push({engine,device,file,pass:!r.overflow&&!r.broken.length&&!errs.length});if(engine==='chromium'&&device==='desktop'&&file==='index.html'){await p.waitForTimeout(2100);const delayed=await p.evaluate(()=>[...document.scripts].map(s=>(s.getAttribute('src')||'').split('?')[0].split('/').pop()).filter(Boolean));if(!delayed.includes('site-public-content-cleanup-v20260809.js')||!delayed.includes('site-public-image-retirement-v20260812.js'))failures.push({engine,device,file,error:'deferred homepage addons did not load',scripts:delayed});if(['site-customer-display-v20260812.js','site-dm-authority-v20260811.js','site-official-product-variants.js','site-mascot-placement-v20260812.js'].some(x=>delayed.includes(x)))failures.push({engine,device,file,error:'deferred homepage loaded unrelated detail-page addons',scripts:delayed});}await p.close();}await context.close();}await browser.close();}
 for(const file of pages){const raw=fs.readFileSync(file,'utf8');if(raw.includes('\\n'))failures.push({file,error:'public html contains literal backslash-n'});}
 const sitemapRaw=fs.readFileSync('sitemap.xml','utf8');if(sitemapRaw.includes('\\n'))failures.push({error:'sitemap contains literal \\n'});
