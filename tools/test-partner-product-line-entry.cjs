@@ -4,8 +4,9 @@ const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const all=JSON.parse(read('partner-catalog.json')).products;
 const approved=all.filter(p=>p.public===true);
-// #263 records the last meaningful content change shared by these seven pages.
-const partnerLastmod='2026-12-14';
+// The source-specific CTA landed on 2026-11-20; later content edits are valid.
+const partnerCtaIntroduced='2026-11-20';
+const todayTaipei=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
 const sitemapEntries=[...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([,entry])=>entry);
 const LINE='https://line.me/R/oaMessage/%40762jybnm/?';
 test('all seven approved public partner products have the exact opt-in LINE source on two CTAs',()=>{
@@ -26,7 +27,13 @@ test('all seven approved public partner products have the exact opt-in LINE sour
     const loc='<loc>https://ts15825868.github.io/xianjiawei/'+p.page+'</loc>';
     const entries=sitemapEntries.filter(entry=>entry.includes(loc));
     assert.equal(entries.length,1,p.id+' canonical sitemap entry');
-    assert.deepEqual([...entries[0].matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(([,date])=>date),[partnerLastmod],p.id+' lastmod');
+    const dates=[...entries[0].matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(([,date])=>date);
+    assert.equal(dates.length,1,p.id+' exactly one sitemap lastmod');
+    const [date]=dates;
+    assert.match(date,/^\d{4}-\d{2}-\d{2}$/,p.id+' ISO sitemap lastmod');
+    const instant=new Date(date+'T00:00:00Z');
+    assert(!Number.isNaN(instant.getTime())&&instant.toISOString().slice(0,10)===date,p.id+' real sitemap lastmod');
+    assert(date>=partnerCtaIntroduced&&date<=todayTaipei,p.id+' sitemap lastmod must be within the published content period');
   }
 });
 test('deferred products stay deferred, original own brand and trial links remain',()=>{
