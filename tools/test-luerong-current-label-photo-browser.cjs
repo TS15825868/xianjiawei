@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
+const crypto=require("node:crypto");
 const pw=require("playwright");
 const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
 const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
@@ -59,8 +60,22 @@ async function verify(page,selector){
     ["product-luerong-fen.html",'.product-detail-hero__media img']
   ]){
     await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:45000});
-    // Evaluation is supported by Playwright with page JS disabled; don't rely on page scripts.
-    console.log(engine,"static-390",path,await verify(page,selector));
+    // A no-script page must expose the correct image in its own HTML, including
+    // lazy fallback cards. Do not wait for requestAnimationFrame in a disabled
+    // script context, or require off-screen lazy images to download on load.
+    const img=page.locator(selector).first();
+    await img.waitFor({state:"attached",timeout:15000});
+    const src=await img.getAttribute("src");
+    assert.ok(src.includes(photo),path+" wrong static photo");
+    const box=await img.boundingBox();
+    assert.ok(box&&box.width>0&&box.height>0,path+" static photo has no rendered bounds");
+    assert.equal(await page.locator('img[src*="'+previous+'"]').count(),0);
+    const response=await page.request.get(new URL(src,page.url()).href);
+    assert.equal(response.status(),200);
+    const bytes=await response.body();
+    assert.equal(bytes.length,69636);
+    assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),"f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634");
+    console.log(engine,"static-390",path,{src,width:box.width,height:box.height,bytes:bytes.length});
   }
   await context.close();
  }finally{await browser.close();}

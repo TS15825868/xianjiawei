@@ -3,7 +3,7 @@
   "verifiedDate": "2026-12-25",
   "productId": "luerong-fen",
   "role": "current-public-primary-complete-sealed-jar",
-  "basis": "Use the already-public complete sealed-jar gallery image whose visible original label matches the product label supplied on 2026-10-21. This is a factual current-label correction, not a new owner photo approval or a newly generated image.",
+  "basis": "Use the already-public complete sealed-jar gallery image whose visible original label matches the verified 2026-10-21 product label. This is a factual current-label correction, not a new owner photo approval or a newly generated image.",
   "currentPhoto": {
     "path": "images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp",
     "sha256": "f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634",
@@ -27,7 +27,6 @@
     "path": "images/catalog-owner-final-v20261017/luerong-fen-main.webp",
     "sha256": "9436e65382641086ae9dcc7d7008788f3a243224201e8480c94dd5b75dbe3685",
     "release": "data/owner-final-product-photo-release-v20261017.json",
-    "visibleLabel": "836毫克／100公克；紐西蘭製造",
-    "retention": "Retain original file and release evidence unchanged; no longer use for the current product primary display."
+    "retention": "Prior label edition superseded for current display; retain original file and release evidence unchanged."
   }
 }
