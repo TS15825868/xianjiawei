@@ -8,6 +8,7 @@ const source=read("images/catalog-pure-v20261017/manifest.json");
 const origin=read("images/catalog-user-original-v20261017/source-integrity.json");
 const owner=read("ops/owner-approved-nine-packages-20261017.json");
 const release=read("data/owner-final-product-photo-release-v20261017.json");
+const luerongVerification=read("data/luerong-fen-current-label-photo-verification-20261225.json");
 const own=read("public-product-master.json").products;
 const partner=read("partner-catalog.json").products.filter(p=>p.public===true);
 const authoritySource=fs.readFileSync("site-product-media-authority.js","utf8");
@@ -49,6 +50,19 @@ const verifyPhoto=(id,path)=>{
     const e=m.derivatives.find(x=>x.id===id&&x.path===image);
     check(!!e&&e.packagePixelsPreserved===true&&e.redrawn===false&&digest===e.sha256&&fs.existsSync(e.source),id+" current original photo derivative evidence missing");
     if(e&&fs.existsSync(e.source))check(crypto.createHash("sha256").update(fs.readFileSync(e.source)).digest("hex")===e.sourceSha256,id+" actual original source hash differs");
+  }else if(id==="luerong-fen"&&image==="images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"){
+    // The only primary-use exception is a complete already-public jar photo matching the current label.
+    // Verify exact immutable pixels and source chain, not a directory-wide relaxation.
+    const v=luerongVerification,photo=v.currentPhoto,src=v.source,old=v.supersededPrimary;
+    const hash=file=>crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    check(v.schema==="xjw-current-label-matched-existing-photo-v1"&&v.productId===id&&v.role==="current-public-primary-complete-sealed-jar",id+" current-label verification scope mismatch");
+    check(photo.path===image&&photo.sha256==="f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634"&&digest===photo.sha256&&data.length===69636&&photo.bytes===69636&&photo.width===1122&&photo.height===1402,id+" verified closed jar byte/hash mismatch");
+    const gallery=read(photo.manifest).items.find(e=>e.file===image);
+    check(gallery?.kind==="sealed-original-container-only"&&gallery.source===src.cutoutPath&&src.cutoutPath==="images/product-cutout-review/luerong-fen.png",id+" verified gallery original source mismatch");
+    const cutout=read(src.cutoutManifest).products?.find(e=>e.id===id)||null;
+    check(!!cutout&&cutout.path===src.cutoutPath&&cutout.sourcePixelsUnchanged===true&&cutout.sourceSha256===src.cutoutSha256&&src.cutoutSha256==="d1ff289ce779cd9d0dead94dde43343156eb39d767aa5d647f38f8ef1f8290b7"&&hash(src.cutoutPath)===src.cutoutSha256,id+" cutout provenance mismatch");
+    check(src.originalPath==="images/luerong-fen.jpg"&&src.originalSha256==="40146214e6995cefdcf970649bb4f6d2fd560ff5928e9d268ef5236655125268"&&hash(src.originalPath)===src.originalSha256,id+" original photo hash mismatch");
+    check(old.path==="images/catalog-owner-final-v20261017/luerong-fen-main.webp"&&old.sha256==="9436e65382641086ae9dcc7d7008788f3a243224201e8480c94dd5b75dbe3685"&&hash(old.path)===old.sha256&&release.photoOriginals[id]?.publishedSha256===old.sha256,id+" historical owner photo/release must remain unchanged");
   }else if(ownerEntry){
     check(digest===ownerEntry.sha,id+" current owner-approved image SHA mismatch");
     if(ownerEntry.sourceSha){
@@ -76,6 +90,20 @@ for(const p of current){
   // 首頁只需具有核准自有商品的非 JS 備援，合作商品完整性由商品總覽與詳情檢查。
   if (own.slice(0,4).some(item=>item.id===p.id)) check(home.includes(image),p.id+" approved homepage fallback photo missing");
   check(media.mainImage(p.id)===image,p.id+" runtime catalog mismatch");
+}
+const correctedPath=luerongVerification.currentPhoto.path;
+const correctedUrl="https://ts15825868.github.io/xianjiawei/"+correctedPath;
+const publicOwn=read("data.json").products.find(x=>x.id==="luerong-fen");
+const publicCatalog=read("catalog-public.json").products.find(x=>x.id==="luerong-fen");
+check(media.mainImage("luerong-fen")===correctedPath&&read("data/product-media-authority.json").products["luerong-fen"].mainImage===correctedPath,"luerong-fen current label role not active");
+check(publicOwn?.image===correctedPath&&["image","imageUrl","image_url"].every(key=>publicCatalog?.[key]===correctedUrl),"luerong-fen current catalog mirrors diverge");
+const productHtml=fs.readFileSync("product-luerong-fen.html","utf8");
+for(const marker of ["property=\"og:image\" content=\"","name=\"twitter:image\" content=\"","\"image\":\""]){
+  check(productHtml.includes(marker+correctedUrl+"\""),"luerong-fen metadata image does not match: "+marker);
+}
+check(JSON.stringify(read("geo-data.json")).includes(correctedUrl),"luerong-fen GEO image does not match");
+for(const path of ["site.js","site-product-image-safety.js","site-choose-current-catalog.js","site-product-media-authority.js","data/product-media-authority.json","index.html","products.html","product-luerong-fen.html","catalog-public.json","data.json","geo-data.json"]){
+  const contents=fs.readFileSync(path,"utf8");check(contents.includes(correctedPath)&&!contents.includes(luerongVerification.supersededPrimary.path),"luerong-fen stale current display reference "+path);
 }
 const tea=partner.find(p=>p.id==="danshen-tea-collection");
 check(tea&&tea.variants?.length===6,"all six tea variants must remain independent");

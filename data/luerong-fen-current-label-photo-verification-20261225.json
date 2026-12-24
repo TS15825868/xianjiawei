@@ -1,0 +1,33 @@
+{
+  "schema": "xjw-current-label-matched-existing-photo-v1",
+  "verifiedDate": "2026-12-25",
+  "productId": "luerong-fen",
+  "role": "current-public-primary-complete-sealed-jar",
+  "basis": "Use the already-public complete sealed-jar gallery image whose visible original label matches the product label supplied on 2026-10-21. This is a factual current-label correction, not a new owner photo approval or a newly generated image.",
+  "currentPhoto": {
+    "path": "images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp",
+    "sha256": "f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634",
+    "width": 1122,
+    "height": 1402,
+    "bytes": 69636,
+    "visibleLabel": "636毫克／100公克；紐西蘭鹿產品",
+    "manifest": "images/catalog-clean-studio-v20261016-v5/manifest.json",
+    "kind": "sealed-original-container-only"
+  },
+  "source": {
+    "cutoutPath": "images/product-cutout-review/luerong-fen.png",
+    "cutoutSha256": "d1ff289ce779cd9d0dead94dde43343156eb39d767aa5d647f38f8ef1f8290b7",
+    "cutoutManifest": "images/product-cutout-review/manifest.json",
+    "originalPath": "images/luerong-fen.jpg",
+    "originalSha256": "40146214e6995cefdcf970649bb4f6d2fd560ff5928e9d268ef5236655125268",
+    "cutoutProvenance": "TS15825868/xianjiawei-internal/main/assets/product-photo-cutouts/2026-10-11/provenance.json",
+    "method": "Existing photographed package, manual outline cutout, original product RGB preserved, proportional display only."
+  },
+  "supersededPrimary": {
+    "path": "images/catalog-owner-final-v20261017/luerong-fen-main.webp",
+    "sha256": "9436e65382641086ae9dcc7d7008788f3a243224201e8480c94dd5b75dbe3685",
+    "release": "data/owner-final-product-photo-release-v20261017.json",
+    "visibleLabel": "836毫克／100公克；紐西蘭製造",
+    "retention": "Retain original file and release evidence unchanged; no longer use for the current product primary display."
+  }
+}

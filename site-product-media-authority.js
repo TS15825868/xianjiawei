@@ -41,7 +41,8 @@
     "luerong-fen": {
       "visualPolicy": "sealed-original-75g-jar-exterior-only",
       "showContents": false,
-      "mainImage": "images/catalog-owner-final-v20261017/luerong-fen-main.webp",
+      "mainImage": "images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp",
+      "currentLabelVerification": "data/luerong-fen-current-label-photo-verification-20261225.json",
       "detailImages": [
         "images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"
       ],

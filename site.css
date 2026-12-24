@@ -1102,8 +1102,10 @@ body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-u
    All current 14 user-approved main pack pictures are alpha-isolated genuine photos.
    Previous path-specific rules only matched retired catalog-pure-v20261017 files.
    Preserve every seal, lid, rope, carton edge and manufacturer's original aspect. */
+body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"],
 body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-owner-final-v20261017/"],
 body[data-page="product-detail"] .product-variant__photo img[src*="catalog-owner-final-v20261017/"],
+.product-modal .modal-gallery__item img[src*="catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"],
 .product-modal .modal-gallery__item img[src*="catalog-owner-final-v20261017/"] {
   display:block!important;
   width:100%!important;
@@ -1136,7 +1138,8 @@ body[data-page="trial"] img[src*="catalog-owner-final-v20261017/"] {
   background:transparent!important;
 }
 @media(max-width:700px) {
-  body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-owner-final-v20261017/"],
+  body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"],
+body[data-page="product-detail"] .product-detail-hero__media img[src*="catalog-owner-final-v20261017/"],
   body[data-page="product-detail"] .product-variant__photo img[src*="catalog-owner-final-v20261017/"] {
     max-height:none!important;
     padding:3px!important;
