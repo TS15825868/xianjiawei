@@ -94,6 +94,26 @@ if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').
   if(await results.count()!==all||await help.isVisible())failures.push({engine,device,file,error:'FAQ clear failed'});
 }
 if(file==='faq.html'){const detail=p.locator('details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
+if(file==='recipes.html'&&device==='mobile'){
+  const field=p.locator('#recipe-search-input');
+  const results=p.locator('[data-recipe-search-results] a');
+  const cases=[['玉米蛋花湯','soup-corn-egg'],['白木耳甜湯','sweet-snow-pear'],['味噌豆腐湯','soup-seaweed-tofu'],['紅棗桂圓茶','tea-longan-red-date'],['香菇豆腐','shiitake-tofu']];
+  for(const [query,id] of cases){
+    await field.fill(query);
+    const hrefs=await results.evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+    if(hrefs.length!==1||hrefs[0]!=='#'+id)failures.push({engine,device,file,error:'natural recipe search alias did not match',query,id,hrefs});
+  }
+  if(await results.count()===1){
+    await results.first().click();
+    const detail=p.locator('#shiitake-tofu > .recipe-card__details');
+    if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'recipe search result did not expand recipe'});
+    if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();
+  }
+  await p.locator('[data-recipe-search-clear]').click();
+  if(await field.inputValue()!==''||await results.count()!==0||await p.locator('.recipe-quick-groups').getAttribute('hidden')!==null)
+    failures.push({engine,device,file,error:'recipe search reset did not restore quick groups'});
+  await p.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.scrollTo({top:0,left:0,behavior:'instant'});});
+}
 if((device==='mobile'&&visualPages.has(file))||(device==='desktop'&&coreVisualPages.has(file)))await p.screenshot({path:`${out}/${engine}-${device}-${file}.png`,fullPage:true});checks.push({engine,device,file,pass:!r.overflow&&!r.broken.length&&!errs.length});if(engine==='chromium'&&device==='desktop'&&file==='index.html'){await p.waitForTimeout(2100);const delayed=await p.evaluate(()=>[...document.scripts].map(s=>(s.getAttribute('src')||'').split('?')[0].split('/').pop()).filter(Boolean));if(!delayed.includes('site-public-content-cleanup-v20260809.js')||!delayed.includes('site-public-image-retirement-v20260812.js'))failures.push({engine,device,file,error:'deferred homepage addons did not load',scripts:delayed});if(['site-customer-display-v20260812.js','site-dm-authority-v20260811.js','site-official-product-variants.js','site-mascot-placement-v20260812.js'].some(x=>delayed.includes(x)))failures.push({engine,device,file,error:'deferred homepage loaded unrelated detail-page addons',scripts:delayed});}await p.close();}await context.close();}await browser.close();}
 for(const file of pages){const raw=fs.readFileSync(file,'utf8');if(raw.includes('\\n'))failures.push({file,error:'public html contains literal backslash-n'});}
 const sitemapRaw=fs.readFileSync('sitemap.xml','utf8');if(sitemapRaw.includes('\\n'))failures.push({error:'sitemap contains literal \\n'});
