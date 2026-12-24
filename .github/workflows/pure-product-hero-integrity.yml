@@ -12,7 +12,16 @@ on:
       - 'site-product-media-authority.js'
       - 'site.css'
       - 'images/catalog-pure-v20261017/**'
+      - 'data/luerong-fen-current-label-photo-verification-20261225.json'
       - 'tools/audit-pure-product-hero.cjs'
+      - '.github/workflows/pure-product-hero-integrity.yml'
+  pull_request:
+    paths:
+      - 'data/luerong-fen-current-label-photo-verification-20261225.json'
+      - 'tools/audit-pure-product-hero.cjs'
+      - 'site-product-media-authority.js'
+      - 'data/product-media-authority.json'
+      - 'product-luerong-fen.html'
       - '.github/workflows/pure-product-hero-integrity.yml'
   workflow_dispatch:
 permissions:

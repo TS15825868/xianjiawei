@@ -10,14 +10,14 @@
 
   const VERSION='20261017-owner-approved-photo-main-v4';
   const MEDIA_AUTHORITY=window.XJW_PRODUCT_MEDIA_AUTHORITY;
-  const mainImage=(id,fallback)=>`${MEDIA_AUTHORITY?.mainImage?.(id)||fallback}?v=${VERSION}`;
+  const mainImage=(id,fallback)=>{const image=MEDIA_AUTHORITY?.mainImage?.(id)||fallback;return id==='luerong-fen'?image:`${image}?v=${VERSION}`;};
   const CUSTOMER=Object.freeze({
     gao:mainImage("guilu-gao","images/catalog-owner-final-v20261017/guilu-gao-main.webp"),
     drink30:mainImage("guilu-drink-30","images/catalog-owner-final-v20261017/guilu-drink-30-main.webp"),
     drink180:mainImage("guilu-drink-180","images/catalog-owner-final-v20261017/guilu-drink-180-main.webp"),
     tangkuai:mainImage("guilu-tangkuai","images/product-main/guilu-tangkuai.jpg"),
     jiao:mainImage("guilu-jiao","images/product-main/guilu-jiao.jpg"),
-    luerong:mainImage("luerong-fen","images/catalog-owner-final-v20261017/luerong-fen-main.webp")
+    luerong:mainImage("luerong-fen","images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp")
   });
   const OFFICIAL=Object.freeze({
   "guilu-gao": "images/guilu-gao.jpg",

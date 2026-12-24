@@ -10,7 +10,7 @@
     "guilu-gao": "images/catalog-owner-final-v20261017/guilu-gao-main.webp",
     "guilu-drink-30": "images/catalog-owner-final-v20261017/guilu-drink-30-main.webp",
     "guilu-drink-180": "images/catalog-owner-final-v20261017/guilu-drink-180-main.webp",
-    "luerong-fen": "images/catalog-owner-final-v20261017/luerong-fen-main.webp"
+    "luerong-fen": "images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp"
   };
   // 分類從已審核公開商品即時建立；未來不鎖膠囊、零食、禮盒等新商品型態。
   const categoryNames = Object.freeze({

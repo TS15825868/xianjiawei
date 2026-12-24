@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          import json
+          import json, hashlib
           # Validate the master as current authority, not a retired exact dosage string.
           gao_current='食用時間可依個人使用習慣與作息時間安排'
           # Deferred product names may appear in explicit negative policy metadata.
@@ -147,10 +147,21 @@ jobs:
               # the safety check to retired images/product-main or images/dm-final.
               main=Path(str(item.get('mainImage','')))
               assert main.parts and main.parts[0]=='images' and main.is_file(), f'product-media-authority main missing: {pid}: {main}'
-              assert not any(token in main.stem.lower() for token in ('-label','-back','-detail','-open')), f'detail or label cannot be main: {pid}: {main}'
+              # One exact existing complete sealed-jar photo keeps its historical gallery filename.
+              # Its provenance and bytes are independently validated by the pure-photo audit.
+              verified_luerong = pid == 'luerong-fen' and str(main) == 'images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp'
+              if verified_luerong:
+                  receipt_path = 'data/luerong-fen-current-label-photo-verification-20261225.json'
+                  assert item.get('currentLabelVerification') == receipt_path
+                  receipt = json.loads(Path(receipt_path).read_text(encoding='utf-8'))
+                  assert receipt['productId'] == pid and receipt['role'] == 'current-public-primary-complete-sealed-jar'
+                  assert receipt['currentPhoto']['path'] == str(main)
+                  assert receipt['currentPhoto']['kind'] == 'sealed-original-container-only'
+                  assert receipt['currentPhoto']['sha256'] == hashlib.sha256(main.read_bytes()).hexdigest() == 'f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634'
+              assert verified_luerong or not any(token in main.stem.lower() for token in ('-label','-back','-detail','-open')), f'detail or label cannot be main: {pid}: {main}'
               details=[Path(str(x)) for x in (item.get('detailImages') or [])]
               assert details and all(p.parts and p.parts[0]=='images' and p.is_file() for p in details), f'product-media-authority detail missing: {pid}'
-              assert main not in details, f'product-media-authority main/detail overlap: {pid}'
+              assert main not in details or (verified_luerong and details == [main]), f'product-media-authority main/detail overlap: {pid}'
           print(f'PASS: {len(ids)} current website/public-post products; flexible Guilu Gao timing; 30cc current source usage={usage30[0]}; no fixed old product-count runtime gate.')
           PY
 
