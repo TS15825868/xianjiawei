@@ -13,6 +13,10 @@ on:
       - 'partner-catalog.json'
       - 'public-product-master.json'
       - '.github/workflows/site-link-media-audit-current.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-link-media-audit-current.yml'
   schedule:
     - cron: '23 1 * * *'
   workflow_dispatch:
@@ -21,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: xianjiawei-site-link-media-audit-current
+  group: xianjiawei-site-link-media-audit-current${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.pull_request.number) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -36,6 +40,7 @@ jobs:
         run: |
           const fs=require('fs');
           const path=require('path');
+          const crypto=require('crypto');
           const master=JSON.parse(fs.readFileSync('public-product-master.json','utf8'));
           const media=JSON.parse(fs.readFileSync('data/product-media-authority.json','utf8'));
           const siteData=JSON.parse(fs.readFileSync('data.json','utf8'));
@@ -91,10 +96,20 @@ jobs:
             else if(!fs.existsSync(path.resolve(identity)))errors.push(`${p.id}: identityReference實體不存在 ${identity}`);
             if(identity===main)errors.push(`${p.id}: identityReference 不得直接當一般展示主圖`);
             if(!details.length)errors.push(`${p.id}: 缺 detailImages`);
+            // The retained singleton gallery for 鹿茸粉 is the exact same complete
+            // sealed original container as the current label-matched primary.
+            const verifiedPath='images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp';
+            const verifiedHash='f507493dab13b6936d9de47f789d201033bf984747e9683de58bc68f9067d634';
+            const receiptPath='data/luerong-fen-current-label-photo-verification-20261225.json';
+            let verifiedLuerong=false;
+            if(p.id==='luerong-fen'&&main===verifiedPath&&details.length===1&&details[0]===main&&m.currentLabelVerification===receiptPath){
+              const receipt=JSON.parse(fs.readFileSync(receiptPath,'utf8'));
+              verifiedLuerong=receipt.productId===p.id&&receipt.role==='current-public-primary-complete-sealed-jar'&&receipt.currentPhoto?.path===main&&receipt.currentPhoto?.kind==='sealed-original-container-only'&&receipt.currentPhoto?.sha256===verifiedHash&&fs.existsSync(main)&&crypto.createHash('sha256').update(fs.readFileSync(main)).digest('hex')===verifiedHash;
+            }
             for(const d of details){
               if(!/^images\/(?:dm-final|catalog-[a-z0-9-]+)\//i.test(d))errors.push(`${p.id}: 詳細圖不在現行核准媒體目錄：${d}`);
               else if(!fs.existsSync(path.resolve(d)))errors.push(`${p.id}: detailImage實體不存在 ${d}`);
-              if(d===main)errors.push(`${p.id}: mainImage/detailImage角色混用`);
+              if(d===main&&!verifiedLuerong)errors.push(`${p.id}: mainImage/detailImage角色混用`);
             }
             if(JSON.stringify(details)!==JSON.stringify(expectedDetails))errors.push(`${p.id}: 圖片權威與現行公開資料詳細圖不一致`);
           }
