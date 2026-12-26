@@ -5,7 +5,7 @@ on:
     paths: ['tools/audit-brand-visual-20261003.cjs', 'tools/audit-product-authority-20261005.cjs', 'public-product-master.json', 'ai-answers.json', 'geo-data.json', 'llms*.txt', '**/*.html', '**/*.css', '**/*.js', '**/*.webmanifest', '*icon*', 'android-chrome*', 'images/brand/**', 'images/product-main/**', '.github/workflows/brand-visual-20261003.yml']
   pull_request:
     branches: [main]
-    paths: ['tools/audit-brand-visual-20261003.cjs']
+    paths: ['tools/audit-brand-visual-20261003.cjs', 'faq.html', 'contact.html']
   workflow_dispatch:
 permissions:
   contents: read

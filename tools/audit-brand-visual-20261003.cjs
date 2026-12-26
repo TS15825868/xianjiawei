@@ -87,9 +87,13 @@ if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').
     if(!await results.locator('p').first().isVisible())failures.push({engine,device,file,error:'FAQ answer not visible'});
   }
   await field.fill('火星電車zzqq');
-  const help=p.locator('#faq-no-results a');
-  if(await results.count()!==0||!await help.isVisible()||await help.getAttribute('href')!=='https://lin.ee/sHZW7NkR'||(await help.boundingBox())?.height<44)
+  const help=p.locator('#faq-no-results a'),directHelp=p.locator('.faq-human-help');
+  const supportHref='https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent('找客服');
+  const helpBox=await help.boundingBox(), directBox=await directHelp.boundingBox();
+  if(await results.count()!==0||!await help.isVisible()||await help.getAttribute('href')!==supportHref||!helpBox||helpBox.height<44||helpBox.width<44)
     failures.push({engine,device,file,error:'FAQ no-result support action'});
+  if(!await directHelp.isVisible()||await directHelp.getAttribute('href')!==supportHref||!directBox||directBox.height<48||directBox.width<44)
+    failures.push({engine,device,file,error:'FAQ always-visible support action'});
   await p.locator('#faq-clear').click();
   if(await results.count()!==all||await help.isVisible())failures.push({engine,device,file,error:'FAQ clear failed'});
 }
