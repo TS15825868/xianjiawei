@@ -349,3 +349,17 @@ test('ingredient guide quick links open each ingredient group and use the same g
   assert.equal((guide.match(/class="ingredient-guide-links"/g) || []).length, 7);
   assert.match(guide, /成分名稱、順序與注意事項，以各款實品包裝為準/);
 });
+
+
+test('FAQ and contact expose direct human help independently of normal product entry',()=>{
+  const faq=read('faq.html'),contact=read('contact.html');
+  const help='https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent('找客服');
+  const nav=faq.match(/<nav class="faq-quick-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal((nav.match(/<a /g)||[]).length,7);
+  assert.ok(nav.includes('class="faq-human-help" href="'+help+'"'));
+  assert.ok(faq.includes('id="faq-no-results" hidden><a class="faq-search-help" href="'+help+'"'));
+  assert.ok(faq.includes('.faq-quick-links a.faq-human-help{min-height:48px'));
+  assert.ok(contact.includes('href="'+help+'" rel="noopener noreferrer" target="_blank">用 LINE 找客服</a>'));
+  assert.match(faq,/開啟 LINE 後送出「找客服」/);
+  assert.match(contact,/開啟 LINE 後送出「找客服」/);
+});
