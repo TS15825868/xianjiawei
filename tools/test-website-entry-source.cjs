@@ -411,3 +411,19 @@ test('LINE hydration preserves specific accessible action names and all original
   assert.ok(button.includes('href="'+url('申請試喝')+'"'));
   assert.match(s,/link\.setAttribute\("aria-label", "LINE 詢問產品"\)/);
 });
+
+test('not-found recovery provides direct human service, FAQ and usable navigation without script',()=>{
+  const html=read('404.html'),body=html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.match(html,/<meta name="robots" content="noindex,follow"/);
+  assert.match(html,/<base href="\/xianjiawei\/"/);
+  assert.deepEqual(visibleInternalLinkText(body,'index.html'),['回首頁']);
+  assert.deepEqual(visibleInternalLinkText(body,'products.html'),['看產品總覽']);
+  assert.deepEqual(visibleInternalLinkText(body,'faq.html'),['看常見問題']);
+  assert.deepEqual(visibleInternalLinkText(body,url('找客服')),['用 LINE 找客服']);
+  assert.ok(body.includes('data-line-message="找客服" href="'+url('找客服')+'"'));
+  assert.match(body,/開啟 LINE 後送出「找客服」/);
+  assert.match(body,/@762jybnm/);
+  assert.doesNotMatch(body,/我在網站找不到頁面，想詢問仙加味產品/);
+  assert.match(html,/\.hero-actions \.btn:focus-visible\{outline:3px/);
+  assert.match(html,/body\[data-page="404"\] \.hero-actions \.btn\{width:100%;min-height:48px/);
+});

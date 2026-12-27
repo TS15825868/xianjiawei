@@ -7,7 +7,7 @@ const release=(indexHtml.match(/site\.css\?v=([A-Za-z0-9._-]+)/)||[])[1];
 if(!release)throw new Error('Current homepage stylesheet cache token missing');
 // The complete public-page browser audit already covers every page. This complementary
 // landscape pass exercises representative interactive pages with bounded waits.
-const pages=['index.html','products.html','choose.html','guide.html','faq.html','brand.html','contact.html','trial.html','recipes.html','knowledge.html'];
+const pages=['index.html','products.html','choose.html','guide.html','faq.html','brand.html','contact.html','trial.html','recipes.html','knowledge.html','404.html'];
 // Pages may intentionally refresh the same stylesheet on different release schedules.
 const styleByPage=new Map(pages.filter(file=>file!=='links.html').map(file=>{
  const current=(fs.readFileSync(file,'utf8').match(/site\.css\?v=([A-Za-z0-9._-]+)/)||[])[1];
@@ -64,6 +64,13 @@ for(const [device,viewport]of Object.entries(devices)){
    }
   }
   if(file==='contact.html'){const logo=await page.locator('.footer-line-logo img').boundingBox();check(logo&&logo.width<=60&&logo.height<=120,'contact-logo-size',{file,device,logo});}
+  if(file==='404.html'){
+   const actions=await page.locator('main .hero-actions .btn').evaluateAll(links=>links.map(a=>({label:a.textContent.trim(),href:a.href,height:a.getBoundingClientRect().height,width:a.getBoundingClientRect().width})));
+   const expected=['回首頁','看產品總覽','看常見問題','用 LINE 找客服'];
+   const paths=['index.html','products.html','faq.html'];
+   const exactHelp='https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent('找客服');
+   check(actions.length===4&&actions.every((a,i)=>a.label===expected[i]&&a.height>=44&&a.width>=44&&a.href===(i===3?exactHelp:new URL(paths[i],base).href)),'404-recovery-actions',{file,device,actions});
+  }
   if(file==='knowledge.html'){
    const tabs=page.locator('.knowledge-tab');if(await tabs.count()>1){await tabs.nth(1).click();check((await tabs.nth(1).getAttribute('class')).includes('is-active'),'knowledge-tabs',{file,device});}
   }
