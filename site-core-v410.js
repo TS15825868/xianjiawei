@@ -134,7 +134,7 @@ function buildLineAutoLink(message = "看產品") {
 }
 
 function lineButton(label = "前往 LINE 詢問", message = "看產品", extraClass = "") {
-  return `<a class="btn btn-line ${escapeAttribute(extraClass)}" href="${buildLineAutoLink(message)}" target="_blank" rel="noopener" aria-label="將開啟仙加味官方 LINE">${escapeHtml(label)}</a>`;
+  return `<a class="btn btn-line ${escapeAttribute(extraClass)}" href="${buildLineAutoLink(message)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 }
 
 function pageLineMessage(page = currentPageKey()) {
@@ -275,13 +275,21 @@ function renderModalShell() {
   `;
 }
 
+// Prefer specific author-provided names (or the link's own visible wording).
+// A generic LINE destination label alone obscures the action for screen readers.
+function preserveLineLinkName(element) {
+  if (element.getAttribute("aria-label")?.trim() || element.getAttribute("aria-labelledby")?.trim() || element.textContent?.trim()) return;
+  // Only an otherwise unnamed icon link needs a generic fallback.
+  element.setAttribute("aria-label", "將開啟仙加味官方 LINE");
+}
+
 function hydrateStaticFields() {
   document.querySelectorAll("[data-line-message]").forEach(element => {
     const message = element.dataset.lineMessage || pageLineMessage();
     element.href = buildLineAutoLink(message);
     element.target = "_blank";
     element.rel = "noopener noreferrer";
-    element.setAttribute("aria-label", "將開啟仙加味官方 LINE");
+    preserveLineLinkName(element);
   });
 
   document.querySelectorAll("[data-line-url]").forEach(element => {
@@ -289,7 +297,7 @@ function hydrateStaticFields() {
     element.href = buildLineAutoLink(message);
     element.target = "_blank";
     element.rel = "noopener";
-    element.setAttribute("aria-label", "將開啟仙加味官方 LINE");
+    preserveLineLinkName(element);
   });
 
   document.querySelectorAll("[data-line-id]").forEach(element => {
@@ -951,7 +959,7 @@ function renderFloatingLineCta() {
   link.href = buildLineAutoLink(pageLineMessage(page));
   link.target = "_blank";
   link.rel = "noopener";
-  link.setAttribute("aria-label", "前往仙加味官方 LINE");
+  link.setAttribute("aria-label", "LINE 詢問產品");
   link.innerHTML = '<span class="floating-line-cta__dot" aria-hidden="true">LINE</span><span>詢問產品</span>';
   document.body.appendChild(link);
 
