@@ -351,8 +351,8 @@ test('ingredient guide quick links open each ingredient group and use the same g
 });
 
 
-test('FAQ and contact expose direct human help independently of normal product entry',()=>{
-  const faq=read('faq.html'),contact=read('contact.html');
+test('FAQ, contact and ingredient search expose direct human help independently of normal product entry',()=>{
+  const faq=read('faq.html'),contact=read('contact.html'),ingredients=read('hanfang-baike.html');
   const help='https://line.me/R/oaMessage/%40762jybnm/?'+encodeURIComponent('找客服');
   const nav=faq.match(/<nav class="faq-quick-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert.equal((nav.match(/<a /g)||[]).length,7);
@@ -362,4 +362,10 @@ test('FAQ and contact expose direct human help independently of normal product e
   assert.ok(contact.includes('href="'+help+'" rel="noopener noreferrer" target="_blank">用 LINE 找客服</a>'));
   assert.match(faq,/開啟 LINE 後送出「找客服」/);
   assert.match(contact,/開啟 LINE 後送出「找客服」/);
+  const ingredientHelp=ingredients.match(/<div id="ingredient-search-help" hidden>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(ingredientHelp);
+  assert.ok(ingredientHelp.includes('href="'+help+'" target="_blank" rel="noopener noreferrer">用 LINE 找客服</a>'));
+  assert.match(ingredientHelp,/開啟 LINE 後送出「找客服」/);
+  assert.doesNotMatch(ingredientHelp,/產品差異/);
+
 });
