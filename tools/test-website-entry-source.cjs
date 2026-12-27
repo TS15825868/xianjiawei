@@ -369,3 +369,45 @@ test('FAQ, contact and ingredient search expose direct human help independently 
   assert.doesNotMatch(ingredientHelp,/產品差異/);
 
 });
+
+test('LINE hydration preserves specific accessible action names and all original destination messages',()=>{
+  const s=read('site-core-v410.js');
+  const routeStart=s.indexOf('function normalizeLineMessage(');
+  const routeEnd=s.indexOf('function pageLineMessage(',routeStart);
+  const helperStart=s.indexOf('function preserveLineLinkName(');
+  const helperEnd=s.indexOf('function renderCurrentPage(',helperStart);
+  function link(textContent,attrs={},lineMessage){
+    return {textContent,attrs:{...attrs},dataset:{lineMessage},
+      getAttribute(name){return this.attrs[name]??null;},
+      setAttribute(name,value){this.attrs[name]=value;}};
+  }
+  const products=link('LINE 商品諮詢',{'aria-label':'用 LINE 詢問仙加味產品'},'看產品');
+  const order=link('前往 LINE 詢問／下單',{'aria-label':'前往仙加味官方 LINE 詢問或下單'},'購買清單');
+  const plain=link('用 LINE 找客服',{},'找客服');
+  const labelled=link('',{'aria-labelledby':'support-caption'},'找客服');
+  const icon=link('',{},'申請試喝');
+  const doc={querySelectorAll(selector){return ({
+    '[data-line-message]':[products,order,plain],
+    '[data-line-url]':[labelled,icon]
+  })[selector]??[];}};
+  const context={document:doc,getLineId:()=> '@762jybnm',escapeAttribute:String,escapeHtml:String};
+  vm.runInNewContext(s.slice(routeStart,routeEnd)+'\n'+s.slice(helperStart,helperEnd)+'\nthis.hydrate=hydrateStaticFields;this.button=lineButton;',context);
+  context.hydrate();
+  assert.equal(products.attrs['aria-label'],'用 LINE 詢問仙加味產品');
+  assert.equal(order.attrs['aria-label'],'前往仙加味官方 LINE 詢問或下單');
+  assert.notEqual(products.attrs['aria-label'],order.attrs['aria-label']);
+  assert.equal(plain.getAttribute('aria-label'),null);
+  assert.equal(labelled.getAttribute('aria-label'),null);
+  assert.equal(labelled.getAttribute('aria-labelledby'),'support-caption');
+  assert.equal(icon.getAttribute('aria-label'),'將開啟仙加味官方 LINE');
+  for(const a of [products,order,plain,labelled,icon]){
+    assert.equal(a.href,url(a.dataset.lineMessage));
+    assert.equal(a.target,'_blank');
+    assert.match(a.rel,/noopener/);
+  }
+  const button=context.button('申請試喝','申請試喝');
+  assert.match(button,/>申請試喝<\/a>/);
+  assert.doesNotMatch(button,/aria-label=/);
+  assert.ok(button.includes('href="'+url('申請試喝')+'"'));
+  assert.match(s,/link\.setAttribute\("aria-label", "LINE 詢問產品"\)/);
+});
