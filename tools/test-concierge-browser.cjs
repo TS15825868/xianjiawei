@@ -1,23 +1,28 @@
 const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
+const {PNG}=require("pngjs");
+const fs=require("node:fs");
 const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
 const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
 const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找客服");
-// WebKit may return from a click before the next dialog layout frame. Verify
-// the visible, expected answer (not a stale/empty innerText) within a bounded wait.
+// WebKit's innerText for a native top-layer dialog can be empty even while
+// textContent, layout, and computed visibility are correct. Check the actual
+// answer text AND rendered dark glyph pixels, not a DOM-only success.
 async function expectedAnswer(page,dialog,part,pattern){
-  await dialog.locator(".xjwc-answer").waitFor({state:"visible",timeout:8000});
+  const answer=dialog.locator(".xjwc-answer"), node=answer.locator(part);
+  await answer.waitFor({state:"visible",timeout:8000});
   const selector="#xjw-concierge .xjwc-answer "+part;
-  try {
-    await page.waitForFunction(({selector,pattern,flags})=>{const e=document.querySelector(selector);return !!e&&e.getClientRects().length>0&&new RegExp(pattern,flags).test(e.innerText);},{selector,pattern:pattern.source,flags:pattern.flags},{timeout:8000});
-  } catch(error) {
-    console.error("CONCIERGE_STATE",await page.evaluate(()=>{
-      const d=document.querySelector("#xjw-concierge"),r=d.querySelector(".xjwc-answer"),p=r.querySelector("p"),h=r.querySelector("h3"),s=getComputedStyle(p),b=p.getBoundingClientRect();
-      return {open:d.open,hidden:r.hidden,title:h.textContent,answerText:p.textContent,innerText:p.innerText,display:s.display,visibility:s.visibility,rect:{width:b.width,height:b.height},select:d.querySelector("select").value,options:d.querySelector("select").options.length,active:document.activeElement?.outerHTML?.slice(0,90),links:[...r.querySelectorAll("a")].map(a=>a.textContent)};
-    }));
-    throw error;
-  }
-  assert.match(await dialog.locator(".xjwc-answer "+part).innerText(),pattern);
+  await page.waitForFunction(({selector,pattern,flags})=>{
+    const e=document.querySelector(selector);if(!e)return false;
+    const s=getComputedStyle(e),r=e.getBoundingClientRect();
+    return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility==="visible"&&new RegExp(pattern,flags).test(e.textContent);
+  },{selector,pattern:pattern.source,flags:pattern.flags},{timeout:8000});
+  assert.match(await node.textContent(),pattern);
+  await node.scrollIntoViewIfNeeded();
+  const picture=PNG.sync.read(await node.screenshot({type:"png",timeout:8000}));
+  let dark=0;
+  for(let i=0;i<picture.data.length;i+=4)if(picture.data[i]<115&&picture.data[i+1]<135&&picture.data[i+2]<155&&picture.data[i+3]>200)dark++;
+  assert.ok(dark>Math.max(20,picture.width*picture.height*0.003),"answer text not visibly rendered: "+JSON.stringify({part,dark,width:picture.width,height:picture.height}));
 }
 (async()=>{
  const browser=await ({chromium,webkit}[engine]).launch({headless:true});
@@ -56,6 +61,8 @@ async function expectedAnswer(page,dialog,part,pattern){
     }else{
       await dialog.locator('[data-question="trial"]').click();await expectedAnswer(page,dialog,"p",/3罐免費/);
     }
+    fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
+    await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-"+device+"-"+path.replace(".html","")+".png"});
     const input=dialog.locator("input");
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
     assert.equal(await dialog.locator(`a[href="${HELP}"]`).getAttribute("href"),HELP);
