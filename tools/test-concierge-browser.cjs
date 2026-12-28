@@ -38,6 +38,10 @@ async function expectedAnswer(page,dialog,part,pattern){
     const launcher=page.locator("#xjw-concierge-launcher"), dialog=page.locator("#xjw-concierge"), select=dialog.locator("select");
     assert.equal(await dialog.evaluate(e=>e.open),false);
     assert.ok((await launcher.boundingBox()).height>=44);
+    assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),"static");
+    assert.ok(await page.locator("#xjw-concierge-entry").evaluate(e=>{const main=document.querySelector("main");return main&&!!(e.compareDocumentPosition(main)&Node.DOCUMENT_POSITION_FOLLOWING);}));
+    assert.equal(await page.locator("#xjw-concierge-entry").evaluate(e=>getComputedStyle(e).position),"static");
+
     const floating=page.locator("#floating-line-cta");
     if(await floating.count()&&await floating.isVisible()){
      const a=await launcher.boundingBox(),b=await floating.boundingBox();

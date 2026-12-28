@@ -135,7 +135,10 @@
   if(!pages.has(String(doc.body.dataset.page||"")) && !/\/product-[a-z0-9-]+\.html$/.test(location.pathname))return;
   if(typeof root.HTMLDialogElement==="undefined" || typeof root.HTMLDialogElement.prototype.showModal!=="function")return;
   const style=doc.createElement("style");style.id="xjw-concierge-style";style.textContent=`
-    #xjw-concierge-launcher{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:945;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:10px 16px;border-radius:28px;background:#0b1f3b;color:#fffdf7;border:1px solid #b08a47;font-family:inherit;font-weight:700;font-size:16px;line-height:1.4;box-shadow:0 4px 16px #0b1f3b28;cursor:pointer}
+    #xjw-concierge-entry{position:static;background:#f7f4ed;border-bottom:1px solid #e0d5c2;padding:8px max(18px,env(safe-area-inset-left));}
+    #xjw-concierge-entry .xjwc-entry-inner{max-width:1296px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box}
+    #xjw-concierge-entry .xjwc-entry-copy{color:#0b1f3b;font-size:15px;line-height:1.5;font-weight:650}
+    #xjw-concierge-launcher{position:static;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 16px;border-radius:12px;background:#0b1f3b;color:#fffdf7;border:1px solid #b08a47;font-family:inherit;font-weight:700;font-size:16px;line-height:1.4;cursor:pointer}
     #xjw-concierge-launcher:focus-visible,#xjw-concierge :focus-visible{outline:3px solid #b08a47;outline-offset:3px}
     #xjw-concierge{position:fixed;margin:0;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;box-sizing:border-box;width:min(440px,calc(100% - 28px));max-width:none;max-height:min(84vh,720px);padding:0;border:1px solid #b08a47;border-radius:22px;background:#f7f4ed;color:#0b1f3b;box-shadow:0 14px 50px #0b1f3b33;overflow:hidden;font-family:inherit}
     #xjw-concierge[open]{display:flex;flex-direction:column}#xjw-concierge::backdrop{background:#0b1f3b66}
@@ -155,8 +158,8 @@
     #xjw-concierge .xjwc-form{padding:13px 16px;border-top:1px solid #d8c69f;background:#fffdf7;display:grid;gap:8px}#xjw-concierge .xjwc-inputrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
     #xjw-concierge .xjwc-send{min-height:48px;min-width:64px;background:#682023;color:#fffdf7;border:1px solid #b08a47;border-radius:10px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
     #xjw-concierge .xjwc-note{font-size:13px;line-height:1.55;color:#525e6e}#xjw-concierge [hidden]{display:none!important}
-    @media(max-width:560px){#xjw-concierge{inset:auto 0 0;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}#xjw-concierge-launcher{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));min-height:50px}}
-    @media(max-width:340px){#xjw-concierge .xjwc-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){#xjw-concierge{inset:auto 0 0;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}#xjw-concierge-entry{padding:8px 16px}#xjw-concierge-launcher{min-height:48px;padding-inline:12px}#xjw-concierge-entry .xjwc-entry-copy{font-size:14px}}
+    @media(max-width:340px){#xjw-concierge .xjwc-grid{grid-template-columns:1fr}#xjw-concierge-entry .xjwc-entry-inner{gap:8px}#xjw-concierge-entry{padding:8px 12px}}
   `;doc.head.append(style);
   const launch=doc.createElement("button");launch.type="button";launch.id="xjw-concierge-launcher";launch.textContent="✦ 智慧管家";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-controls","xjw-concierge");
   const dialog=doc.createElement("dialog");dialog.id="xjw-concierge";dialog.setAttribute("aria-labelledby","xjwc-title");
@@ -166,7 +169,17 @@
     <div class="xjwc-grid" role="group" aria-label="快速詢問"></div>
     <section class="xjwc-answer" aria-live="polite" aria-atomic="true" tabindex="-1" hidden><h3></h3><p></p><div class="xjwc-links"></div></section></div>
     <form class="xjwc-form"><label for="xjwc-question" class="xjwc-note">也可以輸入想詢問的問題</label><div class="xjwc-inputrow"><input id="xjwc-question" type="text" maxlength="120" autocomplete="off" placeholder="例如：龜鹿膏怎麼吃？"><button class="xjwc-send" type="submit">詢問</button></div><p class="xjwc-note">依官網公開資料回答，不是醫療建議。問題不會傳送或儲存；請勿輸入個人資料、密碼或驗證碼。</p></form>`;
-  doc.body.append(launch,dialog);
+  // An entry in the page flow keeps underlying content completely unobscured.
+  // The existing floating LINE button and sticky navigation remain unchanged.
+  const entry=doc.createElement("div");entry.id="xjw-concierge-entry";
+  const entryInner=doc.createElement("div");entryInner.className="xjwc-entry-inner";
+  const entryCopy=doc.createElement("span");entryCopy.className="xjwc-entry-copy";entryCopy.textContent="購買前先了解";
+  entryInner.append(entryCopy,launch);entry.append(entryInner);
+  const header=doc.querySelector("#site-header"),main=doc.querySelector("main");
+  if(header)header.insertAdjacentElement("afterend",entry);
+  else if(main)main.before(entry);
+  else doc.body.prepend(entry);
+  doc.body.append(dialog);
   const close=dialog.querySelector(".xjwc-close"), select=dialog.querySelector("select"), grid=dialog.querySelector(".xjwc-grid"), result=dialog.querySelector(".xjwc-answer"), input=dialog.querySelector("input"), form=dialog.querySelector("form");
   let knowledge=buildKnowledge(null,null,null), task=null, ready=false, responseVersion=0;
   const pageFile=location.pathname.split("/").pop();

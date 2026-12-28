@@ -68,3 +68,10 @@ test("site integration is async, on-demand and no input persistence/external API
   assert.match(s,/textContent=a\.text/);
   assert.match(s,/問題不會傳送或儲存/);
 });
+
+test("concierge entry never overlays existing site text or the floating LINE button",()=>{
+  const source=fs.readFileSync("site-concierge.js","utf8");
+  assert.match(source,/#xjw-concierge-launcher\{position:static/);
+  assert.match(source,/#xjw-concierge-entry\{position:static/);
+  assert.match(source,/header\.insertAdjacentElement\("afterend",entry\)/);
+});
