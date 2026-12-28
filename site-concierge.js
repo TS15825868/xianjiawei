@@ -15,6 +15,12 @@
   const route = (label, href) => ({label,href});
   const handoff = route("用 LINE 找客服", HELP);
   const sales = route("前往 LINE 智慧客服",LINE_AI), trialLine=route("前往 LINE 申請試喝",LINE_TRIAL);
+  // Fixed public product commands supported by LINE OA. Never transfer the user's raw question.
+  const LINE_PRODUCT_NAMES=Object.freeze({"guilu-gao":"龜鹿膏","guilu-drink-30":"龜鹿飲30cc玻璃罐","guilu-drink-180":"龜鹿飲180cc鋁袋","luerong-fen":"鹿茸粉"});
+  function salesFor(p,buy=false){
+    const name=p?.own&&Object.prototype.hasOwnProperty.call(LINE_PRODUCT_NAMES,p.id)?LINE_PRODUCT_NAMES[p.id]:null;
+    return name?route(buy?"到 LINE 選購這款":"到 LINE 詢問這款價格","https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent(name+(buy?"怎麼買":"多少錢"))):sales;
+  }
   const fallback = (message="官網知識庫目前無法確認這個問題，歡迎透過官方 LINE 由專人協助。") =>
     ({title:"讓專人協助您", text:message, links:[handoff,route("看常見問題","faq.html")]});
   function publicPage(value) {
@@ -132,7 +138,7 @@
         // A failed/invalid data fetch never asserts an old trial offer.
         if(!answers.has("trial-30cc"))return {title:"請先查看正式試喝說明",text:"目前無法確認試喝條件，請先查看正式試喝頁的運費、申請方式及資格。",links:[route("看運費與申請試喝","trial.html"),trialLine,handoff]};
         return {title:"30cc 試喝方式",text:answers.get("trial-30cc"),links:[route("看運費與申請試喝","trial.html"),trialLine,handoff]};
-      case "price":return {title:"價格及購買方式",text:"目前售價、活動、庫存與訂購方式以仙加味官方 LINE 即時回覆為準。您可前往 LINE 智慧客服選購或查詢。",links:[sales,...(p?[linkFor(p)]:[route("看商品總覽","products.html")]),handoff]};
+      case "price":return {title:"價格及購買方式",text:(p?.own?"您正在詢問「"+p.name+"」。":"")+"目前售價、活動、庫存與訂購方式以仙加味官方 LINE 即時回覆為準。您可前往 LINE 智慧客服選購或查詢；開啟後仍需自行送出訊息。",links:[salesFor(p),...(p?[linkFor(p)]:[route("看商品總覽","products.html")]),handoff]};
       case "delivery":
         if(p?.own&&p.id.startsWith("guilu-drink-")) return faq("drink-shipping","實際製作與配送請由官方 LINE 確認。","faq.html","龜鹿飲出貨方式");
         return faq("business-hours","配送、取貨與面交請由官方 LINE 確認。","contact.html","配送與取貨");
@@ -157,8 +163,15 @@
     if(/^(?:這個|這款|那個|那款|它)?(?:多少|幾多)$/.test(q))return {title:"您是想問價格還是食用份量？",text:"選一下，我就知道您想了解哪一項。",links:[],contextId:current?.id||"",cards:[],choices:[],clarify:[["price","查價格"],["use","食用方式與份量"]]};
     const exactFaq=(knowledge?.faqEntries||[]).find(a=>key==="faq:"+a.id||(q&&[a.question,...(a.aliases||[])].some(v=>normalize(v)===q)));
     // Transaction requests must open the verified LINE navigation command, not send an order.
-    if(/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q))
-      return {...answer(knowledge,"price",matches.length===1?matches[0].id:contextId),contextId:matches.length===1?matches[0].id:current?.id||"",cards:[],choices:[]};
+    if(/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
+      // A size-less drink query must not inherit a completely different selected product.
+      if(!matches.length&&q.includes("龜鹿飲"))return {title:"您想了解哪款龜鹿飲？",text:"30cc 為玻璃罐，180cc 為鋁袋。請先選擇規格，再詢問價格或選購。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
+      const isFollowup=!q||/^(?:這個|這款|那個|那款|它|那)?(?:的)?(?:價格|價錢|多少錢|優惠|折扣|怎麼買|我要買|想買|購買|結帳|訂購|庫存|有貨|售價|下單|開始下單|有沒有庫存)(?:呢|嗎)?$/.test(q);
+      const selected=matches.length===1?matches[0]:(!matches.length&&isFollowup?current:null);
+      const a=answer(knowledge,"price",selected?.id||"");
+      if(selected?.own&&/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q))a.links[0]=salesFor(selected,true);
+      return {...a,contextId:selected?.id||"",cards:[],choices:[]};
+    }
     if(plain.title==="30cc 試喝方式"||plain.title==="請先查看正式試喝說明")return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     const recipeAsked=key==="recipe"||/(?:怎麼煮|如何煮|一起煮|怎麼燉|怎麼加進湯|煮湯|燉湯|料理搭配)/.test(q);
     if(recipeAsked){
@@ -193,7 +206,7 @@
     const showCard=available&&(isIntro||key==="products");
     return {...a,contextId:next,cards:showCard?[available.id]:[],choices:/^先選擇/.test(a.title)?products.slice(0,4).map(p=>p.id):[]};
   }
-  if(typeof module==="object"&&module.exports){module.exports={buildKnowledge,answer,conversationalAnswer,publicPage,normalize,HELP,LINE_AI,LINE_TRIAL,GENERAL,PRODUCT};return;}
+  if(typeof module==="object"&&module.exports){module.exports={buildKnowledge,answer,conversationalAnswer,publicPage,normalize,HELP,LINE_AI,LINE_TRIAL,GENERAL,PRODUCT,salesFor};return;}
   if(!root.document || root.document.getElementById("xjw-concierge-launcher"))return;
   const doc=root.document, script=doc.currentScript;
   if(!script?.src||!doc.body)return;
@@ -380,7 +393,7 @@
     if(p.image){const img=doc.createElement("img");img.src=new URL(p.image,base).href;img.alt=p.name+"正式產品圖";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{img.style.visibility="hidden";},{once:true});card.append(img);}
     const info=doc.createElement("div"),title=doc.createElement("h4"),spec=doc.createElement("p");title.textContent=p.name;spec.textContent=p.spec+(p.summary?" · "+p.summary:"");info.append(title,spec);card.append(info);
     const actions=doc.createElement("div");actions.className="xjwc-card-actions";
-    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)),link(sales));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
+    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)),link(salesFor(p,true)));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
   }
   function display(a){
     const result=doc.createElement("section");result.className="xjwc-answer";
@@ -390,7 +403,7 @@
     // Card buttons already provide these exact destinations: do not repeat them beneath the card.
     if(a.clarify?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const [key,label] of a.clarify)group.append(button(label,()=>respond(key,"",label)));result.append(group);}
     const cardLinks=new Set();
-    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(LINE_AI);}}
+    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(salesFor(p,true).href);}}
     const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     chat.append(result);return result;
   }

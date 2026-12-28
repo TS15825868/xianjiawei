@@ -4,7 +4,7 @@ const {PNG}=require("pngjs");
 const fs=require("node:fs");
 const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
 const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
-const LINE_AI="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("訂購與試喝");
+const LINE_PRICE_GAO="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("龜鹿膏多少錢");
 const LINE_TRIAL="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("申請試喝");
 const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找客服");
 // WebKit's innerText for a native top-layer dialog can be empty even while
@@ -117,7 +117,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     assert.ok(await dialog.locator("form").evaluate(f=>{const r=f.getBoundingClientRect(),d=f.closest("dialog").getBoundingClientRect();return r.bottom<=d.bottom+1&&r.height>44}));
 
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
-    assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${LINE_AI}"]`).getAttribute("href"),LINE_AI);
+    assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${LINE_PRICE_GAO}"]`).getAttribute("href"),LINE_PRICE_GAO);
     assert.equal(await input.inputValue(),"");
     await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
