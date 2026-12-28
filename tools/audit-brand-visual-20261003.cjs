@@ -124,6 +124,15 @@ if(file==='faq.html'){
   await panelSummary.click();
   const cardBox=await live.first().locator('summary').boundingBox();
   if(!cardBox||cardBox.height<54||cardBox.width<44)failures.push({engine,device,file,error:'FAQ answer full-row touch target',cardBox});
+  // The plus/minus indicator must agree with the native details state in both engines.
+  const first=live.first(), summary=first.locator('summary');
+  if(await first.getAttribute('open')!==null)await summary.click();
+  const marker=()=>summary.evaluate(e=>getComputedStyle(e,'::after').content.replace(/^["']|["']$/g,''));
+  const closedMarker=await marker();
+  await summary.click();
+  const openedMarker=await marker(), expanded=await first.getAttribute('open')!==null;
+  if(closedMarker!=='＋'||openedMarker!=='－'||!expanded)failures.push({engine,device,file,error:'FAQ expand/collapse indicator does not match details state',closedMarker,openedMarker,expanded});
+  await summary.click();
 }
 if(file==='faq.html'){const detail=p.locator('#faq-results details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
 if(file==='recipes.html'&&device==='mobile'){
