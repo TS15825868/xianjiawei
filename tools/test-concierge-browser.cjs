@@ -39,7 +39,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     await page.locator("#xjw-concierge-launcher").waitFor({state:"visible",timeout:12000});
     const launcher=page.locator("#xjw-concierge-launcher"), dialog=page.locator("#xjw-concierge"), select=dialog.locator("select");
     assert.equal(await dialog.evaluate(e=>e.open),false);
-    assert.ok((await launcher.boundingBox()).height>=44);
+    assert.ok((await launcher.boundingBox()).height>=44);assert.ok(await launcher.locator(".xjwc-entry-avatar").isVisible());
     assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),"static");
     assert.ok(await page.locator("#xjw-concierge-entry").evaluate(e=>{const main=document.querySelector("main");return main&&!!(e.compareDocumentPosition(main)&Node.DOCUMENT_POSITION_FOLLOWING);}));
     assert.equal(await page.locator("#xjw-concierge-entry").evaluate(e=>getComputedStyle(e).position),"static");
@@ -99,6 +99,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
     assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${LINE_AI}"]`).getAttribute("href"),LINE_AI);
     assert.equal(await input.inputValue(),"");
+    await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/concierge|xjwc/i.test(k))),false);

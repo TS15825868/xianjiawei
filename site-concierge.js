@@ -97,7 +97,7 @@
       else return fallback();
       // Only apply page context to generic prompts, never silently answer for an unknown named product.
       if(!matches.length && ["ingredients","use","storage"].includes(key)){
-        if(/^(?:這款|這個|此款|商品|產品|它|請問|想問|那|呢|所以)*(?:成分是什麼|成分|原料|配方|含什麼|怎麼吃|怎麼喝|怎麼用|如何吃|如何喝|如何用|如何食用|食用方式|使用方式|一般用法|用法|怎麼保存|保存方式|開封後怎麼保存|可以加熱嗎|可以微波嗎|可以搭配料理嗎|一天吃多少)(?:呢|嗎|呀|啊)?$/.test(q)) p=current;
+        if(/^(?:這款|這個|此款|商品|產品|它|請問一下|請問|我想知道|想知道|想問|那|呢|所以)*(?:成分是什麼|成分|原料|配方|含什麼|怎麼吃|怎麼喝|怎麼用|如何吃|如何喝|如何用|如何食用|食用方式|使用方式|一般用法|用法|怎麼保存|保存方式|開封後怎麼保存|可以加熱嗎|可以微波嗎|可以搭配料理嗎|一天吃多少)(?:呢|嗎|呀|啊)?$/.test(q)) p=current;
         else p=null;
       }
       // Generic 龜鹿飲 with no specific size is not an unambiguous product request.
@@ -144,12 +144,17 @@
   }
   // Narrow, explicitly supported spelling variants; never fuzzy-match unknown medicines.
   function conversationalAnswer(knowledge, contextId, key="", input=""){
-    const products=knowledge?.products||[], q=normalize(input).replace(/龟鹿/g,"龜鹿").replace(/龜鹿高/g,"龜鹿膏").replace(/鹿容粉/g,"鹿茸粉").replace(/怎麼呷/g,"怎麼吃").replace(/怎吃/g,"怎麼吃").replace(/怎喝/g,"怎麼喝").replace(/怎麼食用/g,"怎麼吃").replace(/怎麼使用/g,"怎麼用").replace(/什麼成分/g,"成分").replace(/如何保存/g,"怎麼保存").replace(/多少前/g,"多少錢").replace(/多少塊錢/g,"多少錢").replace(/價位/g,"價格");
+    const products=knowledge?.products||[]; let q=normalize(input).replace(/龟鹿/g,"龜鹿").replace(/成份/g,"成分").replace(/幾多錢/g,"多少錢").replace(/如何食用/g,"怎麼吃").replace(/龜鹿高/g,"龜鹿膏").replace(/鹿容粉/g,"鹿茸粉").replace(/怎麼呷/g,"怎麼吃").replace(/怎吃/g,"怎麼吃").replace(/怎喝/g,"怎麼喝").replace(/怎麼食用/g,"怎麼吃").replace(/怎麼使用/g,"怎麼用").replace(/什麼成分/g,"成分").replace(/如何保存/g,"怎麼保存").replace(/多少前/g,"多少錢").replace(/多少塊錢/g,"多少錢").replace(/價位/g,"價格");
+    const keywords={"吃":"怎麼吃","吃法":"怎麼吃","食用":"怎麼吃","食用方法":"怎麼吃","喝":"怎麼喝","喝法":"怎麼喝","使用":"怎麼用","用":"怎麼用","用法":"怎麼用","用量":"一天吃多少","煮":"怎麼煮","燉":"怎麼煮","料理":"怎麼煮","搭配":"怎麼煮","保存":"怎麼保存","冷藏":"怎麼保存","價":"多少錢","錢":"多少錢","買":"我要買","訂":"訂購","運費":"配送","寄":"配送","試飲":"試喝","配方":"成分"};
+    q=keywords[q]||q;
     const current=products.find(p=>p.id===contextId);
     const matches=q?products.filter(p=>p.aliases.some(a=>normalize(a)&&q.includes(normalize(a)))):[];
     const plain=answer(knowledge,key,contextId,q);
     const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
+    if(/^(?:你好|您好|嗨|哈囉|hello|hi|謝謝|感謝|多謝|好的|知道了|ok|了解)$/.test(q))
+      return {title:"仙加味小老闆",text:/^(?:謝謝|感謝|多謝|好的|知道了|ok|了解)$/.test(q)?"不客氣！還想了解哪款商品，都可以繼續問我。":"您好！您可以直接輸入想了解的商品或問題。",links:[],contextId:current?.id||"",cards:[],choices:[]};
+    if(/^(?:這個|這款|那個|那款|它)?(?:多少|幾多)$/.test(q))return {title:"您是想問價格還是食用份量？",text:"選一下，我就知道您想了解哪一項。",links:[],contextId:current?.id||"",cards:[],choices:[],clarify:[["price","查價格"],["use","食用方式與份量"]]};
     const exactFaq=(knowledge?.faqEntries||[]).find(a=>key==="faq:"+a.id||(q&&[a.question,...(a.aliases||[])].some(v=>normalize(v)===q)));
     // Transaction requests must open the verified LINE navigation command, not send an order.
     if(/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q))
@@ -181,6 +186,9 @@
     let a=isIntro&&plain.title==="讓專人協助您"?answer(knowledge,"products",matched.id):plain;
     let next=matched?matched.id:current?.id||"";
     if(matches.length>1||/^先選擇/.test(a.title))next="";
+    if(a.title==="讓專人協助您"){
+      return {title:"我先確認您想了解哪一方面",text:"我還不能確認這個問題的意思。您可點選下面的方向，或補充商品名稱及想了解的內容。若仍不確定，可找官方 LINE 人工客服。",links:[handoff,route("看全部常見問題","faq.html")],contextId:matched?.id||"",cards:[],choices:[],clarify:[["choose","商品怎麼選"],["ingredients","商品成分"],["use","怎麼吃・怎麼用"],["recipe","怎麼煮・料理搭配"],["price","購買與價格"],["delivery","配送與取貨"]]};
+    }
     const available=products.find(p=>p.id===next);
     const showCard=available&&(isIntro||key==="products");
     return {...a,contextId:next,cards:showCard?[available.id]:[],choices:/^先選擇/.test(a.title)?products.slice(0,4).map(p=>p.id):[]};
@@ -198,6 +206,7 @@
     #xjw-concierge-entry .xjwc-entry-inner{max-width:1296px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box}
     #xjw-concierge-entry .xjwc-entry-copy{color:#0b1f3b;font-size:15px;line-height:1.5;font-weight:650}
     #xjw-concierge-launcher{position:static;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 16px;border-radius:12px;background:#0b1f3b;color:#fffdf7;border:1px solid #b08a47;font-family:inherit;font-weight:700;font-size:16px;line-height:1.4;cursor:pointer}
+    #xjw-concierge-launcher .xjwc-entry-avatar{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #d8c69f;background:#e7d6ae url("images/brand/hd-v20260812/faq.png") 90% 30%/400% auto no-repeat}
     #xjw-concierge-launcher:focus-visible,#xjw-concierge :focus-visible{outline:3px solid #b08a47;outline-offset:3px}
     #xjw-concierge{position:fixed;margin:0;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;box-sizing:border-box;width:min(440px,calc(100% - 28px));max-width:none;height:min(84vh,720px);max-height:min(84vh,720px);padding:0;border:1px solid #b08a47;border-radius:22px;background:#f7f4ed;color:#0b1f3b;box-shadow:0 14px 50px #0b1f3b33;overflow:hidden;font-family:inherit}
     #xjw-concierge[open]{display:flex;flex-direction:column}#xjw-concierge::backdrop{background:#0b1f3b66}
@@ -258,7 +267,7 @@
     }
     @media(max-width:340px){#xjw-concierge .xjwc-grid{grid-template-columns:1fr}#xjw-concierge-entry .xjwc-entry-inner{gap:8px}#xjw-concierge-entry{padding:8px 12px}}
   `;doc.head.append(style);
-  const launch=doc.createElement("button");launch.type="button";launch.id="xjw-concierge-launcher";launch.textContent="✦ 智慧管家";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-controls","xjw-concierge");
+  const launch=doc.createElement("button");launch.type="button";launch.id="xjw-concierge-launcher";const entryAvatar=doc.createElement("span");entryAvatar.className="xjwc-entry-avatar";entryAvatar.setAttribute("aria-hidden","true");launch.append(entryAvatar,doc.createTextNode("智慧管家"));launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-controls","xjw-concierge");
   const dialog=doc.createElement("dialog");dialog.id="xjw-concierge";dialog.setAttribute("aria-labelledby","xjwc-title");
   dialog.innerHTML=`<header class="xjwc-head"><div class="xjwc-head-title"><span class="xjwc-avatar" aria-hidden="true"></span><div><h2 id="xjwc-title">仙加味智慧管家</h2><p>小老闆陪您認識商品與日常食用</p></div></div><button class="xjwc-close" type="button" aria-label="關閉智慧管家">×</button></header>
     <div class="xjwc-main"><div class="xjwc-welcome"><p class="xjwc-intro">您好，我是仙加味小老闆！想了解哪款商品？您可以直接輸入品名，也可以點選下方問題。</p></div>
@@ -270,7 +279,7 @@
   // The existing floating LINE button and sticky navigation remain unchanged.
   const entry=doc.createElement("div");entry.id="xjw-concierge-entry";
   const entryInner=doc.createElement("div");entryInner.className="xjwc-entry-inner";
-  const entryCopy=doc.createElement("span");entryCopy.className="xjwc-entry-copy";entryCopy.textContent="購買前先了解";
+  const entryCopy=doc.createElement("span");entryCopy.className="xjwc-entry-copy";entryCopy.textContent="有問題，問小老闆";
   entryInner.append(entryCopy,launch);entry.append(entryInner);
   const header=doc.querySelector("#site-header"),main=doc.querySelector("main");
   if(header)header.insertAdjacentElement("afterend",entry);
@@ -314,6 +323,7 @@
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p));}
     if(a.choices?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const id of a.choices){const p=knowledge.products.find(x=>x.id===id);if(p)group.append(button(p.name,()=>respond("products","",p.name,p.id)));}result.append(group);}
     // Card buttons already provide these exact destinations: do not repeat them beneath the card.
+    if(a.clarify?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const [key,label] of a.clarify)group.append(button(label,()=>respond(key,"",label)));result.append(group);}
     const cardLinks=new Set();
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(LINE_AI);}}
     const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
