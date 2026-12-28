@@ -143,9 +143,9 @@
     #xjw-concierge{position:fixed;margin:0;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;box-sizing:border-box;width:min(440px,calc(100% - 28px));max-width:none;max-height:min(84vh,720px);padding:0;border:1px solid #b08a47;border-radius:22px;background:#f7f4ed;color:#0b1f3b;box-shadow:0 14px 50px #0b1f3b33;overflow:hidden;font-family:inherit}
     #xjw-concierge[open]{display:flex;flex-direction:column}#xjw-concierge::backdrop{background:#0b1f3b66}
     #xjw-concierge *{box-sizing:border-box}#xjw-concierge h2,#xjw-concierge h3,#xjw-concierge p{margin:0}
-    #xjw-concierge .xjwc-head{background:#0b1f3b;color:#fffdf7;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #xjw-concierge .xjwc-head{flex:none;background:#0b1f3b;color:#fffdf7;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     #xjw-concierge .xjwc-head h2{color:#fffdf7;font-size:21px;line-height:1.4}#xjw-concierge .xjwc-head p{font-size:14px;color:#f7f4ed;margin-top:3px}#xjw-concierge .xjwc-close{min-width:48px;min-height:48px;font-size:23px;color:#0b1f3b;border:1px solid #b08a47;border-radius:12px;background:#fffdf7;cursor:pointer}
-    #xjw-concierge .xjwc-main{overflow:auto;overscroll-behavior:contain;padding:18px;min-height:0;flex:1;display:flex;flex-direction:column;gap:14px}
+    #xjw-concierge .xjwc-main{overflow:auto;overscroll-behavior:contain;padding:18px;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}#xjw-concierge .xjwc-main>*{flex-shrink:0}
     #xjw-concierge .xjwc-intro{font-size:16px;line-height:1.65}#xjw-concierge .xjwc-context{padding:12px 14px;background:#fff;border:1px solid #d8c69f;border-radius:12px}
     #xjw-concierge .xjwc-context label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
     #xjw-concierge select,#xjw-concierge input{width:100%;min-height:48px;border:1px solid #a9afbb;border-radius:10px;background:#fff;color:#0b1f3b;font:inherit;font-size:16px;padding:9px}
@@ -155,20 +155,31 @@
     #xjw-concierge .xjwc-answer{padding:15px;border:1px solid #d8c69f;border-radius:14px;background:#fff;scroll-margin-top:12px}
     #xjw-concierge .xjwc-answer h3{font-size:18px;color:#0b1f3b;margin-bottom:9px}#xjw-concierge .xjwc-answer p{font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
     #xjw-concierge .xjwc-links{display:grid;gap:8px;margin-top:12px}#xjw-concierge .xjwc-link[href^="https://line.me/"]{background:#0b1f3b;color:#fffdf7}
-    #xjw-concierge .xjwc-form{padding:13px 16px;border-top:1px solid #d8c69f;background:#fffdf7;display:grid;gap:8px}#xjw-concierge .xjwc-inputrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    #xjw-concierge .xjwc-form{padding:14px;border:1px solid #d8c69f;border-radius:12px;background:#fffdf7;display:grid;gap:8px;min-width:0}#xjw-concierge .xjwc-inputrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
     #xjw-concierge .xjwc-send{min-height:48px;min-width:64px;background:#682023;color:#fffdf7;border:1px solid #b08a47;border-radius:10px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
     #xjw-concierge .xjwc-note{font-size:13px;line-height:1.55;color:#525e6e}#xjw-concierge [hidden]{display:none!important}
-    @media(max-width:560px){#xjw-concierge{inset:auto 0 0;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}#xjw-concierge-entry{padding:8px 16px}#xjw-concierge-launcher{min-height:48px;padding-inline:12px}#xjw-concierge-entry .xjwc-entry-copy{font-size:14px}}
+    /* Use the actual visible viewport rather than the intrinsic height of
+       native dialogs in iOS in-app browsers. Only the content scrolls; the
+       header stays reachable and the form cannot compress the quick cards. */
+    @media(max-width:560px), (max-height:500px) and (max-width:1000px){
+      #xjw-concierge{inset:var(--xjwc-viewport-top,0px) 0 auto 0;width:100%;height:100vh;height:100dvh;height:var(--xjwc-viewport-height,100dvh);max-height:none;min-height:0;border:0;border-radius:0;padding:0;box-shadow:none}
+      #xjw-concierge .xjwc-head{padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+      #xjw-concierge .xjwc-head h2{font-size:20px}
+      #xjw-concierge .xjwc-main{padding:14px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:12px}
+      #xjw-concierge .xjwc-context{padding:10px 12px}
+      #xjw-concierge .xjwc-intro{line-height:1.55}
+      #xjw-concierge-entry{padding:8px 16px}#xjw-concierge-launcher{min-height:48px;padding-inline:12px}#xjw-concierge-entry .xjwc-entry-copy{font-size:14px}
+    }
     @media(max-width:340px){#xjw-concierge .xjwc-grid{grid-template-columns:1fr}#xjw-concierge-entry .xjwc-entry-inner{gap:8px}#xjw-concierge-entry{padding:8px 12px}}
   `;doc.head.append(style);
   const launch=doc.createElement("button");launch.type="button";launch.id="xjw-concierge-launcher";launch.textContent="✦ 智慧管家";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-controls","xjw-concierge");
   const dialog=doc.createElement("dialog");dialog.id="xjw-concierge";dialog.setAttribute("aria-labelledby","xjwc-title");
   dialog.innerHTML=`<header class="xjwc-head"><div><h2 id="xjwc-title">仙加味智慧管家</h2><p>官網知識問答・隨時查詢</p></div><button class="xjwc-close" type="button" aria-label="關閉智慧管家">×</button></header>
-    <div class="xjwc-main"><p class="xjwc-intro">購買前先了解。想認識產品、怎麼使用或申請試喝？選一個問題即可。</p>
+    <div class="xjwc-main"><p class="xjwc-intro">選擇商品，再點選想了解的問題。</p>
     <div class="xjwc-context"><label for="xjwc-product">想了解哪款商品？</label><select id="xjwc-product"><option value="">全部商品與服務</option></select></div>
     <div class="xjwc-grid" role="group" aria-label="快速詢問"></div>
-    <section class="xjwc-answer" aria-live="polite" aria-atomic="true" tabindex="-1" hidden><h3></h3><p></p><div class="xjwc-links"></div></section></div>
-    <form class="xjwc-form"><label for="xjwc-question" class="xjwc-note">也可以輸入想詢問的問題</label><div class="xjwc-inputrow"><input id="xjwc-question" type="text" maxlength="120" autocomplete="off" placeholder="例如：龜鹿膏怎麼吃？"><button class="xjwc-send" type="submit">詢問</button></div><p class="xjwc-note">依官網公開資料回答，不是醫療建議。問題不會傳送或儲存；請勿輸入個人資料、密碼或驗證碼。</p></form>`;
+    <section class="xjwc-answer" aria-live="polite" aria-atomic="true" tabindex="-1" hidden><h3></h3><p></p><div class="xjwc-links"></div></section>
+    <form class="xjwc-form"><label for="xjwc-question" class="xjwc-note">也可以輸入想詢問的問題</label><div class="xjwc-inputrow"><input id="xjwc-question" type="text" maxlength="120" autocomplete="off" placeholder="例如：龜鹿膏怎麼吃？"><button class="xjwc-send" type="submit">詢問</button></div><p class="xjwc-note">依官網公開資料回答，不是醫療建議。問題不會傳送或儲存；請勿輸入個人資料、密碼或驗證碼。</p></form></div>`;
   // An entry in the page flow keeps underlying content completely unobscured.
   // The existing floating LINE button and sticky navigation remain unchanged.
   const entry=doc.createElement("div");entry.id="xjw-concierge-entry";
@@ -226,9 +237,18 @@
     }).finally(()=>{if(!ready)task=null;});
     return task;
   }
-  launch.addEventListener("click",()=>{dialog.showModal();renderQuick();load();close.focus();});
+  // Some iOS embedded browsers report a smaller visible rectangle than vh.
+  // Read it only while the modal is open; the CSS fallback works otherwise.
+  const viewport=root.visualViewport;
+  function syncViewport(){
+    if(!dialog.open||!viewport)return;
+    const h=Math.floor(viewport.height),t=Math.max(0,Math.round(viewport.offsetTop));
+    if(Number.isFinite(h)&&h>0)dialog.style.setProperty("--xjwc-viewport-height",h+"px");
+    if(Number.isFinite(t))dialog.style.setProperty("--xjwc-viewport-top",t+"px");
+  }
+  launch.addEventListener("click",()=>{dialog.showModal();syncViewport();viewport?.addEventListener("resize",syncViewport);viewport?.addEventListener("scroll",syncViewport);renderQuick();load();close.focus();});
   close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("close",()=>{responseVersion++;input.value="";result.hidden=true;launch.focus();});
+  dialog.addEventListener("close",()=>{viewport?.removeEventListener("resize",syncViewport);viewport?.removeEventListener("scroll",syncViewport);responseVersion++;input.value="";result.hidden=true;launch.focus();});
   select.addEventListener("change",()=>{responseVersion++;result.hidden=true;renderQuick();});
   form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value="";respond("",q);});
   renderQuick();

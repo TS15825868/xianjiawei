@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-1/);
+  assert.match(boot,/site-concierge\.js\?v=20261228-2/);
   assert.match(s,/getJson\("public-product-master\.json"\)/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -74,4 +74,13 @@ test("concierge entry never overlays existing site text or the floating LINE but
   assert.match(source,/#xjw-concierge-launcher\{position:static/);
   assert.match(source,/#xjw-concierge-entry\{position:static/);
   assert.match(source,/header\.insertAdjacentElement\("afterend",entry\)/);
+});
+
+test("iOS compact viewport gives quick cards and the form one scroll surface",()=>{
+  const source=fs.readFileSync("site-concierge.js","utf8");
+  assert.match(source,/height:var\(--xjwc-viewport-height,100dvh\);max-height:none/);
+  assert.match(source,/visualViewport/);
+  assert.match(source,/\.xjwc-main\{overflow:auto/);
+  assert.match(source,/<\/section>\s*<form class="xjwc-form"/);
+  assert.match(source,/<\/form><\/div>/);
 });

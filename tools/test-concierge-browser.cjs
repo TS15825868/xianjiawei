@@ -55,6 +55,16 @@ async function expectedAnswer(page,dialog,part,pattern){
     for(const card of await cards.all()){const r=await card.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
     const dims=await dialog.evaluate(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height,s:x.scrollWidth,c:x.clientWidth,vw:innerWidth,vh:innerHeight}));
     assert.ok(dims.w<=dims.vw+1&&dims.h<=dims.vh+1&&dims.s<=dims.c+1);
+    if(device==="phone"){
+      const layout=await dialog.evaluate(x=>{
+        const r=x.getBoundingClientRect(),m=x.querySelector(".xjwc-main"),mr=m.getBoundingClientRect();
+        const cards=[...x.querySelectorAll(".xjwc-q")].map(e=>e.getBoundingClientRect());
+        return {h:r.height,top:r.top,visible:visualViewport?.height||innerHeight,mainH:mr.height,allCards:cards.every(c=>c.top>=mr.top-1&&c.bottom<=mr.bottom+1),formInside:!!m.querySelector("form")};
+      });
+      assert.ok(layout.h>=layout.visible-2&&layout.top>=-1&&layout.mainH>=300&&layout.allCards&&layout.formInside,JSON.stringify(layout));
+      fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
+      await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-phone-initial-"+path.replace(".html","")+".png"});
+    }
     if(path.includes("product-")){
       await dialog.locator('[data-question="ingredients"]').click();
       await expectedAnswer(page,dialog,"h3",/龜鹿膏/);
@@ -82,5 +92,33 @@ async function expectedAnswer(page,dialog,part,pattern){
    }
    await ctx.close();
   }
+  // Reproduce the user's short iPhone in-app viewport: a 420px visible
+  // region, then 260px with a software keyboard. Ensure cards and form
+  // remain independently reachable, not merely present in the DOM.
+  const ctx=await browser.newContext({viewport:{width:390,height:420},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+  const page=await ctx.newPage();
+  await page.goto(base+"index.html?concierge=compact",{waitUntil:"domcontentloaded"});
+  const launcher=page.locator("#xjw-concierge-launcher"),dialog=page.locator("#xjw-concierge");
+  await launcher.click();
+  await page.waitForFunction(()=>document.querySelectorAll("#xjwc-product option").length===12);
+  const short=await dialog.evaluate(x=>{
+    const r=x.getBoundingClientRect(),v=visualViewport?.height||innerHeight,m=x.querySelector(".xjwc-main"),mr=m.getBoundingClientRect(),first=x.querySelector(".xjwc-q").getBoundingClientRect();
+    return {top:r.top,h:r.height,v,main:mr.height,firstVisible:first.top>=mr.top-1&&first.bottom<=mr.bottom+1,scroll:m.scrollHeight>m.clientHeight,formInside:m.contains(x.querySelector("form"))};
+  });
+  assert.ok(short.top>=-1&&short.h>=short.v-2&&short.main>=220&&short.firstVisible&&short.scroll&&short.formInside,JSON.stringify(short));
+  await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-compact-initial.png"});
+  const last=dialog.locator(".xjwc-q").last();await last.scrollIntoViewIfNeeded();
+  assert.ok(await last.evaluate(e=>{const m=e.closest(".xjwc-main").getBoundingClientRect(),r=e.getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1;}));
+  await last.click();await expectedAnswer(page,dialog,"h3",/人工客服/);
+  await page.setViewportSize({width:390,height:260});
+  await page.waitForFunction(()=>{let d=document.querySelector("#xjw-concierge");return Math.abs(d.getBoundingClientRect().height-(visualViewport?.height||innerHeight))<=2;});
+  await dialog.locator("input").scrollIntoViewIfNeeded();
+  await dialog.locator("input").fill("龜鹿膏多少錢");
+  await dialog.locator(".xjwc-send").click();
+  await expectedAnswer(page,dialog,"h3",/價格及購買/);
+  await dialog.locator(".xjwc-close").click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"xjw-concierge-launcher");
+  await ctx.close();
+  console.log("PASS",engine,"compact phone 390x420 and reduced visual viewport 390x260");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
