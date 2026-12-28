@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP,LINE_AI,LINE_TRIAL}=require("../site-concierge.js");
+const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP,LINE_AI,LINE_TRIAL,salesFor,searchKnowledge}=require("../site-concierge.js");
 const json=n=>JSON.parse(fs.readFileSync(n,"utf8"));
 const master=json("public-product-master.json"), faq=json("ai-answers.json"), partners=json("partner-catalog.json");
 const k=buildKnowledge(master,faq,partners);
@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-6/);
+  assert.match(boot,/site-concierge\.js\?v=20261229-3/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -110,7 +110,8 @@ test("approved FAQ aliases and purchase / trial AI entry, never submit or store 
  assert.match(q("仙加味的商品都是自行製造嗎？").text,/委託專業廠商/);
  assert.match(q("龜鹿飲11罐可以喝多久").text,/11/);
  assert.match(q("怎麼煮","guilu-gao").text,/排骨湯或雞湯/);
- assert.ok(q("我要買","guilu-gao").links.some(l=>l.href===LINE_AI));
+ assert.ok(q("我要買","guilu-gao").links.some(l=>decodeURIComponent(l.href.split("?")[1])==="龜鹿膏怎麼買"));
+ assert.ok(q("我要買").links.some(l=>l.href===LINE_AI));
  assert.ok(q("可以試喝嗎").links.some(l=>l.href===LINE_TRIAL));
  assert.ok(q("退款").links.some(l=>l.href===HELP));
  assert.equal(LINE_AI,"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("訂購與試喝"));
@@ -130,3 +131,20 @@ test("inline official reading and quick overlay keep scroll and source scope",()
  const source=fs.readFileSync("site-concierge.js","utf8");
  assert.match(source,/readerPages=new Set/);assert.match(source,/u.origin!==base.origin/);assert.match(source,/new root.DOMParser/);assert.match(source,/body.textContent=info.text/);assert.match(source,/另開完整官網頁面/);assert.doesNotMatch(source,/menu.scrollIntoView|scrollLatest\(/);assert.match(source,/mainPane.inert=true/);const router=fs.readFileSync("site-media-modal-final-v20260814.js","utf8");assert.ok(router.includes("anchor.closest('#xjw-concierge')"));assert.ok(router.includes("target.closest('#xjw-concierge')"));
 });
+
+test("LINE handoff uses only recognized public product and explicit intent",()=>{
+ const commands={"guilu-gao":"龜鹿膏","guilu-drink-30":"龜鹿飲30cc玻璃罐","guilu-drink-180":"龜鹿飲180cc鋁袋","luerong-fen":"鹿茸粉"};
+ for(const [id,name] of Object.entries(commands)){
+   const p=k.products.find(x=>x.id===id);for(const buy of [true,false])assert.equal(decodeURIComponent(salesFor(p,buy).href.split("?")[1]),name+(buy?"怎麼買":"多少錢"));
+   assert.equal(conversationalAnswer(k,id,"price","").links[0].href,salesFor(p).href);
+   assert.equal(conversationalAnswer(k,"","",name+"多少錢").links[0].href,salesFor(p).href);
+ }
+ const ambiguous=conversationalAnswer(k,"luerong-fen","","龜鹿飲多少錢");assert.deepEqual(ambiguous.choices,["guilu-drink-30","guilu-drink-180"]);assert.equal(ambiguous.contextId,"");
+ assert.equal(conversationalAnswer(k,"guilu-gao","","未知商品多少錢").links[0].href,LINE_AI);
+ assert.equal(conversationalAnswer(k,"guilu-gao","","我的訂單付款").links[0].href,HELP);
+ assert.equal(salesFor(k.products.find(x=>!x.own)).href,LINE_AI);
+});
+
+test("search covers public products, aliases, short keywords, and FAQ",()=>{assert.equal(searchKnowledge(k,"","products").products.length,11);assert.ok(searchKnowledge(k,"龟鹿高").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"枸杞","products").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"錢").topics.some(([id])=>id==="price"));assert.ok(searchKnowledge(k,"煮").topics.some(([id])=>id==="recipe"));assert.equal(searchKnowledge(k,"不可能存在搜尋字串").products.length,0);assert.equal(searchKnowledge(k,"錢","products").topics.length,0);});
+
+test("recommendations use real product forms and never health claims",()=>{const a=conversationalAnswer(k,"","","幫我推薦");assert.equal(a.clarify.length,4);for(const [key,id] of [["recommend-portable","guilu-drink-30"],["recommend-home","guilu-drink-180"],["recommend-cook","guilu-gao"],["recommend-powder","luerong-fen"]]){const r=conversationalAnswer(k,"",key,"");assert.equal(r.contextId,id);assert.deepEqual(r.cards,[id]);assert.doesNotMatch(r.text,/治療|療效|改善/);}assert.match(conversationalAnswer(k,"","","糖尿病推薦").title,/個人適用性/);assert.equal(conversationalAnswer(k,"","","有沒有方便攜帶的").contextId,"guilu-drink-30");assert.equal(conversationalAnswer(k,"","","想煮湯又方便攜帶").clarify.length,4);assert.match(conversationalAnswer(k,"","","腰痠想煮湯").title,/個人適用性/);});
