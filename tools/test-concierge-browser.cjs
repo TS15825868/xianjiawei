@@ -3,6 +3,14 @@ const {chromium,webkit}=require("playwright");
 const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
 const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
 const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找客服");
+// WebKit may return from a click before the next dialog layout frame. Verify
+// the visible, expected answer (not a stale/empty innerText) within a bounded wait.
+async function expectedAnswer(page,dialog,part,pattern){
+  await dialog.locator(".xjwc-answer").waitFor({state:"visible",timeout:8000});
+  const selector="#xjw-concierge .xjwc-answer "+part;
+  await page.waitForFunction(({selector,pattern,flags})=>{const e=document.querySelector(selector);return !!e&&e.getClientRects().length>0&&new RegExp(pattern,flags).test(e.innerText);},{selector,pattern:pattern.source,flags:pattern.flags},{timeout:8000});
+  assert.match(await dialog.locator(".xjwc-answer "+part).innerText(),pattern);
+}
 (async()=>{
  const browser=await ({chromium,webkit}[engine]).launch({headless:true});
  try {
@@ -32,19 +40,19 @@ const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找�
     assert.ok(dims.w<=dims.vw+1&&dims.h<=dims.vh+1&&dims.s<=dims.c+1);
     if(path.includes("product-")){
       await dialog.locator('[data-question="ingredients"]').click();
-      assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/龜鹿膏/);
-      assert.match(await dialog.locator(".xjwc-answer p").innerText(),/鹿角萃取物/);
+      await expectedAnswer(page,dialog,"h3",/龜鹿膏/);
+      await expectedAnswer(page,dialog,"p",/鹿角萃取物/);
       await select.selectOption("guilu-drink-180");
       await dialog.locator('[data-question="use"]').click();
-      assert.match(await dialog.locator(".xjwc-answer p").innerText(),/每日一包/);
+      await expectedAnswer(page,dialog,"p",/每日一包/);
     }else{
-      await dialog.locator('[data-question="trial"]').click();assert.match(await dialog.locator(".xjwc-answer p").innerText(),/3罐免費/);
+      await dialog.locator('[data-question="trial"]').click();await expectedAnswer(page,dialog,"p",/3罐免費/);
     }
     const input=dialog.locator("input");
-    await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/價格及購買/);
+    await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
     assert.equal(await dialog.locator(`a[href="${HELP}"]`).getAttribute("href"),HELP);
     assert.equal(await input.inputValue(),"");
-    await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/個人適用性/);
+    await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/concierge|xjwc/i.test(k))),false);
     await dialog.locator(".xjwc-close").click();
