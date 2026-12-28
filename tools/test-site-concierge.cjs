@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP,LINE_AI,LINE_TRIAL,salesFor}=require("../site-concierge.js");
+const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP,LINE_AI,LINE_TRIAL,salesFor,searchKnowledge}=require("../site-concierge.js");
 const json=n=>JSON.parse(fs.readFileSync(n,"utf8"));
 const master=json("public-product-master.json"), faq=json("ai-answers.json"), partners=json("partner-catalog.json");
 const k=buildKnowledge(master,faq,partners);
@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261229-1/);
+  assert.match(boot,/site-concierge\.js\?v=20261229-2/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -144,3 +144,5 @@ test("LINE handoff uses only recognized public product and explicit intent",()=>
  assert.equal(conversationalAnswer(k,"guilu-gao","","我的訂單付款").links[0].href,HELP);
  assert.equal(salesFor(k.products.find(x=>!x.own)).href,LINE_AI);
 });
+
+test("search covers public products, aliases, short keywords, and FAQ",()=>{assert.equal(searchKnowledge(k,"","products").products.length,11);assert.ok(searchKnowledge(k,"龟鹿高").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"枸杞","products").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"錢").topics.some(([id])=>id==="price"));assert.ok(searchKnowledge(k,"煮").topics.some(([id])=>id==="recipe"));assert.equal(searchKnowledge(k,"不可能存在搜尋字串").products.length,0);assert.equal(searchKnowledge(k,"錢","products").topics.length,0);});

@@ -81,7 +81,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     }
     fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
     await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-"+device+"-"+path.replace(".html","")+".png"});
-    const input=dialog.locator("input");
+    const input=dialog.locator("#xjwc-question");
     await input.fill("龜鹿膏");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
     const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
     await card.locator("img").waitFor({state:"visible"});await page.waitForFunction(()=>{const i=document.querySelector(".xjwc-answer:last-child .xjwc-productcard img");return i?.complete&&i.naturalWidth>0});
@@ -119,6 +119,16 @@ async function expectedAnswer(page,dialog,part,pattern){
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
     assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${LINE_PRICE_GAO}"]`).getAttribute("href"),LINE_PRICE_GAO);
     assert.equal(await input.inputValue(),"");
+    // Quick search stays in the same dialog and may switch product with one tap.
+    if(device==="phone"&&path==="index.html"){
+      const previous=await dialog.locator(".xjwc-main").evaluate(el=>el.scrollTop);const n=await dialog.locator(".xjwc-answer").count();
+      await dialog.locator(".xjwc-menu-button").click();await dialog.locator(".xjwc-search-open").click();
+      const search=dialog.locator("#xjwc-search-query"),results=dialog.locator(".xjwc-search-results");
+      await search.fill("180cc");await results.getByRole("button",{name:"龜鹿飲180cc鋁袋",exact:true}).click();await expectedAnswer(page,dialog,"h3",/龜鹿飲180cc/);assert.equal(await dialog.locator(".xjwc-answer").count(),n+1);assert.equal(page.url(),originalURL);
+      await dialog.locator(".xjwc-menu-button").click();await dialog.locator(".xjwc-search-open").click();await search.fill("隨機不存在字串");assert.ok(await results.getByRole("button",{name:/直接詢問/}).isVisible());
+      await dialog.locator(".xjwc-search-clear").click();await dialog.locator('[data-scope="faq"]').click();await search.fill("試喝");assert.ok(await results.getByRole("button",{name:/試喝/}).count()>0);
+      await dialog.locator(".xjwc-quick-back").click();assert.equal(page.url(),originalURL);assert.equal(await dialog.locator(".xjwc-search-panel").isVisible(),false);assert.ok(await dialog.locator("#xjwc-question").isVisible());
+    }
     await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
@@ -151,8 +161,8 @@ async function expectedAnswer(page,dialog,part,pattern){
   await last.click();await expectedAnswer(page,dialog,"h3",/人工客服/);
   await page.setViewportSize({width:390,height:260});
   await page.waitForFunction(()=>{let d=document.querySelector("#xjw-concierge");return Math.abs(d.getBoundingClientRect().height-(visualViewport?.height||innerHeight))<=2;});
-  await dialog.locator("input").scrollIntoViewIfNeeded();
-  await dialog.locator("input").fill("龜鹿膏多少錢");
+  await dialog.locator("#xjwc-question").scrollIntoViewIfNeeded();
+  await dialog.locator("#xjwc-question").fill("龜鹿膏多少錢");
   await dialog.locator(".xjwc-send").click();
   await expectedAnswer(page,dialog,"h3",/價格及購買/);
   await dialog.locator(".xjwc-close").click();
@@ -185,7 +195,7 @@ async function expectedAnswer(page,dialog,part,pattern){
       assert.deepEqual(sourceCounts,{"public-product-master.json":2,"ai-answers.json":1,"partner-catalog.json":1});
     }else{
       assert.equal(await d.locator("select option").count(),1);
-      await d.locator("input").fill("龜鹿膏成分");
+      await d.locator("#xjwc-question").fill("龜鹿膏成分");
       await d.locator(".xjwc-send").click();
       await expectedAnswer(failPage,d,"h3",/部分商品資料暫時無法載入/);
       await d.locator(".xjwc-menu-button").click();await d.locator('[data-question="trial"]').click();
