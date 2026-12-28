@@ -14,6 +14,8 @@ on:
       - 'index.html'
       - 'faq.html'
       - 'tools/test-website-entry-source.cjs'
+      - 'tools/test-site-concierge.cjs'
+      - 'site-concierge.js'
       - 'ai-answers.json'
       - 'geo-data.json'
       - 'tools/test-portion-authority.cjs'
@@ -36,6 +38,8 @@ on:
       - 'trial-line.html'
       - 'choose.html'
       - 'tools/test-website-entry-source.cjs'
+      - 'tools/test-site-concierge.cjs'
+      - 'site-concierge.js'
       - 'tools/validate-public-service-policy.py'
       - 'tools/validate-public-boundary-v20260808.py'
       - 'config/public-content-policy.json'
@@ -93,7 +97,7 @@ jobs:
           done
 
       - name: Validate explicit LINE trial and selection entry messages
-        run: node --test tools/test-website-entry-source.cjs
+        run: node --test tools/test-website-entry-source.cjs tools/test-site-concierge.cjs
 
       - name: Verify portion guidance and public page parity
         run: |

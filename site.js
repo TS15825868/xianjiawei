@@ -11,6 +11,12 @@
   if (window.__XJW_SITE_WRAPPER_V6__) return;
   window.__XJW_SITE_WRAPPER_V6__ = true;
 
+  // Public concierge is independent of the main UI and loads its knowledge only on demand.
+  const concierge = document.createElement("script");
+  concierge.src = new URL("site-concierge.js?v=20261228-1", document.currentScript.src).href;
+  concierge.async = true;
+  document.head.appendChild(concierge);
+
   const analytics = document.createElement("script");
   analytics.src = new URL("site-analytics.js?v=20261204-guide-filter-coverage-v1", document.currentScript.src).href;
   analytics.async = true;
