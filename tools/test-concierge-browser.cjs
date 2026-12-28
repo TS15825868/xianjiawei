@@ -4,6 +4,8 @@ const {PNG}=require("pngjs");
 const fs=require("node:fs");
 const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
 const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
+const LINE_AI="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("訂購與試喝");
+const LINE_TRIAL="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("申請試喝");
 const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找客服");
 // WebKit's innerText for a native top-layer dialog can be empty even while
 // textContent, layout, and computed visibility are correct. Check the actual
@@ -51,6 +53,8 @@ async function expectedAnswer(page,dialog,part,pattern){
     await page.waitForFunction(()=>document.querySelectorAll("#xjwc-product option").length===12,{timeout:12000});
     assert.equal(await select.inputValue(),path.includes("product-")?"guilu-gao":"");
     const cards=dialog.locator(".xjwc-grid button");
+    // All public FAQ question titles come from the official FAQ page, plus approved knowledge aliases.
+    const faqCount=await dialog.locator(".xjwc-faq-list button").count();assert.ok(faqCount>=42,"FAQ missing: "+faqCount);
     assert.equal(await cards.count(),6);
     for(const card of await cards.all()){const r=await card.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
     const dims=await dialog.evaluate(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height,s:x.scrollWidth,c:x.clientWidth,vw:innerWidth,vh:innerHeight}));
@@ -58,7 +62,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     if(device==="phone"){
       const layout=await dialog.evaluate(x=>{
         const r=x.getBoundingClientRect(),m=x.querySelector(".xjwc-main"),mr=m.getBoundingClientRect();
-        const cards=[...x.querySelectorAll(".xjwc-q")].map(e=>e.getBoundingClientRect());
+        const cards=[...x.querySelectorAll(".xjwc-grid .xjwc-q")].map(e=>e.getBoundingClientRect());
         return {h:r.height,top:r.top,visible:visualViewport?.height||innerHeight,mainH:mr.height,allCards:cards.every(c=>c.top>=mr.top-1&&c.bottom<=mr.bottom+1),formInside:!!m.querySelector("form")};
       });
       assert.ok(layout.h>=layout.visible-2&&layout.top>=-1&&layout.mainH>=300&&layout.allCards&&!layout.formInside,JSON.stringify(layout));
@@ -82,13 +86,18 @@ async function expectedAnswer(page,dialog,part,pattern){
     const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
     await card.locator("img").waitFor({state:"visible"});await page.waitForFunction(()=>{const i=document.querySelector(".xjwc-answer:last-child .xjwc-productcard img");return i?.complete&&i.naturalWidth>0});
     await input.fill("怎麼吃");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/100～300mL/);
+    await input.fill("怎麼煮");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/排骨湯或雞湯/);
+    await dialog.locator(".xjwc-menu-button").click();
+    await dialog.locator(".xjwc-all-faq summary").click();
+    await dialog.locator(".xjwc-faq-list button").filter({hasText:"仙加味的商品都是自行製造嗎？"}).click();
+    await expectedAnswer(page,dialog,"p",/委託專業廠商/);
     assert.ok(await dialog.locator(".xjwc-user").count()>=3);
     assert.ok(await dialog.locator(".xjwc-answer").count()>=3);
     assert.ok(!(await dialog.locator(".xjwc-grid").isVisible()));
     assert.ok(await dialog.locator("form").evaluate(f=>{const r=f.getBoundingClientRect(),d=f.closest("dialog").getBoundingClientRect();return r.bottom<=d.bottom+1&&r.height>44}));
 
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
-    assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);
+    assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${LINE_AI}"]`).getAttribute("href"),LINE_AI);
     assert.equal(await input.inputValue(),"");
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
@@ -116,7 +125,7 @@ async function expectedAnswer(page,dialog,part,pattern){
   });
   assert.ok(short.top>=-1&&short.h>=short.v-2&&short.main>=120&&short.scroll&&!short.formInside,JSON.stringify(short));
   await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-compact-initial.png"});
-  const last=dialog.locator(".xjwc-q").last();await last.scrollIntoViewIfNeeded();
+  const last=dialog.locator(".xjwc-grid .xjwc-q").last();await last.scrollIntoViewIfNeeded();
   assert.ok(await last.evaluate(e=>{const m=e.closest(".xjwc-main").getBoundingClientRect(),r=e.getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1;}));
   await last.click();await expectedAnswer(page,dialog,"h3",/人工客服/);
   await page.setViewportSize({width:390,height:260});

@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP}=require("../site-concierge.js");
+const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP,LINE_AI,LINE_TRIAL}=require("../site-concierge.js");
 const json=n=>JSON.parse(fs.readFileSync(n,"utf8"));
 const master=json("public-product-master.json"), faq=json("ai-answers.json"), partners=json("partner-catalog.json");
 const k=buildKnowledge(master,faq,partners);
@@ -102,4 +102,17 @@ test("multi-turn name, follow-ups, switch, ambiguity and approved photos",()=>{
   assert.match(turn("糖尿病可以吃龜鹿高嗎").title,/個人適用性/);
   assert.equal(turn("退款").cards.length,0);
   for(const p of k.products){assert.ok(fs.existsSync(p.image),p.id);const page=fs.readFileSync(p.page,"utf8");assert.ok(page.includes(p.image),p.id+" mismatched image");}
+});
+
+test("approved FAQ aliases and purchase / trial AI entry, never submit or store customer data",()=>{
+ const extended=buildKnowledge(master,faq,partners,[{id:"public-faq-1",question:"仙加味的商品都是自行製造嗎？",text:"不是。仙加味提供自有商品，也有委託專業廠商製造及精選原廠商品。",aliases:[]},{id:"public-faq-2",question:"龜鹿膏可以跟湯一起煮嗎？",text:"可以。煮排骨湯或雞湯時，可以加龜鹿膏同鍋煮。",aliases:[]}]);
+ const q=(text,ctx="")=>conversationalAnswer(extended,ctx,"",text);
+ assert.match(q("仙加味的商品都是自行製造嗎？").text,/委託專業廠商/);
+ assert.match(q("龜鹿飲11罐可以喝多久").text,/11/);
+ assert.match(q("怎麼煮","guilu-gao").text,/排骨湯或雞湯/);
+ assert.ok(q("我要買","guilu-gao").links.some(l=>l.href===LINE_AI));
+ assert.ok(q("可以試喝嗎").links.some(l=>l.href===LINE_TRIAL));
+ assert.ok(q("退款").links.some(l=>l.href===HELP));
+ assert.equal(LINE_AI,"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("訂購與試喝"));
+ assert.equal(LINE_TRIAL,"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("申請試喝"));
 });
