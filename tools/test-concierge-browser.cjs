@@ -9,9 +9,9 @@ const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找�
 // textContent, layout, and computed visibility are correct. Check the actual
 // answer text AND rendered dark glyph pixels, not a DOM-only success.
 async function expectedAnswer(page,dialog,part,pattern){
-  const answer=dialog.locator(".xjwc-answer"), node=answer.locator(part);
+  const answer=dialog.locator(".xjwc-answer").last(), node=answer.locator(part);
   await answer.waitFor({state:"visible",timeout:8000});
-  const selector="#xjw-concierge .xjwc-answer "+part;
+  const selector="#xjw-concierge .xjwc-answer:last-child "+part;
   await page.waitForFunction(({selector,pattern,flags})=>{
     const e=document.querySelector(selector);if(!e)return false;
     const s=getComputedStyle(e),r=e.getBoundingClientRect();
@@ -61,7 +61,7 @@ async function expectedAnswer(page,dialog,part,pattern){
         const cards=[...x.querySelectorAll(".xjwc-q")].map(e=>e.getBoundingClientRect());
         return {h:r.height,top:r.top,visible:visualViewport?.height||innerHeight,mainH:mr.height,allCards:cards.every(c=>c.top>=mr.top-1&&c.bottom<=mr.bottom+1),formInside:!!m.querySelector("form")};
       });
-      assert.ok(layout.h>=layout.visible-2&&layout.top>=-1&&layout.mainH>=300&&layout.allCards&&layout.formInside,JSON.stringify(layout));
+      assert.ok(layout.h>=layout.visible-2&&layout.top>=-1&&layout.mainH>=300&&layout.allCards&&!layout.formInside,JSON.stringify(layout));
       fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
       await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-phone-initial-"+path.replace(".html","")+".png"});
     }
@@ -69,7 +69,7 @@ async function expectedAnswer(page,dialog,part,pattern){
       await dialog.locator('[data-question="ingredients"]').click();
       await expectedAnswer(page,dialog,"h3",/龜鹿膏/);
       await expectedAnswer(page,dialog,"p",/鹿角萃取物/);
-      await select.selectOption("guilu-drink-180");
+      await dialog.locator(".xjwc-menu-button").click();await select.selectOption("guilu-drink-180");
       await dialog.locator('[data-question="use"]').click();
       await expectedAnswer(page,dialog,"p",/每日一包/);
     }else{
@@ -78,8 +78,17 @@ async function expectedAnswer(page,dialog,part,pattern){
     fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
     await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-"+device+"-"+path.replace(".html","")+".png"});
     const input=dialog.locator("input");
+    await input.fill("龜鹿膏");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
+    const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
+    await card.locator("img").waitFor({state:"visible"});await page.waitForFunction(()=>{const i=document.querySelector(".xjwc-answer:last-child .xjwc-productcard img");return i?.complete&&i.naturalWidth>0});
+    await input.fill("怎麼吃");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/100～300mL/);
+    assert.ok(await dialog.locator(".xjwc-user").count()>=3);
+    assert.ok(await dialog.locator(".xjwc-answer").count()>=3);
+    assert.ok(!(await dialog.locator(".xjwc-grid").isVisible()));
+    assert.ok(await dialog.locator("form").evaluate(f=>{const r=f.getBoundingClientRect(),d=f.closest("dialog").getBoundingClientRect();return r.bottom<=d.bottom+1&&r.height>44}));
+
     await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/價格及購買/);
-    assert.equal(await dialog.locator(`a[href="${HELP}"]`).getAttribute("href"),HELP);
+    assert.equal(await dialog.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).last().getAttribute("href"),HELP);
     assert.equal(await input.inputValue(),"");
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
@@ -105,7 +114,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     const r=x.getBoundingClientRect(),v=visualViewport?.height||innerHeight,m=x.querySelector(".xjwc-main"),mr=m.getBoundingClientRect(),first=x.querySelector(".xjwc-q").getBoundingClientRect();
     return {top:r.top,h:r.height,v,main:mr.height,firstVisible:first.top>=mr.top-1&&first.bottom<=mr.bottom+1,scroll:m.scrollHeight>m.clientHeight,formInside:m.contains(x.querySelector("form"))};
   });
-  assert.ok(short.top>=-1&&short.h>=short.v-2&&short.main>=220&&short.firstVisible&&short.scroll&&short.formInside,JSON.stringify(short));
+  assert.ok(short.top>=-1&&short.h>=short.v-2&&short.main>=120&&short.scroll&&!short.formInside,JSON.stringify(short));
   await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-compact-initial.png"});
   const last=dialog.locator(".xjwc-q").last();await last.scrollIntoViewIfNeeded();
   assert.ok(await last.evaluate(e=>{const m=e.closest(".xjwc-main").getBoundingClientRect(),r=e.getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1;}));
@@ -149,14 +158,14 @@ async function expectedAnswer(page,dialog,part,pattern){
       await d.locator("input").fill("龜鹿膏成分");
       await d.locator(".xjwc-send").click();
       await expectedAnswer(failPage,d,"h3",/部分商品資料暫時無法載入/);
-      await d.locator('[data-question="trial"]').click();
+      await d.locator(".xjwc-menu-button").click();await d.locator('[data-question="trial"]').click();
       await expectedAnswer(failPage,d,"h3",/請先查看正式試喝說明/);
-      assert.equal(await d.locator(".xjwc-answer a").first().getAttribute("href"),base+"trial.html");
+      assert.equal(await d.locator(".xjwc-answer").last().locator("a").first().getAttribute("href"),base+"trial.html");
       await tryAgain.click();await tryAgain.waitFor({state:"hidden"});
       assert.deepEqual(sourceCounts,{"public-product-master.json":2,"ai-answers.json":2,"partner-catalog.json":2});
-      await d.locator('[data-question="help"]').click();
+      await d.locator(".xjwc-menu-button").click();await d.locator('[data-question="help"]').click();
       await expectedAnswer(failPage,d,"h3",/人工客服/);
-      assert.equal(await d.locator(`a[href="${HELP}"]`).count(),1);
+      assert.equal(await d.locator(`.xjwc-answer:last-child a[href="${HELP}"]`).count(),1);
     }
     await failureContext.close();
     console.log("PASS",engine,mode,"source failure, safe links and bounded retry");

@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {buildKnowledge,answer,publicPage,HELP}=require("../site-concierge.js");
+const {buildKnowledge,answer,conversationalAnswer,publicPage,HELP}=require("../site-concierge.js");
 const json=n=>JSON.parse(fs.readFileSync(n,"utf8"));
 const master=json("public-product-master.json"), faq=json("ai-answers.json"), partners=json("partner-catalog.json");
 const k=buildKnowledge(master,faq,partners);
@@ -62,11 +62,11 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-3/);
+  assert.match(boot,/site-concierge\.js\?v=20261228-4/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
-  assert.match(s,/問題不會傳送或儲存/);
+  assert.match(s,/不傳送或儲存/);
 });
 
 test("concierge entry never overlays existing site text or the floating LINE button",()=>{
@@ -76,11 +76,30 @@ test("concierge entry never overlays existing site text or the floating LINE but
   assert.match(source,/header\.insertAdjacentElement\("afterend",entry\)/);
 });
 
-test("iOS compact viewport gives quick cards and the form one scroll surface",()=>{
+test("iOS compact viewport has scrolling conversation and fixed composer",()=>{
   const source=fs.readFileSync("site-concierge.js","utf8");
   assert.match(source,/height:var\(--xjwc-viewport-height,100dvh\);max-height:none/);
   assert.match(source,/visualViewport/);
   assert.match(source,/\.xjwc-main\{overflow:auto/);
-  assert.match(source,/<\/section>\s*<form class="xjwc-form"/);
-  assert.match(source,/<\/form><\/div>/);
+  assert.match(source,/<\/div><\/div>\s*<form class="xjwc-form"/);
+  assert.match(source,/\.xjwc-form\{flex:none/);
+});
+
+test("multi-turn name, follow-ups, switch, ambiguity and approved photos",()=>{
+  let current="";
+  const turn=q=>{const a=conversationalAnswer(k,current,"",q);current=a.contextId;return a;};
+  assert.equal(turn("龜鹿膏").contextId,"guilu-gao");
+  assert.match(turn("怎麼吃").text,/100～300mL/);
+  assert.match(turn("多少錢").title,/價格及購買/);
+  assert.equal(turn("還有哪些").cards.length,4);
+  assert.deepEqual(turn("龜鹿飲").choices,["guilu-drink-30","guilu-drink-180"]);
+  assert.equal(turn("180cc").contextId,"guilu-drink-180");
+  assert.match(turn("那怎麼喝呢").text,/每日一包/);
+  assert.match(turn("可以試喝嗎").text,/3罐免費/);
+  assert.equal(turn("鹿容粉").contextId,"luerong-fen");
+  assert.match(turn("那怎麼保存呢").title,/鹿茸粉/);
+  assert.equal(turn("龜鹿膠成分").contextId,"");
+  assert.match(turn("糖尿病可以吃龜鹿高嗎").title,/個人適用性/);
+  assert.equal(turn("退款").cards.length,0);
+  for(const p of k.products){assert.ok(fs.existsSync(p.image),p.id);const page=fs.readFileSync(p.page,"utf8");assert.ok(page.includes(p.image),p.id+" mismatched image");}
 });
