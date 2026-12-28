@@ -120,5 +120,46 @@ async function expectedAnswer(page,dialog,part,pattern){
   assert.equal(await page.evaluate(()=>document.activeElement.id),"xjw-concierge-launcher");
   await ctx.close();
   console.log("PASS",engine,"compact phone 390x420 and reduced visual viewport 390x260");
+  for(const mode of ["partial","total"]){
+    const failureContext=await browser.newContext({viewport:{width:390,height:720},isMobile:true,hasTouch:true});
+    const failPage=await failureContext.newPage();
+    await failPage.goto(base+"index.html?concierge="+mode,{waitUntil:"networkidle"});
+    const sourceCounts={};
+    await failPage.route(/(?:public-product-master|ai-answers|partner-catalog)\.json(?:\?|$)/,async route=>{
+      const name=new URL(route.request().url()).pathname.split("/").pop();
+      sourceCounts[name]=(sourceCounts[name]||0)+1;
+      if(mode==="total"||(name==="public-product-master.json"&&sourceCounts[name]===1))return route.fulfill({status:503,body:"temporarily unavailable"});
+      return route.continue();
+    });
+    await failPage.locator("#xjw-concierge-launcher").click();
+    const d=failPage.locator("#xjw-concierge"), notice=d.locator(".xjwc-source-status"),tryAgain=d.locator(".xjwc-retry");
+    await notice.waitFor({state:"visible"});
+    assert.ok((await tryAgain.boundingBox()).height>=44);
+    assert.equal(await notice.locator("a").getAttribute("href"),base+"products.html");
+    if(mode==="partial"){
+      assert.equal(await d.locator("select option").count(),8);
+      await d.locator("select").selectOption("uboss-sizhenbao");
+      await tryAgain.click();
+      await failPage.waitForFunction(()=>document.querySelectorAll("#xjwc-product option").length===12);
+      assert.equal(await d.locator("select").inputValue(),"uboss-sizhenbao");
+      assert.equal(await notice.isVisible(),false);
+      assert.deepEqual(sourceCounts,{"public-product-master.json":2,"ai-answers.json":1,"partner-catalog.json":1});
+    }else{
+      assert.equal(await d.locator("select option").count(),1);
+      await d.locator("input").fill("龜鹿膏成分");
+      await d.locator(".xjwc-send").click();
+      await expectedAnswer(failPage,d,"h3",/部分商品資料暫時無法載入/);
+      await d.locator('[data-question="trial"]').click();
+      await expectedAnswer(failPage,d,"h3",/請先查看正式試喝說明/);
+      assert.equal(await d.locator(".xjwc-answer a").first().getAttribute("href"),base+"trial.html");
+      await tryAgain.click();await tryAgain.waitFor({state:"hidden"});
+      assert.deepEqual(sourceCounts,{"public-product-master.json":2,"ai-answers.json":2,"partner-catalog.json":2});
+      await d.locator('[data-question="help"]').click();
+      await expectedAnswer(failPage,d,"h3",/人工客服/);
+      assert.equal(await d.locator(`a[href="${HELP}"]`).count(),1);
+    }
+    await failureContext.close();
+    console.log("PASS",engine,mode,"source failure, safe links and bounded retry");
+  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
