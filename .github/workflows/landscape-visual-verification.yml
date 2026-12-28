@@ -55,6 +55,23 @@ jobs:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}
           XJW_AUDIT_BASE: ${{ github.ref == 'refs/heads/main' && 'https://ts15825868.github.io/xianjiawei/' || 'http://127.0.0.1:8765/' }}
         run: node tools/visual-audit.cjs
+      - name: Verify concierge deployment and responsive interactions
+        env:
+          XJW_BROWSER_ENGINE: ${{ matrix.engine }}
+          XJW_AUDIT_BASE: ${{ github.ref == 'refs/heads/main' && 'https://ts15825868.github.io/xianjiawei/' || 'http://127.0.0.1:8765/' }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.ref }}" == refs/heads/main ]]; then
+            success=0
+            for attempt in $(seq 1 16); do
+              if curl -fsS --connect-timeout 5 --max-time 10 "${XJW_AUDIT_BASE}site-concierge.js?release=${{ github.sha }}" -o /tmp/xjw-live-concierge.js && cmp -s site-concierge.js /tmp/xjw-live-concierge.js; then
+                success=1; break
+              fi
+              sleep 5
+            done
+            [[ "$success" == 1 ]]
+          fi
+          node tools/test-concierge-browser.cjs
       - name: Audit rendered text against landscape pixels and interaction states
         env:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}

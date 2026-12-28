@@ -1,0 +1,59 @@
+const assert=require("node:assert/strict");
+const {chromium,webkit}=require("playwright");
+const base=(process.env.XJW_AUDIT_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
+const engine=process.env.XJW_BROWSER_ENGINE||"chromium";
+const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("找客服");
+(async()=>{
+ const browser=await ({chromium,webkit}[engine]).launch({headless:true});
+ try {
+  for(const [device,viewport] of [["desktop",{width:1440,height:900}],["phone",{width:375,height:812}]]){
+   const ctx=await browser.newContext({viewport,hasTouch:device==="phone",isMobile:device==="phone",reducedMotion:"reduce"});
+   const page=await ctx.newPage();let network=[];const errors=[];
+   page.on("request",r=>network.push({url:r.url(),data:r.postData()}));page.on("pageerror",e=>errors.push(String(e)));
+   for(const path of ["index.html","product-guilu-gao.html"]){
+    network=[];
+    await page.goto(base+path+"?concierge=v1",{waitUntil:"domcontentloaded",timeout:20000});
+    await page.locator("#xjw-concierge-launcher").waitFor({state:"visible",timeout:12000});
+    const launcher=page.locator("#xjw-concierge-launcher"), dialog=page.locator("#xjw-concierge"), select=dialog.locator("select");
+    assert.equal(await dialog.evaluate(e=>e.open),false);
+    assert.ok((await launcher.boundingBox()).height>=44);
+    const floating=page.locator("#floating-line-cta");
+    if(await floating.count()&&await floating.isVisible()){
+     const a=await launcher.boundingBox(),b=await floating.boundingBox();
+     assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,"concierge overlaps LINE button");
+    }
+    await launcher.click();await dialog.waitFor({state:"visible"});
+    await page.waitForFunction(()=>document.querySelectorAll("#xjwc-product option").length===12,{timeout:12000});
+    assert.equal(await select.inputValue(),path.includes("product-")?"guilu-gao":"");
+    const cards=dialog.locator(".xjwc-grid button");
+    assert.equal(await cards.count(),6);
+    for(const card of await cards.all()){const r=await card.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
+    const dims=await dialog.evaluate(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height,s:x.scrollWidth,c:x.clientWidth,vw:innerWidth,vh:innerHeight}));
+    assert.ok(dims.w<=dims.vw+1&&dims.h<=dims.vh+1&&dims.s<=dims.c+1);
+    if(path.includes("product-")){
+      await dialog.locator('[data-question="ingredients"]').click();
+      assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/龜鹿膏/);
+      assert.match(await dialog.locator(".xjwc-answer p").innerText(),/鹿角萃取物/);
+      await select.selectOption("guilu-drink-180");
+      await dialog.locator('[data-question="use"]').click();
+      assert.match(await dialog.locator(".xjwc-answer p").innerText(),/每日一包/);
+    }else{
+      await dialog.locator('[data-question="trial"]').click();assert.match(await dialog.locator(".xjwc-answer p").innerText(),/3罐免費/);
+    }
+    const input=dialog.locator("input");
+    await input.fill("龜鹿膏多少錢");await dialog.locator(".xjwc-send").click();assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/價格及購買/);
+    assert.equal(await dialog.locator(`a[href="${HELP}"]`).getAttribute("href"),HELP);
+    assert.equal(await input.inputValue(),"");
+    await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();assert.match(await dialog.locator(".xjwc-answer h3").innerText(),/個人適用性/);
+    assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
+    assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/concierge|xjwc/i.test(k))),false);
+    await dialog.locator(".xjwc-close").click();
+    assert.equal(await dialog.evaluate(e=>e.open),false);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"xjw-concierge-launcher");
+    assert.equal(errors.length,0,errors.join("\n"));
+    console.log("PASS",engine,device,path,"context, cards, form, handoff, safety and focus");
+   }
+   await ctx.close();
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
