@@ -34,7 +34,7 @@ test("comparison and exact trial offer",()=>{
   assert.match(ask("龜鹿膏跟龜鹿飲差在哪").title,/龜鹿膏與龜鹿飲/);
   const t=ask("我要試喝");
   assert.match(t.text,/3罐免費/);assert.match(t.text,/60元/);assert.match(t.text,/100元/);assert.match(t.text,/不使用貨到付款/);
-  assert.equal(t.links[0].href,"trial.html");
+  assert.equal(t.links[0].href,"trial.html");assert.equal(t.links[0].label,"看運費與申請試喝");
 });
 test("prices and actual order not quoted or submitted; human link exact",()=>{
   for(const q of ["龜鹿膏多少錢","有沒有庫存","我的訂單在哪裡","退貨退款","付款方式","電話地址","驗證碼"]){
@@ -55,15 +55,15 @@ test("delivery scope and fallback",()=>{
 test("malformed/missing authorities fail closed; only same public page routes",()=>{
   const empty=buildKnowledge({products:master.products},null,{products:[{id:"bad",name:"bad",public:true,page:"https://evil.example/product-bad.html",size:"1g"}]});
   assert.equal(empty.products.length,0);
-  assert.doesNotMatch(answer(empty,"trial","").text,/3罐|60元/);
+  assert.doesNotMatch(answer(empty,"trial","").text,/3罐|60元/);assert.equal(answer(empty,"trial","").links[0].href,"trial.html");
   assert.equal(publicPage("product-guilu-gao.html"),"product-guilu-gao.html");
   for(const x of ["javascript:alert(1)","../product-guilu-gao.html","https://evil.example/product-guilu-gao.html","product-guilu-gao.html?x=1"])assert.equal(publicPage(x),null);
 });
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-2/);
-  assert.match(s,/getJson\("public-product-master\.json"\)/);
+  assert.match(boot,/site-concierge\.js\?v=20261228-3/);
+  assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
   assert.match(s,/問題不會傳送或儲存/);

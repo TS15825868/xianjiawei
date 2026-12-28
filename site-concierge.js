@@ -114,8 +114,8 @@
       case "gaoCompare":return faq("difference-gao-drink","龜鹿膏與龜鹿飲是不同型態。","choose.html","龜鹿膏與龜鹿飲");
       case "trial":
         // A failed/invalid data fetch never asserts an old trial offer.
-        if(!answers.has("trial-30cc"))return fallback("試喝條件請以正式試喝頁及官方 LINE 為準。");
-        return faq("trial-30cc","請以正式試喝頁為準。","trial.html","30cc 試喝方式");
+        if(!answers.has("trial-30cc"))return {title:"請先查看正式試喝說明",text:"目前無法確認試喝條件，請先查看正式試喝頁的運費、申請方式及資格。",links:[route("看運費與申請試喝","trial.html"),handoff]};
+        return {title:"30cc 試喝方式",text:answers.get("trial-30cc"),links:[route("看運費與申請試喝","trial.html"),handoff]};
       case "price":return {title:"價格及購買方式",text:"目前售價、活動、庫存與訂購方式以仙加味官方 LINE 即時回覆為準。",links:[...(p?[linkFor(p)]:[route("看商品總覽","products.html")]),handoff]};
       case "delivery":
         if(p?.own&&p.id.startsWith("guilu-drink-")) return faq("drink-shipping","實際製作與配送請由官方 LINE 確認。","faq.html","龜鹿飲出貨方式");
@@ -150,8 +150,10 @@
     #xjw-concierge .xjwc-context label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
     #xjw-concierge select,#xjw-concierge input{width:100%;min-height:48px;border:1px solid #a9afbb;border-radius:10px;background:#fff;color:#0b1f3b;font:inherit;font-size:16px;padding:9px}
     #xjw-concierge .xjwc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    #xjw-concierge .xjwc-q,#xjw-concierge .xjwc-link{width:100%;min-height:52px;padding:10px;border:1px solid #d8c69f;border-radius:11px;background:#fffdf7;color:#0b1f3b;font-family:inherit;font-weight:700;font-size:15px;line-height:1.45;text-align:left;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #xjw-concierge .xjwc-q,#xjw-concierge .xjwc-link,#xjw-concierge .xjwc-retry{width:100%;min-height:52px;padding:10px;border:1px solid #d8c69f;border-radius:11px;background:#fffdf7;color:#0b1f3b;font-family:inherit;font-weight:700;font-size:15px;line-height:1.45;text-align:left;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
     #xjw-concierge .xjwc-q:hover,#xjw-concierge .xjwc-link:hover{border-color:#682023;color:#682023}
+    #xjw-concierge .xjwc-source-status{padding:12px;border:1px solid #d8c69f;border-radius:12px;background:#fffdf7;display:grid;gap:8px}
+    #xjw-concierge .xjwc-source-status p{font-size:15px;line-height:1.55}
     #xjw-concierge .xjwc-answer{padding:15px;border:1px solid #d8c69f;border-radius:14px;background:#fff;scroll-margin-top:12px}
     #xjw-concierge .xjwc-answer h3{font-size:18px;color:#0b1f3b;margin-bottom:9px}#xjw-concierge .xjwc-answer p{font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
     #xjw-concierge .xjwc-links{display:grid;gap:8px;margin-top:12px}#xjw-concierge .xjwc-link[href^="https://line.me/"]{background:#0b1f3b;color:#fffdf7}
@@ -178,6 +180,7 @@
     <div class="xjwc-main"><p class="xjwc-intro">選擇商品，再點選想了解的問題。</p>
     <div class="xjwc-context"><label for="xjwc-product">想了解哪款商品？</label><select id="xjwc-product"><option value="">全部商品與服務</option></select></div>
     <div class="xjwc-grid" role="group" aria-label="快速詢問"></div>
+    <div class="xjwc-source-status" hidden><p role="status"></p><button type="button" class="xjwc-retry">重新載入資料 ›</button><a class="xjwc-link" href="products.html">查看商品總覽 ›</a></div>
     <section class="xjwc-answer" aria-live="polite" aria-atomic="true" tabindex="-1" hidden><h3></h3><p></p><div class="xjwc-links"></div></section>
     <form class="xjwc-form"><label for="xjwc-question" class="xjwc-note">也可以輸入想詢問的問題</label><div class="xjwc-inputrow"><input id="xjwc-question" type="text" maxlength="120" autocomplete="off" placeholder="例如：龜鹿膏怎麼吃？"><button class="xjwc-send" type="submit">詢問</button></div><p class="xjwc-note">依官網公開資料回答，不是醫療建議。問題不會傳送或儲存；請勿輸入個人資料、密碼或驗證碼。</p></form></div>`;
   // An entry in the page flow keeps underlying content completely unobscured.
@@ -192,7 +195,14 @@
   else doc.body.prepend(entry);
   doc.body.append(dialog);
   const close=dialog.querySelector(".xjwc-close"), select=dialog.querySelector("select"), grid=dialog.querySelector(".xjwc-grid"), result=dialog.querySelector(".xjwc-answer"), input=dialog.querySelector("input"), form=dialog.querySelector("form");
-  let knowledge=buildKnowledge(null,null,null), task=null, ready=false, responseVersion=0;
+  const status=dialog.querySelector(".xjwc-source-status"),retry=status.querySelector(".xjwc-retry");
+  status.querySelector("a").href=new URL("products.html",base).href;
+  const sources=[
+    {name:"public-product-master.json",valid:x=>buildKnowledge(x,null,null).products.length>0},
+    {name:"ai-answers.json",valid:x=>buildKnowledge(null,x,null).answers.size>0},
+    {name:"partner-catalog.json",valid:x=>buildKnowledge(null,null,x).products.length>0}
+  ].map(x=>({...x,data:null,attempts:0,failed:false}));
+  let knowledge=buildKnowledge(null,null,null), task=null, responseVersion=0, userSelected=false;
   const pageFile=location.pathname.split("/").pop();
   function renderQuick(){
     grid.replaceChildren();
@@ -211,32 +221,55 @@
   }
   async function respond(key,q=""){
     const version=++responseVersion, selection=select.value;
-    if(key!=="help"&&!ready){
+    if(key!=="help"&&(task||sources.some(x=>x.attempts===0))){
       result.hidden=false;result.querySelector("h3").textContent="正在準備公開商品資料…";result.querySelector("p").textContent="請稍候，也可直接選擇找人工客服。";result.querySelector(".xjwc-links").replaceChildren();
-      await load();
+      await load(false);
     }
     if(!dialog.open||version!==responseVersion)return;
-    display(answer(knowledge,key,selection||select.value,q));
+    const a=answer(knowledge,key,selection||select.value,q);
+    if(sources.some(x=>x.failed)&&/^先選擇/.test(a.title)){
+      display({title:"部分商品資料暫時無法載入",text:"請查看商品總覽的正式資料，也可以直接找 LINE 人工客服。",links:[route("查看商品總覽","products.html"),handoff]});
+    }else display(a);
   }
   async function getJson(name){
     const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),6000);
     try{const r=await fetch(new URL(name,base),{signal:ctl.signal,credentials:"same-origin",cache:"no-cache"});if(!r.ok)throw Error("unavailable");return await r.json();}
     catch{return null;}finally{clearTimeout(timer);}
   }
-  function load(){
+  function renderStatus(loading=false){
+    const missing=sources.filter(x=>x.failed);
+    status.hidden=!missing.length;
+    if(!missing.length)return;
+    const hasData=knowledge.products.length>0||knowledge.answers.size>0;
+    status.querySelector("p").textContent=loading?"正在重新載入未取得的資料…":hasData?"部分資料暫時無法載入，已取得的資料仍可查詢。":"商品與問答資料暫時無法載入，可查看商品總覽或使用 LINE 客服。";
+    retry.hidden=!missing.some(x=>x.attempts<2);
+    retry.disabled=loading;
+  }
+  function load(allowRetry=false){
     if(task)return task;
-    task=Promise.all([getJson("public-product-master.json"),getJson("ai-answers.json"),getJson("partner-catalog.json")]).then(([m,f,p])=>{
-      knowledge=buildKnowledge(m,f,p);ready=knowledge.products.length>0 || knowledge.answers.size>0;
+    const pending=sources.filter(x=>x.attempts===0||(allowRetry&&x.failed&&x.attempts<2));
+    if(!pending.length)return Promise.resolve();
+    const retryFocused=doc.activeElement===retry;
+    renderStatus(true);
+    task=Promise.all(pending.map(async x=>{
+      x.attempts++;
+      const data=await getJson(x.name);
+      let valid=false;try{valid=x.valid(data);}catch{}
+      x.failed=!valid;
+      if(valid)x.data=data;
+    })).then(()=>{
+      knowledge=buildKnowledge(...sources.map(x=>x.data));
       const selected=select.value;
       select.replaceChildren(new Option("全部商品與服務",""));
       for(const x of knowledge.products) select.add(new Option(x.name,x.id));
       const contextual=knowledge.products.find(x=>x.page===pageFile);
-      select.value=knowledge.products.some(x=>x.id===selected)?selected:(contextual?.id||"");
-      renderQuick();
-      if(!ready&&dialog.open&&result.hidden)display(fallback("知識庫暫時無法載入，您仍可直接使用 LINE 客服或常見問題。"));
-    }).finally(()=>{if(!ready)task=null;});
+      select.value=knowledge.products.some(x=>x.id===selected)?selected:(!userSelected?(contextual?.id||""):"");
+      renderQuick();renderStatus();
+      if(dialog.open&&retryFocused&&(status.hidden||retry.hidden))select.focus({preventScroll:true});
+    }).finally(()=>{task=null;});
     return task;
   }
+  retry.addEventListener("click",()=>load(true));
   // Some iOS embedded browsers report a smaller visible rectangle than vh.
   // Read it only while the modal is open; the CSS fallback works otherwise.
   const viewport=root.visualViewport;
@@ -246,10 +279,10 @@
     if(Number.isFinite(h)&&h>0)dialog.style.setProperty("--xjwc-viewport-height",h+"px");
     if(Number.isFinite(t))dialog.style.setProperty("--xjwc-viewport-top",t+"px");
   }
-  launch.addEventListener("click",()=>{dialog.showModal();syncViewport();viewport?.addEventListener("resize",syncViewport);viewport?.addEventListener("scroll",syncViewport);renderQuick();load();close.focus();});
+  launch.addEventListener("click",()=>{dialog.showModal();syncViewport();viewport?.addEventListener("resize",syncViewport);viewport?.addEventListener("scroll",syncViewport);renderQuick();load(true);close.focus();});
   close.addEventListener("click",()=>dialog.close());
   dialog.addEventListener("close",()=>{viewport?.removeEventListener("resize",syncViewport);viewport?.removeEventListener("scroll",syncViewport);responseVersion++;input.value="";result.hidden=true;launch.focus();});
-  select.addEventListener("change",()=>{responseVersion++;result.hidden=true;renderQuick();});
+  select.addEventListener("change",()=>{userSelected=true;responseVersion++;result.hidden=true;renderQuick();});
   form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value="";respond("",q);});
   renderQuick();
 })(typeof globalThis!=="undefined"?globalThis:this);
