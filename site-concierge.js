@@ -100,7 +100,7 @@
           return faq("warm-use","請勿直接微波產品包裝，溫熱方式請看正式使用指南。","guide.html","龜鹿飲溫熱方式");
         }
         if(!p)return {title:"先選擇商品",text:"各款商品的使用方式不同。請選擇商品後再詢問，或直接查看使用與保存指南。",links:[route("看使用指南","guide.html")]};
-        return {title:p.name+"｜使用方式",text:p.own&&p.usage.length?p.usage.join("。").replace(/。。/g,"。")+"。請依實際產品標示及個人飲食習慣調整。":"請依該款實際包裝標示及商品頁一般使用方式；需要進一步確認可聯絡客服。",links:[linkFor(p),route("料理搭配","recipes.html"),handoff]};
+        return {title:p.name+"｜使用方式",text:p.own&&p.usage.length?p.usage.map(x=>"• "+x.replace(/。$/,"")).join("\n")+"。\n請依實際產品標示及個人飲食習慣調整。":"請依該款實際包裝標示及商品頁一般使用方式；需要進一步確認可聯絡客服。",links:[linkFor(p),route("料理搭配","recipes.html"),handoff]};
       case "storage":
         if(!p)return {title:"先選擇商品",text:"開封及未開封保存方式依產品包裝不同，請先選擇商品。",links:[route("看使用與保存","guide.html")]};
         return {title:p.name+"｜保存",text:p.own&&p.storage.length?p.storage.join("；")+"。":"請查看本商品頁的保存說明，並依實際包裝標示保存。",links:[linkFor(p),route("看使用與保存","guide.html"),handoff]};
@@ -273,7 +273,10 @@
     const title=doc.createElement("h3"),body=doc.createElement("p");title.textContent=a.title;body.textContent=a.text;result.append(title,body);
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p));}
     if(a.choices?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const id of a.choices){const p=knowledge.products.find(x=>x.id===id);if(p)group.append(button(p.name,()=>respond("products","",p.name,p.id)));}result.append(group);}
-    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)links.append(link(l));if(a.links.length)result.append(links);
+    // Card buttons already provide these exact destinations: do not repeat them beneath the card.
+    const cardLinks=new Set();
+    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(HELP);cardLinks.add("recipes.html");}}
+    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     chat.append(result);scrollLatest();
   }
   async function respond(key,q="",label="",chosenId=""){
