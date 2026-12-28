@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-5/);
+  assert.match(boot,/site-concierge\.js\?v=20261228-6/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -81,7 +81,7 @@ test("iOS compact viewport has scrolling conversation and fixed composer",()=>{
   assert.match(source,/height:var\(--xjwc-viewport-height,100dvh\);max-height:none/);
   assert.match(source,/visualViewport/);
   assert.match(source,/\.xjwc-main\{overflow:auto/);
-  assert.match(source,/<\/div><\/div>\s*<form class="xjwc-form"/);
+  assert.match(source,/<section class="xjwc-overlay xjwc-reader"/);
   assert.match(source,/\.xjwc-form\{flex:none/);
 });
 
@@ -124,4 +124,9 @@ test("small approved mascot entry and ordinary conversation recovery",()=>{
  const unknown=conversationalAnswer(k,"guilu-gao","","你們有其他不知名選項嗎");
  assert.match(unknown.title,/先確認/);assert.equal(unknown.contextId,"");assert.ok(unknown.clarify.length>=4);assert.ok(unknown.links.some(l=>l.href===HELP));
  assert.equal(conversationalAnswer(k,"guilu-gao","","糖尿病可以吃什麼").clarify,undefined);
+});
+
+test("inline official reading and quick overlay keep scroll and source scope",()=>{
+ const source=fs.readFileSync("site-concierge.js","utf8");
+ assert.match(source,/readerPages=new Set/);assert.match(source,/u.origin!==base.origin/);assert.match(source,/new root.DOMParser/);assert.match(source,/body.textContent=info.text/);assert.match(source,/另開完整官網頁面/);assert.doesNotMatch(source,/menu.scrollIntoView|scrollLatest\(/);assert.match(source,/mainPane.inert=true/);const router=fs.readFileSync("site-media-modal-final-v20260814.js","utf8");assert.ok(router.includes("anchor.closest('#xjw-concierge')"));assert.ok(router.includes("target.closest('#xjw-concierge')"));
 });

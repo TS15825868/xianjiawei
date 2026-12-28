@@ -125,6 +125,8 @@
 
   function normalizeIntroActions(root=document){
     root.querySelectorAll('a[href*="product-"]').forEach(anchor=>{
+      // 智慧管家內已有獨立閱讀器，不能再開全站商品 Modal。
+      if(anchor.closest('#xjw-concierge')){anchor.removeAttribute('data-product-intro');return;}
       if(isDirectNavigation(anchor) || anchor.closest('.breadcrumb,#product-modal')){
         anchor.removeAttribute('data-product-intro');
         anchor.removeAttribute('aria-haspopup');
@@ -171,7 +173,7 @@
 
   document.addEventListener('click',event=>{
     const target=event.target.closest('[data-product-intro="1"]');
-    if(!target)return;
+    if(!target||target.closest('#xjw-concierge'))return;
     // 捕捉階段也要放行系列頁及跳窗內連結，避免舊標記殘留造成重開跳窗。
     // 跳窗內的「查看詳細」和明確的成分段落直達連結保持正常跳轉，不重開跳窗。
     if(isDirectNavigation(target) || target.closest('#product-modal') || target.dataset.productPageDirect === '1')return;
