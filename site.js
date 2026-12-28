@@ -13,7 +13,7 @@
 
   // Public concierge is independent of the main UI and loads its knowledge only on demand.
   const concierge = document.createElement("script");
-  concierge.src = new URL("site-concierge.js?v=20261228-5", document.currentScript.src).href;
+  concierge.src = new URL("site-concierge.js?v=20261228-6", document.currentScript.src).href;
   concierge.async = true;
   document.head.appendChild(concierge);
 
@@ -28,7 +28,7 @@
   const PRODUCT_DISPLAY = `site-customer-display-v20260812.js?v=${VERSION}`;
   const DM_AUTHORITY = `site-dm-authority-v20260811.js?v=${VERSION}`;
   const CORE = `site-core-v410.js?v=${VERSION}&catalog-display=20261113-unified&entry-source=20261118&footer-copy=20261128&section-nav=20261206&faq-entry=1&line-accessible-name=20261227`;
-  const MEDIA_MODAL = `site-media-modal-final-v20260814.js?v=${VERSION}&layout-jump=2`;
+  const MEDIA_MODAL = `site-media-modal-final-v20260814.js?v=${VERSION}&layout-jump=3`;
   const SAFETY = `site-product-image-safety.js?v=20261225-luerong-label-photo-v1&detail-preservation=v7`;
   const VARIANTS = `site-official-product-variants.js?v=${VERSION}`;
   const PUBLIC_CLEANUP = `site-public-content-cleanup-v20260809.js?v=${VERSION}`;

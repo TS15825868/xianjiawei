@@ -85,8 +85,28 @@ async function expectedAnswer(page,dialog,part,pattern){
     await input.fill("龜鹿膏");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
     const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
     await card.locator("img").waitFor({state:"visible"});await page.waitForFunction(()=>{const i=document.querySelector(".xjwc-answer:last-child .xjwc-productcard img");return i?.complete&&i.naturalWidth>0});
+    // An internal product link opens a reader, not a new page or a re-created dialog.
+    const originalURL=page.url(),countBefore=await dialog.locator(".xjwc-answer").count();
+    const productLink=card.getByRole("link",{name:"查看商品",exact:true});await productLink.scrollIntoViewIfNeeded();
+    const chatTop=await dialog.locator(".xjwc-main").evaluate(x=>x.scrollTop);
+    await productLink.click();const reader=dialog.locator(".xjwc-reader");await reader.waitFor({state:"visible"});
+    await reader.locator("details").first().waitFor({state:"visible",timeout:10000});
+    assert.equal(page.url(),originalURL);assert.equal(await page.locator("#product-modal.show").count(),0);assert.equal(await reader.getByRole("link",{name:"另開完整官網頁面"}).getAttribute("target"),"_blank");
+    await reader.locator(".xjwc-reader-back").click();assert.equal(await reader.isVisible(),false);assert.equal(await dialog.locator(".xjwc-answer").count(),countBefore);
+    assert.ok(Math.abs(await dialog.locator(".xjwc-main").evaluate(x=>x.scrollTop)-chatTop)<=2,"reader changed conversation position");
+    await dialog.locator(".xjwc-menu-button").click();await dialog.locator(".xjwc-quick-overlay").waitFor({state:"visible"});assert.equal(await select.evaluate(e=>e===document.activeElement),false);
+    await dialog.locator(".xjwc-quick-back").click();assert.ok(Math.abs(await dialog.locator(".xjwc-main").evaluate(x=>x.scrollTop)-chatTop)<=2,"quick return shifted conversation");
     await input.fill("怎麼吃");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/100～300mL/);
+    await input.fill("成分");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/鹿角萃取物/);
+    await dialog.locator(".xjwc-answer").last().getByRole("link",{name:"原料與飲食知識"}).click();
+    await reader.locator("details").first().waitFor({state:"visible",timeout:10000});assert.ok(await reader.locator("details").count()>=20);assert.equal(page.url(),originalURL);
+    await reader.locator(".xjwc-reader-back").click();
     await input.fill("怎麼煮");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/排骨湯或雞湯/);
+    await dialog.locator(".xjwc-answer").last().getByRole("link",{name:"看日常料理"}).click();
+    await reader.locator("details").first().waitFor({state:"visible",timeout:10000});
+    assert.ok(await reader.locator("details").count()>=20);assert.equal(page.url(),originalURL);
+    await reader.locator("details summary").first().click();await reader.locator(".xjwc-reader-back").click();
+
     await dialog.locator(".xjwc-menu-button").click();
     await dialog.locator(".xjwc-all-faq summary").click();
     await dialog.locator(".xjwc-faq-list button").filter({hasText:"仙加味的商品都是自行製造嗎？"}).click();

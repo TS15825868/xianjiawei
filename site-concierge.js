@@ -213,6 +213,17 @@
     #xjw-concierge *{box-sizing:border-box}#xjw-concierge h2,#xjw-concierge h3,#xjw-concierge p{margin:0}
     #xjw-concierge .xjwc-head{flex:none;background:#0b1f3b;color:#fffdf7;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     #xjw-concierge .xjwc-head h2{color:#fffdf7;font-size:21px;line-height:1.4}#xjw-concierge .xjwc-head p{font-size:14px;color:#f7f4ed;margin-top:3px}#xjw-concierge .xjwc-close{min-width:48px;min-height:48px;font-size:23px;color:#0b1f3b;border:1px solid #b08a47;border-radius:12px;background:#fffdf7;cursor:pointer}
+    #xjw-concierge .xjwc-content-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    #xjw-concierge .xjwc-overlay{position:absolute;inset:0;z-index:2;background:#f7f4ed;display:flex;flex-direction:column;overflow:hidden}
+    #xjw-concierge .xjwc-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex:none;border-bottom:1px solid #d8c69f;background:#fffdf7}
+    #xjw-concierge .xjwc-overlay-head h3{font-size:16px;line-height:1.4}
+    #xjw-concierge .xjwc-overlay-head button{min-height:44px;padding:8px 12px;border:1px solid #d8c69f;border-radius:9px;background:#fff;color:#0b1f3b;font:inherit;font-weight:700;cursor:pointer}
+    #xjw-concierge .xjwc-overlay-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px;-webkit-overflow-scrolling:touch}
+    #xjw-concierge .xjwc-reader-content{display:grid;gap:10px}
+    #xjw-concierge .xjwc-reader-content details{border:1px solid #d8c69f;border-radius:12px;background:#fffdf7}
+    #xjw-concierge .xjwc-reader-content details summary{min-height:48px;padding:12px;font-size:16px;font-weight:700;cursor:pointer}
+    #xjw-concierge .xjwc-reader-content details p{margin:0;padding:0 12px 12px;font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+    #xjw-concierge .xjwc-reader-note{font-size:14px;color:#525e6e;line-height:1.5}
     #xjw-concierge .xjwc-main{overflow:auto;overscroll-behavior:contain;padding:18px;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}#xjw-concierge .xjwc-main>*{flex-shrink:0}
     #xjw-concierge .xjwc-intro{font-size:16px;line-height:1.65}#xjw-concierge .xjwc-context{padding:12px 14px;background:#fff;border:1px solid #d8c69f;border-radius:12px}
     #xjw-concierge .xjwc-context label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
@@ -270,10 +281,12 @@
   const launch=doc.createElement("button");launch.type="button";launch.id="xjw-concierge-launcher";const entryAvatar=doc.createElement("span");entryAvatar.className="xjwc-entry-avatar";entryAvatar.setAttribute("aria-hidden","true");launch.append(entryAvatar,doc.createTextNode("智慧管家"));launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-controls","xjw-concierge");
   const dialog=doc.createElement("dialog");dialog.id="xjw-concierge";dialog.setAttribute("aria-labelledby","xjwc-title");
   dialog.innerHTML=`<header class="xjwc-head"><div class="xjwc-head-title"><span class="xjwc-avatar" aria-hidden="true"></span><div><h2 id="xjwc-title">仙加味智慧管家</h2><p>小老闆陪您認識商品與日常食用</p></div></div><button class="xjwc-close" type="button" aria-label="關閉智慧管家">×</button></header>
-    <div class="xjwc-main"><div class="xjwc-welcome"><p class="xjwc-intro">您好，我是仙加味小老闆！想了解哪款商品？您可以直接輸入品名，也可以點選下方問題。</p></div>
-    <div class="xjwc-menu"><div class="xjwc-context"><label for="xjwc-product">目前商品</label><select id="xjwc-product"><option value="">全部商品與服務</option></select></div><div class="xjwc-grid" role="group" aria-label="快速詢問"></div><button class="xjwc-q xjwc-recipe" type="button">怎麼煮・料理搭配 ›</button><details class="xjwc-all-faq"><summary>所有常見問答 ›</summary><div class="xjwc-faq-list"></div></details></div>
+    <div class="xjwc-content-wrap"><div class="xjwc-main"><div class="xjwc-welcome"><p class="xjwc-intro">您好，我是仙加味小老闆！想了解哪款商品？您可以直接輸入品名，也可以點選下方問題。</p></div>
+    <div class="xjwc-menu-home"><div class="xjwc-menu"><div class="xjwc-context"><label for="xjwc-product">目前商品</label><select id="xjwc-product"><option value="">全部商品與服務</option></select></div><div class="xjwc-grid" role="group" aria-label="快速詢問"></div><button class="xjwc-q xjwc-recipe" type="button">怎麼煮・料理搭配 ›</button><details class="xjwc-all-faq"><summary>所有常見問答 ›</summary><div class="xjwc-faq-list"></div></details></div></div>
     <div class="xjwc-source-status" hidden><p role="status"></p><button type="button" class="xjwc-retry">重新載入資料 ›</button><a class="xjwc-link" href="products.html">查看商品總覽 ›</a></div>
     <div class="xjwc-chat" role="log" aria-live="polite" aria-label="對話紀錄" aria-relevant="additions text"></div><div class="xjwc-typing" role="status" hidden>正在整理答案…</div></div>
+    <section class="xjwc-overlay xjwc-quick-overlay" aria-label="快捷問題" hidden><div class="xjwc-overlay-head"><h3>快捷問題</h3><button type="button" class="xjwc-quick-back">返回對話</button></div><div class="xjwc-overlay-scroll xjwc-quick-slot"></div></section>
+    <section class="xjwc-overlay xjwc-reader" aria-label="官網內容預覽" hidden><div class="xjwc-overlay-head"><h3>官網內容</h3><button type="button" class="xjwc-reader-back">返回對話</button></div><div class="xjwc-overlay-scroll"><div class="xjwc-reader-content"></div></div></section></div>
     <form class="xjwc-form"><div class="xjwc-controls"><button type="button" class="xjwc-menu-button" aria-expanded="true">快捷問題</button><span class="xjwc-current">全部商品與服務</span><button type="button" class="xjwc-reset">新對話</button></div><div class="xjwc-inputrow"><input id="xjwc-question" aria-label="輸入詢問內容" type="text" maxlength="120" autocomplete="off" placeholder="例如：龜鹿膏"><button class="xjwc-send" type="submit">送出</button></div><p class="xjwc-note">依公開資料回答；對話只留在此次視窗，不傳送或儲存。非醫療建議，請勿輸入個資。</p></form>`;
   // An entry in the page flow keeps underlying content completely unobscured.
   // The existing floating LINE button and sticky navigation remain unchanged.
@@ -287,8 +300,9 @@
   else doc.body.prepend(entry);
   doc.body.append(dialog);
   const close=dialog.querySelector(".xjwc-close"), select=dialog.querySelector("select"), grid=dialog.querySelector(".xjwc-grid"), chat=dialog.querySelector(".xjwc-chat"), typing=dialog.querySelector(".xjwc-typing"), mainPane=dialog.querySelector(".xjwc-main"),menu=dialog.querySelector(".xjwc-menu"),menuButton=dialog.querySelector(".xjwc-menu-button"), input=dialog.querySelector("input"), form=dialog.querySelector("form");
+  const menuHome=dialog.querySelector(".xjwc-menu-home"),quickOverlay=dialog.querySelector(".xjwc-quick-overlay"),quickSlot=dialog.querySelector(".xjwc-quick-slot"),reader=dialog.querySelector(".xjwc-reader"),readerContent=reader.querySelector(".xjwc-reader-content"),readerBack=reader.querySelector(".xjwc-reader-back");
   const status=dialog.querySelector(".xjwc-source-status"),retry=status.querySelector(".xjwc-retry");
-  status.querySelector("a").href=new URL("products.html",base).href;
+  status.querySelector("a").href=new URL("products.html",base).href;status.querySelector("a").addEventListener("click",e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openReader(route("查看商品總覽","products.html"),e.currentTarget);}});
   const sources=[
     {name:"public-product-master.json",valid:x=>buildKnowledge(x,null,null).products.length>0},
     {name:"ai-answers.json",valid:x=>buildKnowledge(null,x,null).answers.size>0},
@@ -307,12 +321,63 @@
       b.addEventListener("click",()=>respond(key,"",label));grid.append(b);
     }
   }
-  function scrollLatest(){if(dialog.open)mainPane.scrollTop=mainPane.scrollHeight;}
-  function setMenu(open){menu.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));}
+  const readerPages=new Set(["products.html","choose.html","guide.html","faq.html","brand.html","contact.html","trial.html","recipes.html","ingredients.html","hanfang-baike.html"]);
+  const readerCache=new Map();let readerVersion=0,readerReturn=null;
+  function readerRoute(href){try{const u=new URL(href,base);if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname)||u.search)return null;const file=u.pathname.slice(base.pathname.length);if(readerPages.has(file)||knowledge.products.some(p=>p.page===file))return {file,hash:u.hash,href:u.href};}catch{}return null;}
+  function closeReader(restore=true){readerVersion++;reader.hidden=true;mainPane.inert=!quickOverlay.hidden;const target=readerReturn;readerReturn=null;if(restore&&target?.isConnected)target.focus({preventScroll:true});}
+  function closeQuick(restore=false){quickOverlay.hidden=true;mainPane.inert=!reader.hidden;menu.hidden=true;menuButton.setAttribute("aria-expanded","false");if(restore){if(!chat.childElementCount)initialMenu();menuButton.focus({preventScroll:true});}}
+  function initialMenu(){closeReader(false);quickOverlay.hidden=true;mainPane.inert=false;menuHome.append(menu);menu.hidden=false;menuButton.setAttribute("aria-expanded","true");}
+  function openQuick(){closeReader(false);quickSlot.append(menu);menu.hidden=false;quickOverlay.hidden=false;mainPane.inert=true;menuButton.setAttribute("aria-expanded","true");quickSlot.scrollTop=0;quickOverlay.querySelector(".xjwc-quick-back").focus({preventScroll:true});}
+  function showTurn(customer,result){
+    if(!dialog.open||!customer?.isConnected)return;
+    const pane=mainPane.getBoundingClientRect(),question=customer.getBoundingClientRect(),end=result?.getBoundingClientRect()||typing.getBoundingClientRect();
+    const top=mainPane.scrollTop+question.top-pane.top-10, bottom=mainPane.scrollTop+end.bottom-pane.top+12;
+    const wanted=(end.bottom-question.top>pane.height-20)?top:Math.max(0,bottom-pane.height);
+    mainPane.scrollTop=Math.max(0,wanted);
+  }
   function button(label,click){const b=doc.createElement("button");b.type="button";b.className="xjwc-q";b.textContent=label;b.addEventListener("click",click);return b;}
-  function link(l){const el=doc.createElement("a");el.className="xjwc-link";el.href=new URL(l.href,base).href;el.textContent=l.label;if(l.href===HELP||l.href===LINE_AI||l.href===LINE_TRIAL){el.target="_blank";el.rel="noopener noreferrer";}return el;}
+  function anchor(l,external=false){const el=doc.createElement("a");el.className="xjwc-link";el.href=new URL(l.href,base).href;el.textContent=l.label;if(external||l.href===HELP||l.href===LINE_AI||l.href===LINE_TRIAL){el.target="_blank";el.rel="noopener noreferrer";}return el;}
+  function link(l){const el=anchor(l);if(readerRoute(l.href)){el.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openReader(l,el);});el.setAttribute("aria-haspopup","dialog");}return el;}
+  function extractReader(html,file,hash){
+    const d=new root.DOMParser().parseFromString(html,"text/html"),m=d.querySelector("main");if(!m||!d.body?.dataset?.page)return null;
+    const title=m.querySelector("h1")?.textContent.trim()||d.title.replace(/｜仙加味.*$/,"").trim();
+    let nodes=[];
+    if(file==="recipes.html")nodes=[...m.querySelectorAll("article.recipe-card")];
+    else if(file==="faq.html")nodes=[...m.querySelectorAll("#faq-results details")];
+    else if(file==="hanfang-baike.html")nodes=[...m.querySelectorAll("#complete-ingredient-index article")];
+    else{
+      const section=hash&&d.getElementById(decodeURIComponent(hash.slice(1)));
+      const scope=section&&m.contains(section)?section:m;
+      const arts=[...scope.querySelectorAll("article")];nodes=arts.length?arts:[...scope.querySelectorAll("section")];
+      if(scope!==m&&!nodes.length)nodes=[scope];
+      if(file.startsWith("product-")){const hero=m.querySelector(".product-detail-hero");if(hero)nodes.unshift(hero);}
+    }
+    const contents=[];
+    for(const n of nodes.slice(0,65)){
+      const heading=n.querySelector("summary,h1,h2,h3,h4")?.textContent.trim(),parts=[...n.querySelectorAll("p,li,dt,dd")].filter(x=>!x.parentElement?.closest("p,li,dt,dd")).map(x=>x.textContent.trim()).filter(Boolean);
+      if(heading&&parts.length)contents.push({heading,text:parts.join("\n").slice(0,2200),id:n.id||""});
+    }
+    return contents.length?{title,contents}:null;
+  }
+  async function openReader(l,source){
+    const target=readerRoute(l.href);if(!target)return;
+    quickOverlay.hidden=true;readerReturn=source;const version=++readerVersion;
+    reader.hidden=false;mainPane.inert=true;reader.querySelector(".xjwc-overlay-head h3").textContent=l.label;readerContent.replaceChildren();
+    let wait=doc.createElement("p");wait.className="xjwc-reader-note";wait.setAttribute("role","status");wait.textContent="正在準備官網公開內容…";readerContent.append(wait);reader.querySelector(".xjwc-overlay-scroll").scrollTop=0;readerBack.focus({preventScroll:true});
+    const cacheKey=target.file+target.hash;let data=readerCache.get(cacheKey);
+    if(!data){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(new URL(target.file,base),{signal:ctl.signal,credentials:"same-origin",cache:"no-cache"});if(r.ok)data=extractReader(await r.text(),target.file,target.hash);if(data)readerCache.set(cacheKey,data);}catch{}finally{clearTimeout(timer);}}
+    if(version!==readerVersion||!dialog.open||reader.hidden)return;
+    readerContent.replaceChildren();
+    if(data){
+      const note=doc.createElement("p");note.className="xjwc-reader-note";note.textContent="直接在這裡閱讀，點選項目展開。";readerContent.append(note);
+      const preferred={"guilu-gao":"recipe-paste-drink","guilu-drink-30":"ready-bottled-drinks","guilu-drink-180":"ready-bottled-drinks","luerong-fen":"powder-milk-soy"}[select.value];
+      const cards=[...data.contents];if(target.file==="recipes.html"&&preferred){const i=cards.findIndex(x=>x.id===preferred);if(i>0)cards.unshift(cards.splice(i,1)[0]);}
+      for(let i=0;i<cards.length;i++){const info=cards[i],fold=doc.createElement("details"),name=doc.createElement("summary"),body=doc.createElement("p");name.textContent=info.heading;body.textContent=info.text;fold.append(name,body);if(cards.length===1||i===0&&target.file.startsWith("product-"))fold.open=true;readerContent.append(fold);}
+    }else{const note=doc.createElement("p");note.className="xjwc-reader-note";note.textContent="目前無法載入這份公開資料，您可以回到對話，或自行開啟完整官網頁面。";readerContent.append(note);}
+    readerContent.append(anchor(route("另開完整官網頁面",target.href),true));
+  }
   function productCard(p){const card=doc.createElement("div");card.className="xjwc-productcard";
-    if(p.image){const img=doc.createElement("img");img.src=new URL(p.image,base).href;img.alt=p.name+"正式產品圖";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});card.append(img);}
+    if(p.image){const img=doc.createElement("img");img.src=new URL(p.image,base).href;img.alt=p.name+"正式產品圖";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{img.style.visibility="hidden";},{once:true});card.append(img);}
     const info=doc.createElement("div"),title=doc.createElement("h4"),spec=doc.createElement("p");title.textContent=p.name;spec.textContent=p.spec+(p.summary?" · "+p.summary:"");info.append(title,spec);card.append(info);
     const actions=doc.createElement("div");actions.className="xjwc-card-actions";
     actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)),link(sales));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
@@ -327,24 +392,26 @@
     const cardLinks=new Set();
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(LINE_AI);}}
     const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
-    chat.append(result);scrollLatest();
+    chat.append(result);return result;
   }
   async function respond(key,q="",label="",chosenId=""){
     if(busy)return;busy=true;
     if(chosenId&&knowledge.products.some(x=>x.id===chosenId)){select.value=chosenId;userSelected=true;renderQuick();}
     const version=++responseVersion, selection=select.value;
     const customer=doc.createElement("p");customer.className="xjwc-user";customer.textContent=q||label||"詢問";chat.append(customer);
-    setMenu(false);typing.hidden=false;form.querySelector(".xjwc-send").disabled=true;scrollLatest();
+    closeReader(false);closeQuick();typing.hidden=false;form.querySelector(".xjwc-send").disabled=true;showTurn(customer);const waitingTop=mainPane.scrollTop;
     try{
       if(key!=="help"&&(task||sources.some(x=>x.attempts===0)))await load(false);
       // Allow the status to paint; do not falsely claim external AI inference.
       await new Promise(resolve=>setTimeout(resolve,100));
       if(!dialog.open||version!==responseVersion)return;
       const a=conversationalAnswer(knowledge,selection||select.value,key,q||(key.startsWith("faq:")?label:""));
+      const follow=Math.abs(mainPane.scrollTop-waitingTop)<40;typing.hidden=true;let result;
       if(sources.some(x=>x.failed)&&(/^先選擇/.test(a.title)||(!knowledge.products.length&&a.title==="讓專人協助您"))){
-        display({title:"部分商品資料暫時無法載入",text:"請查看商品總覽的正式資料，也可以直接找 LINE 人工客服。",links:[route("查看商品總覽","products.html"),handoff]});
-      }else{select.value=a.contextId||"";userSelected=true;renderQuick();display(a);}
-    }finally{if(version===responseVersion){typing.hidden=true;busy=false;form.querySelector(".xjwc-send").disabled=false;scrollLatest();}}
+        result=display({title:"部分商品資料暫時無法載入",text:"請查看商品總覽的正式資料，也可以直接找 LINE 人工客服。",links:[route("查看商品總覽","products.html"),handoff]});
+      }else{select.value=a.contextId||"";userSelected=true;renderQuick();result=display(a);}
+      if(follow)showTurn(customer,result);
+    }finally{if(version===responseVersion){typing.hidden=true;busy=false;form.querySelector(".xjwc-send").disabled=false;}}
   }
   async function getJson(name){
     const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),6000);
@@ -383,7 +450,7 @@
       const faqList=dialog.querySelector(".xjwc-faq-list");faqList.replaceChildren();
       const seen=new Set();for(const a of knowledge.faqEntries){const k=normalize(a.question);if(seen.has(k))continue;seen.add(k);faqList.append(button(a.question,()=>respond("faq:"+a.id,"",a.question)));}
 
-      if(dialog.open&&retryFocused&&(status.hidden||retry.hidden))select.focus({preventScroll:true});
+      if(dialog.open&&retryFocused&&(status.hidden||retry.hidden))menuButton.focus({preventScroll:true});
     }).finally(()=>{task=null;});
     return task;
   }
@@ -397,14 +464,17 @@
     const h=Math.floor(viewport.height),t=Math.max(0,Math.round(viewport.offsetTop));
     if(Number.isFinite(h)&&h>0)dialog.style.setProperty("--xjwc-viewport-height",h+"px");
     if(Number.isFinite(t))dialog.style.setProperty("--xjwc-viewport-top",t+"px");
-    if(chat.childElementCount&&doc.activeElement===input)scrollLatest();
+
   }
   launch.addEventListener("click",()=>{dialog.showModal();syncViewport();viewport?.addEventListener("resize",syncViewport);viewport?.addEventListener("scroll",syncViewport);renderQuick();load(true);close.focus();});
   close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("close",()=>{viewport?.removeEventListener("resize",syncViewport);viewport?.removeEventListener("scroll",syncViewport);responseVersion++;busy=false;typing.hidden=true;form.querySelector(".xjwc-send").disabled=false;input.value="";chat.replaceChildren();userSelected=false;select.value=knowledge.products.find(x=>x.page===pageFile)?.id||"";setMenu(true);renderQuick();mainPane.scrollTop=0;launch.focus();});
+  dialog.addEventListener("close",()=>{viewport?.removeEventListener("resize",syncViewport);viewport?.removeEventListener("scroll",syncViewport);responseVersion++;busy=false;typing.hidden=true;form.querySelector(".xjwc-send").disabled=false;input.value="";chat.replaceChildren();userSelected=false;select.value=knowledge.products.find(x=>x.page===pageFile)?.id||"";initialMenu();renderQuick();mainPane.scrollTop=0;launch.focus({preventScroll:true});});
   select.addEventListener("change",()=>{userSelected=true;renderQuick();});
-  menuButton.addEventListener("click",()=>{const open=menu.hidden;setMenu(open);if(open){menu.scrollIntoView({block:"start"});select.focus({preventScroll:true});}});
-  dialog.querySelector(".xjwc-reset").addEventListener("click",()=>{responseVersion++;busy=false;typing.hidden=true;form.querySelector(".xjwc-send").disabled=false;chat.replaceChildren();input.value="";select.value=knowledge.products.find(x=>x.page===pageFile)?.id||"";userSelected=false;renderQuick();setMenu(true);mainPane.scrollTop=0;});
+  menuButton.addEventListener("click",()=>{if(!quickOverlay.hidden){closeQuick(true);return;}openQuick();});
+  quickOverlay.querySelector(".xjwc-quick-back").addEventListener("click",()=>closeQuick(true));
+  readerBack.addEventListener("click",()=>closeReader(true));
+  dialog.addEventListener("cancel",e=>{if(!reader.hidden){e.preventDefault();closeReader(true);}else if(!quickOverlay.hidden){e.preventDefault();closeQuick(true);}});
+  dialog.querySelector(".xjwc-reset").addEventListener("click",()=>{responseVersion++;busy=false;typing.hidden=true;form.querySelector(".xjwc-send").disabled=false;chat.replaceChildren();input.value="";select.value=knowledge.products.find(x=>x.page===pageFile)?.id||"";userSelected=false;renderQuick();initialMenu();mainPane.scrollTop=0;});
   form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q||busy)return;input.value="";respond("",q);});
   renderQuick();
 })(typeof globalThis!=="undefined"?globalThis:this);
