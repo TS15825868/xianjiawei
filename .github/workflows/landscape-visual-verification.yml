@@ -50,11 +50,6 @@ jobs:
           done
           echo "Official Pages CSS differs from current checkout." >&2
           exit 1
-      - name: Audit full pages and interactions
-        env:
-          XJW_BROWSER_ENGINE: ${{ matrix.engine }}
-          XJW_AUDIT_BASE: ${{ github.ref == 'refs/heads/main' && 'https://ts15825868.github.io/xianjiawei/' || 'http://127.0.0.1:8765/' }}
-        run: node tools/visual-audit.cjs
       - name: Verify concierge deployment and responsive interactions
         env:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}
@@ -72,6 +67,11 @@ jobs:
             [[ "$success" == 1 ]]
           fi
           node tools/test-concierge-browser.cjs
+      - name: Audit full pages and interactions
+        env:
+          XJW_BROWSER_ENGINE: ${{ matrix.engine }}
+          XJW_AUDIT_BASE: ${{ github.ref == 'refs/heads/main' && 'https://ts15825868.github.io/xianjiawei/' || 'http://127.0.0.1:8765/' }}
+        run: node tools/visual-audit.cjs
       - name: Audit rendered text against landscape pixels and interaction states
         env:
           XJW_BROWSER_ENGINE: ${{ matrix.engine }}

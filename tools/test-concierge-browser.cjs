@@ -8,7 +8,15 @@ const HELP="https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("æ‰¾å®
 async function expectedAnswer(page,dialog,part,pattern){
   await dialog.locator(".xjwc-answer").waitFor({state:"visible",timeout:8000});
   const selector="#xjw-concierge .xjwc-answer "+part;
-  await page.waitForFunction(({selector,pattern,flags})=>{const e=document.querySelector(selector);return !!e&&e.getClientRects().length>0&&new RegExp(pattern,flags).test(e.innerText);},{selector,pattern:pattern.source,flags:pattern.flags},{timeout:8000});
+  try {
+    await page.waitForFunction(({selector,pattern,flags})=>{const e=document.querySelector(selector);return !!e&&e.getClientRects().length>0&&new RegExp(pattern,flags).test(e.innerText);},{selector,pattern:pattern.source,flags:pattern.flags},{timeout:8000});
+  } catch(error) {
+    console.error("CONCIERGE_STATE",await page.evaluate(()=>{
+      const d=document.querySelector("#xjw-concierge"),r=d.querySelector(".xjwc-answer"),p=r.querySelector("p"),h=r.querySelector("h3"),s=getComputedStyle(p),b=p.getBoundingClientRect();
+      return {open:d.open,hidden:r.hidden,title:h.textContent,answerText:p.textContent,innerText:p.innerText,display:s.display,visibility:s.visibility,rect:{width:b.width,height:b.height},select:d.querySelector("select").value,options:d.querySelector("select").options.length,active:document.activeElement?.outerHTML?.slice(0,90),links:[...r.querySelectorAll("a")].map(a=>a.textContent)};
+    }));
+    throw error;
+  }
   assert.match(await dialog.locator(".xjwc-answer "+part).innerText(),pattern);
 }
 (async()=>{
