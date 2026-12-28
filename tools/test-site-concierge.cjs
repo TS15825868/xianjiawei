@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261228-4/);
+  assert.match(boot,/site-concierge\.js\?v=20261228-5/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -115,4 +115,13 @@ test("approved FAQ aliases and purchase / trial AI entry, never submit or store 
  assert.ok(q("退款").links.some(l=>l.href===HELP));
  assert.equal(LINE_AI,"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("訂購與試喝"));
  assert.equal(LINE_TRIAL,"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("申請試喝"));
+});
+
+test("small approved mascot entry and ordinary conversation recovery",()=>{
+ const source=fs.readFileSync("site-concierge.js","utf8");assert.match(source,/xjwc-entry-avatar/);assert.match(source,/width:34px;height:34px/);
+ assert.equal(conversationalAnswer(k,"guilu-gao","","謝謝").contextId,"guilu-gao");
+ assert.match(conversationalAnswer(k,"guilu-gao","","我想知道成份").text,/鹿角萃取物/);assert.match(conversationalAnswer(k,"guilu-gao","","吃").text,/100～300mL/);assert.match(conversationalAnswer(k,"guilu-gao","","錢").title,/價格及購買/);assert.equal(conversationalAnswer(k,"guilu-gao","","多少").clarify.length,2);
+ const unknown=conversationalAnswer(k,"guilu-gao","","你們有其他不知名選項嗎");
+ assert.match(unknown.title,/先確認/);assert.equal(unknown.contextId,"");assert.ok(unknown.clarify.length>=4);assert.ok(unknown.links.some(l=>l.href===HELP));
+ assert.equal(conversationalAnswer(k,"guilu-gao","","糖尿病可以吃什麼").clarify,undefined);
 });
