@@ -97,7 +97,35 @@ if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').
   await p.locator('#faq-clear').click();
   if(await results.count()!==all||await help.isVisible())failures.push({engine,device,file,error:'FAQ clear failed'});
 }
-if(file==='faq.html'){const detail=p.locator('details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
+if(file==='faq.html'){
+  const live=p.locator('#faq-results details:not([hidden])'), field=p.locator('#faq-search');
+  if(await live.count()!==42)failures.push({engine,device,file,error:'FAQ complete question inventory'});
+  for(const [category,count] of [['商品與選購',12],['使用與保存',10],['訂購與服務',15],['品牌與安全',5]]){
+    const chip=p.locator('[data-faq-quick="'+category+'"]');
+    const box=await chip.boundingBox();
+    await chip.click();
+    const groups=await p.locator('#faq-results .faq-topic:not([hidden])').evaluateAll(els=>els.map(e=>e.dataset.faqCategory));
+    if(await live.count()!==count||groups.length!==1||groups[0]!==category||await chip.getAttribute('aria-pressed')!=='true'||!box||box.width<44||box.height<44)
+      failures.push({engine,device,file,error:'FAQ category and touch target',category,groups,count:await live.count()});
+  }
+  // A new query clears category scope and returns an exact result site-wide.
+  await field.fill('我要試喝');
+  if(await live.count()!==1||await live.first().locator('summary').textContent()!=='龜鹿飲30cc怎麼申請試喝？')
+    failures.push({engine,device,file,error:'FAQ search after category'});
+  // Existing direct-link anchors reopen a filtered result without losing other questions.
+  await p.evaluate(()=>{location.hash='#faq-product-portions'});
+  await p.waitForFunction(()=>document.querySelector('#faq-product-portions')?.open&&document.querySelectorAll('#faq-results details:not([hidden])').length===42);
+  await p.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search)});
+  const panel=p.locator('.faq-resource-panel'), panelSummary=panel.locator('summary');
+  if(await panel.getAttribute('open')!==null)failures.push({engine,device,file,error:'FAQ resource panel should start compact'});
+  await panelSummary.click();
+  const resourceLinks=panel.locator('.faq-resource-links a');
+  if(await resourceLinks.count()!==6||!await resourceLinks.first().isVisible())failures.push({engine,device,file,error:'FAQ resource shortcuts lost'});
+  await panelSummary.click();
+  const cardBox=await live.first().locator('summary').boundingBox();
+  if(!cardBox||cardBox.height<54||cardBox.width<44)failures.push({engine,device,file,error:'FAQ answer full-row touch target',cardBox});
+}
+if(file==='faq.html'){const detail=p.locator('#faq-results details').first();if(await detail.count()){if(await detail.getAttribute('open')!==null)await detail.locator('summary').click();await detail.locator('summary').click();if(await detail.getAttribute('open')===null)failures.push({engine,device,file,error:'FAQ failed'});}}
 if(file==='recipes.html'&&device==='mobile'){
   const field=p.locator('#recipe-search-input');
   const results=p.locator('[data-recipe-search-results] a');
