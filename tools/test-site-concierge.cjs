@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261229-2/);
+  assert.match(boot,/site-concierge\.js\?v=20261229-3/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -146,3 +146,5 @@ test("LINE handoff uses only recognized public product and explicit intent",()=>
 });
 
 test("search covers public products, aliases, short keywords, and FAQ",()=>{assert.equal(searchKnowledge(k,"","products").products.length,11);assert.ok(searchKnowledge(k,"龟鹿高").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"枸杞","products").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"錢").topics.some(([id])=>id==="price"));assert.ok(searchKnowledge(k,"煮").topics.some(([id])=>id==="recipe"));assert.equal(searchKnowledge(k,"不可能存在搜尋字串").products.length,0);assert.equal(searchKnowledge(k,"錢","products").topics.length,0);});
+
+test("recommendations use real product forms and never health claims",()=>{const a=conversationalAnswer(k,"","","幫我推薦");assert.equal(a.clarify.length,4);for(const [key,id] of [["recommend-portable","guilu-drink-30"],["recommend-home","guilu-drink-180"],["recommend-cook","guilu-gao"],["recommend-powder","luerong-fen"]]){const r=conversationalAnswer(k,"",key,"");assert.equal(r.contextId,id);assert.deepEqual(r.cards,[id]);assert.doesNotMatch(r.text,/治療|療效|改善/);}assert.match(conversationalAnswer(k,"","","糖尿病推薦").title,/個人適用性/);assert.equal(conversationalAnswer(k,"","","有沒有方便攜帶的").contextId,"guilu-drink-30");assert.equal(conversationalAnswer(k,"","","想煮湯又方便攜帶").clarify.length,4);assert.match(conversationalAnswer(k,"","","腰痠想煮湯").title,/個人適用性/);});
