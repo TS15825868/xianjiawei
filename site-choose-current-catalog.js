@@ -91,11 +91,12 @@
   function render(items, selected) {
     root.replaceChildren();
     const textKey = value => String(value || "").normalize("NFKC").toLowerCase().replace(/[\s／/｜|・×，、。-]+/g, "");
-    const terms = String(query?.value || "").normalize("NFKC").toLowerCase().trim().replace(/(\d)\s+(?=cc|ml|g\b)/g, "$1").split(/\s+/).map(textKey).filter(Boolean);
+    const matcher = window.XJW_CATALOG_SEARCH;
+    const terms = matcher ? matcher.terms(query?.value) : String(query?.value || "").normalize("NFKC").toLowerCase().trim().replace(/(\d)\s+(?=cc|ml|g\b)/g, "$1").split(/\s+/).map(textKey).filter(Boolean);
     const eligible = selected === "all" ? items : items.filter(item => selected === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === selected);
     const visible = eligible.filter(item => {
-      const text = textKey([item.name, item.spec, item.form, categoryNames[categoryFor(item)]].filter(Boolean).join(" "));
-      return terms.every(term => text.includes(term));
+      const text = [item.name, item.spec, item.form, categoryNames[categoryFor(item)]].filter(Boolean).join(" ");
+      return matcher ? matcher.match(text, terms) : terms.every(term => textKey(text).includes(term));
     });
     for (const item of visible) root.append(card(item));
     status.textContent = partial ? "目前已載入 " + items.length + " 項，顯示 " + visible.length + " 項；部分商品資料暫未載入，請以商品總覽為準。" : "目前顯示 " + visible.length + " 項／共 " + items.length + " 項正式公開商品。";
