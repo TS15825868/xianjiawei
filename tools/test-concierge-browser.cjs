@@ -149,6 +149,11 @@ async function expectedAnswer(page,dialog,part,pattern){
       await dialog.locator(".xjwc-quick-back").click();assert.equal(page.url(),originalURL);assert.equal(await dialog.locator(".xjwc-search-panel").isVisible(),false);assert.ok(await dialog.locator("#xjwc-question").isVisible());
     }
     await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
+    if(device==="phone"&&path==="index.html"){
+      await input.fill("180ml");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc/);
+      await input.fill("130ml想購買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/沒有相符的容量/);assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
+      await input.fill("60ml怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/請選擇您想了解的商品/);assert.equal(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count(),2);
+    }
     await input.fill("30cc鋁袋怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/確認龜鹿飲包裝/);
     assert.equal(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count(),2);
     assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
