@@ -163,3 +163,13 @@ test("mixed trial and purchasing intent, shipping choice and exact size aliases"
  assert.equal(q("退款想試喝").links[0].href,HELP);
  assert.ok(searchKnowledge(k,"180ml","products").products.some(p=>p.id==="guilu-drink-180"));
 });
+
+test("negative trial intent never overrides an explicit purchase or price; storage plus purchase",()=>{
+ const q=(value,ctx="")=>conversationalAnswer(k,ctx,"",value);
+ const expected=k.products.find(p=>p.id==="guilu-drink-180");
+ for(const [query,href] of [["不要試喝，我想買180ml",salesFor(expected,true).href],["不想試喝，怎麼買",LINE_AI],["想知道180ml售價，不要試喝",salesFor(expected).href]]){
+   const r=q(query);assert.ok(r.links.some(l=>l.href===href));assert.ok(!r.links.some(l=>l.href===LINE_TRIAL));assert.doesNotMatch(r.text,/3罐免費/);
+ }
+ assert.ok(!q("不想試喝").links.some(l=>l.href===LINE_TRIAL));
+ const a=q("180ml怎麼保存和怎麼買","guilu-gao");assert.match(a.text,/儘速飲用完畢/);assert.equal(a.contextId,expected.id);assert.equal(a.links[0].href,salesFor(expected,true).href);
+});
