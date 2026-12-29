@@ -96,12 +96,12 @@
         return true;
       });
     }
-    if(mentioned(/胸痛|胸悶|呼吸困難|呼吸不順|喘不過氣|昏倒|意識不清|大量出血/g))
+    if(mentioned(/胸痛|胸悶|呼吸困難|呼吸不順|喘不過氣|喉嚨腫|喉頭腫|昏倒|意識不清|大量出血/g))
       return {title:"請先尋求緊急醫療協助",text:"若您目前出現這些急迫症狀，請立即撥打119或就醫，不要等待客服回覆。",links:[]};
-    if(mentioned(/頭暈|暈眩|眩暈|頭昏|噁心|嘔吐|腹瀉|腹痛|身體不適|(?:食用|吃|喝|試喝)(?:完|了|後)(?:後)?(?:感到|覺得)?不舒服/g))
+    if(mentioned(/頭暈|暈眩|眩暈|頭昏|心悸|皮疹|嘴唇腫|噁心|嘔吐|腹瀉|腹痛|身體不適|(?:食用|吃|喝|試喝)(?:完|了|後)(?:後)?(?:感到|覺得)?不舒服/g))
       return {title:"食用後不適請先就醫",text:"若食用後出現身體不適，請先停止食用並儘速就醫，由醫師評估原因。若出現胸悶、呼吸困難等急迫症狀，請立即撥打119。商品相關問題可由官方 LINE 人工客服協助，但請勿延誤就醫。",links:[handoff]};
-    if(mentioned(/發霉|發黴|霉斑|黴斑|變質|腐敗|酸臭|異味/g,true))
-      return {title:"疑似商品變質請先停止食用",text:"若商品有發霉、異味或疑似變質情形，請勿食用或以加熱方式繼續食用。可透過官方 LINE 由專人協助確認商品及後續處理；此處不用輸入個人資料。",links:[handoff]};
+    if(mentioned(/發霉|發黴|霉斑|黴斑|變質|腐敗|酸臭|異味|漏液|滲漏|膨罐|脹包|膨包|包裝破損/g,true))
+      return {title:"疑似商品變質或包裝異常請先停止食用",text:"若商品有發霉、異味、包裝破損、膨脹、滲漏或疑似變質情形，請勿食用或以加熱方式繼續食用。可透過官方 LINE 由專人協助確認商品及後續處理；此處不用輸入個人資料。",links:[handoff]};
     return null;
   }
   function answer(knowledge, key, contextId, input=""){
@@ -192,7 +192,7 @@
     const current=products.find(p=>p.id===contextId);
     const matches=q?products.filter(p=>p.aliases.some(a=>aliasMatches(q,a))):[];
     const plain=safetyAnswer(input)||answer(knowledge,key,contextId,q);
-    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質請先停止食用)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
+    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質或包裝異常請先停止食用)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
