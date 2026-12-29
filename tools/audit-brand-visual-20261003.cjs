@@ -97,6 +97,20 @@ if(file==='index.html'&&device==='mobile'){const menuBtn=p.locator('.menu-btn').
   await p.locator('#faq-clear').click();
   if(await results.count()!==all||await help.isVisible())failures.push({engine,device,file,error:'FAQ clear failed'});
 }
+if(file==='choose.html'){
+  const q=p.locator('#choose-current-query'), reset=p.locator('#choose-current-reset'), cards=p.locator('#choose-current-products .choose-current-card');
+  await q.waitFor({state:'visible',timeout:15000});
+  const expected=await cards.count(), before=p.url();
+  const qb=await q.boundingBox(), rb=await reset.boundingBox();
+  if(!qb||!rb||qb.height<44||rb.height<44||qb.width<44||rb.width<44||!expected) failures.push({engine,device,file,error:'choose search control touch targets',qb,rb,expected});
+  await p.locator('[data-category="powder"]').click();
+  await q.fill('３０ ＣＣ');
+  if(await cards.count()!==1||await cards.locator('a').getAttribute('href')!=='product-guilu-drink-30cc.html'||await p.locator('[data-category="all"]').getAttribute('aria-pressed')!=='true') failures.push({engine,device,file,error:'choose search not global or normalized size mismatch'});
+  await q.fill('不存在xyz');
+  if(await cards.count()!==0||!(await p.locator('#choose-current-status').textContent()).includes('找不到符合')) failures.push({engine,device,file,error:'choose search no result'});
+  await reset.click();
+  if(await cards.count()!==expected||await q.inputValue()!==''||p.url()!==before) failures.push({engine,device,file,error:'choose clear failed or navigation changed'});
+}
 if(file==='faq.html'){
   const live=p.locator('#faq-results details:not([hidden])'), field=p.locator('#faq-search');
   if(await live.count()!==42)failures.push({engine,device,file,error:'FAQ complete question inventory'});

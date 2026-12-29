@@ -5,6 +5,20 @@
   const filters = document.getElementById("choose-current-filters");
   const status = document.getElementById("choose-current-status");
   if (!root || !filters || !status) return;
+  const search = document.getElementById("choose-current-search");
+  const query = document.getElementById("choose-current-query");
+  const reset = document.getElementById("choose-current-reset");
+  let itemsLoaded = null, selected = "all", partial = false;
+  let categories = [];
+  // 快選在載入中也記得使用者意圖；不額外跳轉頁面。
+  document.querySelectorAll("[data-choose-category]").forEach(link => {
+    link.addEventListener("click", () => {
+      const key = String(link.dataset.chooseCategory || "all");
+      selected = itemsLoaded && !categories.some(option => option[0] === key) ? "all" : key;
+      if (query) query.value = "";
+      if (itemsLoaded) render(itemsLoaded, selected);
+    });
+  });
   const lineUrl = "https://lin.ee/sHZW7NkR";
   const ownImage = {
     "guilu-gao": "images/catalog-owner-final-v20261017/guilu-gao-main.webp",
@@ -76,9 +90,16 @@
   }
   function render(items, selected) {
     root.replaceChildren();
-    const visible = selected === "all" ? items : items.filter(item => selected === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === selected);
+    const textKey = value => String(value || "").normalize("NFKC").toLowerCase().replace(/[\s／/｜|・×，、。-]+/g, "");
+    const terms = String(query?.value || "").normalize("NFKC").toLowerCase().trim().replace(/(\d)\s+(?=cc|ml|g\b)/g, "$1").split(/\s+/).map(textKey).filter(Boolean);
+    const eligible = selected === "all" ? items : items.filter(item => selected === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === selected);
+    const visible = eligible.filter(item => {
+      const text = textKey([item.name, item.spec, item.form, categoryNames[categoryFor(item)]].filter(Boolean).join(" "));
+      return terms.every(term => text.includes(term));
+    });
     for (const item of visible) root.append(card(item));
-    status.textContent = "目前顯示 " + visible.length + " 項／共 " + items.length + " 項正式公開商品。";
+    status.textContent = partial ? "目前已載入 " + items.length + " 項，顯示 " + visible.length + " 項；部分商品資料暫未載入，請以商品總覽為準。" : "目前顯示 " + visible.length + " 項／共 " + items.length + " 項正式公開商品。";
+    if (!visible.length) status.textContent += " 找不到符合的商品，請清除篩選或換個品名、規格再試。";
     for (const button of filters.querySelectorAll("button")) {
       const active = button.dataset.category === selected;
       button.setAttribute("aria-pressed", String(active));
@@ -122,7 +143,7 @@
     if (!deduped.length) throw new Error("No approved products available");
     filters.replaceChildren();
     const categoryOrder = ["drink","warm","tea","paste","powder","capsule","gift","other"];
-    const categories = [["all","全部商品"], ...categoryOrder.filter(key => deduped.some(item => key === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === key)).map(key => [key,categoryNames[key]])];
+    categories = [["all","全部商品"], ...categoryOrder.filter(key => deduped.some(item => key === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === key)).map(key => [key,categoryNames[key]])];
     for (const [key, label] of categories) {
       if (key !== "all" && !deduped.some(item => key === "warm" ? ["paste","tea","powder"].includes(categoryFor(item)) : categoryFor(item) === key)) continue;
       const button = document.createElement("button");
@@ -130,23 +151,28 @@
       button.className = "btn btn-outline";
       button.dataset.category = key;
       button.textContent = label;
-      button.addEventListener("click", () => render(deduped, key));
+      button.addEventListener("click", () => { selected = key; render(deduped, selected); });
       filters.append(button);
     }
-    render(deduped, "all");
-    document.querySelectorAll("[data-choose-category]").forEach(link => {
-      link.addEventListener("click", () => {
-        const key = String(link.dataset.chooseCategory || "all");
-        if (categories.some(option => option[0] === key)) render(deduped, key);
-      });
-    });
+    itemsLoaded = deduped;
+    partial = !Array.isArray(own?.products) || !Array.isArray(partner?.products);
+    if (!categories.some(option => option[0] === selected)) selected = "all";
+    if (search && query && reset) {
+      search.hidden = false;
+      query.addEventListener("input", () => { selected = "all"; render(deduped, selected); });
+      reset.addEventListener("click", () => { selected = "all"; query.value = ""; render(deduped, selected); query.focus(); });
+      query.addEventListener("keydown", event => { if (event.key === "Escape") { event.preventDefault(); selected = "all"; query.value = ""; render(deduped, selected); } });
+    }
+    render(deduped, selected);
     const old = document.querySelector(".purpose-table-wrap");
     if (old) old.style.display = "none";
     const oldNote = document.querySelector(".choose-mobile-note");
     if (oldNote) oldNote.style.display = "none";
 
-    if (!own || !partner) status.textContent += " 部分商品資料暫未載入，請以商品總覽為準。";
   }).catch(() => {
+    itemsLoaded = null;
+    if (search) search.hidden = true;
+    filters.replaceChildren();
     status.textContent = "最新商品列表暫時無法載入，請先使用上方常見比較或前往商品總覽。";
     const link = document.createElement("a");
     link.href = "products.html";

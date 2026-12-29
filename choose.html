@@ -45,6 +45,13 @@ body[data-page="choose"] .choose-way-card h3{margin:0;font-size:21px}
 body[data-page="choose"] .choose-way-card p{flex:1;margin:0;font-size:15px;color:#4e5967;line-height:1.7}
 body[data-page="choose"] .choose-way-card__action{color:#75272d;font-weight:750;font-size:15px;margin-top:auto}
 body[data-page="choose"] .choose-catalog{padding-top:32px;padding-bottom:30px;scroll-margin-top:98px}
+body[data-page="choose"] .choose-current-search[hidden]{display:none!important}
+body[data-page="choose"] .choose-current-search{margin-top:16px;max-width:640px}
+body[data-page="choose"] .choose-current-search label{display:block;font-weight:750;margin-bottom:6px;color:#0b1f3b;font-size:16px}
+body[data-page="choose"] .choose-current-search__row{display:flex;gap:8px;align-items:stretch}
+body[data-page="choose"] #choose-current-query{flex:1;min-width:0;min-height:48px;box-sizing:border-box;border:1px solid #9f8d6e;border-radius:9px;background:#fffdf8;color:#0b1f3b;font:inherit;font-size:16px;padding:9px 12px}
+body[data-page="choose"] #choose-current-reset{min-height:48px;white-space:nowrap;padding:8px 15px}
+body[data-page="choose"] .choose-current-search :focus-visible{outline:3px solid #75272d;outline-offset:2px}
 body[data-page="choose"] .choose-current-filters{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0 11px}
 body[data-page="choose"] .choose-current-filters .btn{min-height:44px;border-radius:99px;padding:9px 15px;font-size:14px}
 body[data-page="choose"] #choose-current-status{font-size:14px;color:#536071;line-height:1.6;margin:0 0 18px}
@@ -170,7 +177,14 @@ body[data-page="choose"] .choose-drink-compare__next a{display:inline-flex;align
   <div class="section-heading">
     <p class="eyebrow">02 · 商品比較</p>
     <h2 id="choose-current-heading">依你習慣的吃喝方式找商品</h2>
-    <p>選即飲、沖泡或其他類型，再點商品看包裝、成分和用法。看到不熟的成分，可以<a href="hanfang-baike.html#complete-ingredient-index">用名稱搜尋</a>。</p>
+    <p>搜尋商品名稱或規格，也可以選即飲、沖泡等類型，再點商品看包裝、成分和用法。看到不熟的成分，可以<a href="hanfang-baike.html#complete-ingredient-index">用名稱搜尋</a>。</p>
+  </div>
+  <div id="choose-current-search" class="choose-current-search" hidden>
+    <label for="choose-current-query">搜尋商品</label>
+    <div class="choose-current-search__row">
+      <input id="choose-current-query" type="search" placeholder="例如龜鹿膏、30cc" aria-describedby="choose-current-status" autocomplete="off">
+      <button id="choose-current-reset" class="btn btn-outline" type="button">清除篩選</button>
+    </div>
   </div>
   <div id="choose-current-filters" class="choose-current-filters" role="group" aria-label="依商品型態篩選"></div>
   <p id="choose-current-status" role="status" aria-live="polite">商品載入中。你也可以直接打開商品總覽。</p>
@@ -189,5 +203,5 @@ body[data-page="choose"] .choose-drink-compare__next a{display:inline-flex;align
     <a class="btn btn-line" data-line-message="我從仙加味官網怎麼選頁面進來，想請你幫我比較產品。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E5%BE%9E%E4%BB%99%E5%8A%A0%E5%91%B3%E5%AE%98%E7%B6%B2%E6%80%8E%E9%BA%BC%E9%81%B8%E9%A0%81%E9%9D%A2%E9%80%B2%E4%BE%86%EF%BC%8C%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%B9%AB%E6%88%91%E6%AF%94%E8%BC%83%E7%94%A2%E5%93%81%E3%80%82">LINE 詢問商品 →</a>
   </div>
 </section>
-</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261225-luerong-label-photo-v1"></script><script src="site-official-product-variants.js?v=20261001-site-polish-v20"></script><script src="site-choose-current-catalog.js?v=20261225-luerong-label-photo-v1"></script></body></html>
+</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261225-luerong-label-photo-v1"></script><script src="site-official-product-variants.js?v=20261001-site-polish-v20"></script><script src="site-choose-current-catalog.js?v=20261229-search-v1"></script></body></html>
 
