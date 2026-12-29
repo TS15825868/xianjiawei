@@ -175,7 +175,8 @@
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
-    const wantsTrial=key==="trial"||/(?:試喝|試飲)/.test(q);
+    const declinesTrial=/(?:不要|不想|不需要|不用|不必|不打算)(?:再|先)?(?:試喝|試飲)/.test(q);
+    const wantsTrial=!declinesTrial&&(key==="trial"||/(?:試喝|試飲)/.test(q));
     const wantsBuy=/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q);
     const wantsPrice=wantsBuy||/(?:價格|價錢|多少錢|優惠|折扣|售價|庫存|有貨)/.test(q);
     const recommended=products.find(x=>x.id===recommendIntent?.[2]&&x.own);
@@ -198,7 +199,7 @@
     if(/^(?:這個|這款|那個|那款|它)?(?:多少|幾多)$/.test(q))return {title:"您是想問價格還是食用份量？",text:"選一下，我就知道您想了解哪一項。",links:[],contextId:current?.id||"",cards:[],choices:[],clarify:[["price","查價格"],["use","食用方式與份量"]]};
     const exactFaq=(knowledge?.faqEntries||[]).find(a=>key==="faq:"+a.id||(q&&[a.question,...(a.aliases||[])].some(v=>normalize(v)===q)));
     // Transaction requests must open the verified LINE navigation command, not send an order.
-    if(/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
+    if(wantsPrice||/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
       // A size-less drink query must not inherit a completely different selected product.
       if(!matches.length&&q.includes("龜鹿飲"))return {title:"您想了解哪款龜鹿飲？",text:"30cc 為玻璃罐，180cc 為鋁袋。請先選擇規格，再詢問價格或選購。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
       const isFollowup=!q||/^(?:這個|這款|那個|那款|它|那)?(?:的)?(?:價格|價錢|多少錢|優惠|折扣|怎麼買|我要買|想買|購買|結帳|訂購|庫存|有貨|售價|下單|開始下單|有沒有庫存)(?:呢|嗎)?$/.test(q);
@@ -208,6 +209,7 @@
       return {...a,contextId:selected?.id||"",cards:[],choices:[]};
     }
 
+    if(declinesTrial&&/試喝/.test(plain.title))return {title:"了解，不需要試喝",text:"您也可以查看商品、選購或詢問其他問題。",links:[sales,route("看商品總覽","products.html")],contextId:matches.length===1?matches[0].id:current?.id||"",cards:[],choices:[]};
     const recipeAsked=key==="recipe"||/(?:怎麼煮|如何煮|一起煮|怎麼燉|怎麼加進湯|煮湯|燉湯|料理搭配)/.test(q);
     if(recipeAsked){
       const p=matches.length===1?matches[0]:current;
