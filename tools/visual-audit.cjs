@@ -52,6 +52,23 @@ for(const [device,viewport]of Object.entries(devices)){
   if(file==='faq.html'){
    const detail=page.locator('.faq-list details').first();if(await detail.evaluate(e=>e.open))await detail.locator('summary').click();await detail.locator('summary').click();check(await detail.evaluate(e=>e.open),'faq-open',{file,device});await page.screenshot({type:'jpeg',quality:86,path:`${dir}/${device}-faq-open.jpg`,fullPage:file==='index.html'||file==='products.html'});
   }
+  if(file==='choose.html'||file==='products.html'){
+   const compare=file==='choose.html';
+   const query=page.locator(compare?'#choose-current-query':'#catalog-query');
+   const cards=page.locator(compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3');
+   await query.waitFor({state:'visible'});
+   await page.waitForFunction(sel=>document.querySelectorAll(sel).length===11,compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3',{timeout:12000});
+   const catalogCases=[['180ml',['product-guilu-drink-180cc.html']],['１８０ ｍＬ',['product-guilu-drink-180cc.html']],['30 毫升',['product-guilu-drink-30cc.html']],['龜鹿飲 180 毫升',['product-guilu-drink-180cc.html']],['龟鹿',['product-guilu-gao.html','product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-guilu-vitality.html']],['龜鹿高',['product-guilu-gao.html']],['鹿容粉',['product-luerong-fen.html']],['130ml',[]],['30cc',['product-guilu-drink-30cc.html']],['60ml',['product-jinan-siwuyin.html','product-guilu-vitality.html']],['四珍寶',['product-four-treasures.html']]];
+   const catalogLinks=page.locator(compare?'#choose-current-products .choose-current-card__link':'#catalog-product-grid .product-card:not([hidden]) .product-card__actions a');
+   for(const [term,expected] of catalogCases){
+    await query.fill(term);
+    const actual=(await catalogLinks.evaluateAll(nodes=>nodes.map(a=>new URL(a.href).pathname.split('/').pop()))).sort();
+    check(JSON.stringify(actual)===JSON.stringify(expected.slice().sort()),'catalog-query-alias',{file,device,term,actual,expected});
+   }
+   if(compare){await page.locator('#choose-current-reset').click();check(await query.evaluate(e=>e===document.activeElement),'catalog-clear-focus',{file,device});}
+   else await query.fill('');
+   check(await cards.count()===11,'catalog-clear-eleven',{file,device,count:await cards.count()});
+  }
   if(file==='products.html'){
    const buttons=page.locator('[data-product-intro="1"]');const n=await buttons.count();check(n>0,'product-intros',{file,device,count:n});
    for(let i=0;i<n;i++){

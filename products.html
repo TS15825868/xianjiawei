@@ -52,7 +52,7 @@
 </div></div></section>
 <section class="section" id="ingredients-guide" aria-labelledby="ingredients-guide-title"><div class="section-heading"><p class="eyebrow">商品資訊</p><h2 id="ingredients-guide-title">成分與原廠標示怎麼看？</h2><p>各商品頁都能看原料、規格和包裝。想知道明膠為什麼 Q 彈、紅棗在湯裡帶來什麼味道，可以看<a href="ingredients.html#ingredient-role-guide">成分小辭典</a>、<a href="hanfang-baike.html#complete-ingredient-index">搜尋原料</a>。</p></div><div class="grid grid-2"><article class="card reveal"><h3>仙加味龜鹿系列</h3><p><strong>龜鹿膏：</strong>鹿角萃取物、龜板萃取物、枸杞、紅棗、黃耆、粉光蔘。</p><p><strong>龜鹿飲30cc及180cc：</strong>水、鹿角萃取物、龜板萃取物、枸杞、紅棗、黃耆、粉光蔘。</p><p>兩種龜鹿飲的容器與容量不同，完整使用及保存方式請看各自商品頁。</p><div class="final-cta__actions"><a class="btn btn-outline" href="product-guilu-gao.html#product-ingredients">龜鹿膏成分</a><a class="btn btn-outline" href="product-guilu-drink-30cc.html#product-ingredients">30cc成分</a><a class="btn btn-outline" href="product-guilu-drink-180cc.html#product-ingredients">180cc成分</a><a class="btn btn-outline" href="product-luerong-fen.html#product-ingredients">鹿茸粉成分</a></div></article><article class="card reveal"><h3>精選原廠商品</h3><p>參仲四物飲、龜鹿活力飲、二珍寶、四珍寶和六款丹參茶，都可從各自的商品頁查看配方。</p><div class="final-cta__actions"><a class="btn btn-outline" href="product-jinan-siwuyin.html">參仲四物飲</a><a class="btn btn-outline" href="product-guilu-vitality.html">龜鹿活力飲</a><a class="btn btn-outline" href="product-er-zhen-bao.html">二珍寶</a><a class="btn btn-outline" href="product-four-treasures.html">四珍寶</a><a class="btn btn-outline" href="product-danshen-tea.html">六款丹參茶</a></div></article></div><p class="source-note">商品成分及標示以正式包裝為準；詳細資訊請參閱各商品頁。</p></section>
 <section class="section section--narrow"><article class="final-cta reveal"><h2>還不確定怎麼選？</h2><p>告訴我們偏好的使用方式、份量與生活情境，由官方 LINE 協助整理。</p><div class="final-cta__actions"><a class="btn btn-line" data-line-message="我不確定仙加味目前產品怎麼選，想請你依我的使用習慣整理。" href="https://line.me/R/oaMessage/%40762jybnm/?%E6%88%91%E4%B8%8D%E7%A2%BA%E5%AE%9A%E4%BB%99%E5%8A%A0%E5%91%B3%E7%9B%AE%E5%89%8D%E7%94%A2%E5%93%81%E6%80%8E%E9%BA%BC%E9%81%B8%EF%BC%8C%E6%83%B3%E8%AB%8B%E4%BD%A0%E4%BE%9D%E6%88%91%E7%9A%84%E4%BD%BF%E7%94%A8%E7%BF%92%E6%85%A3%E6%95%B4%E7%90%86%E3%80%82"><svg class="btn__symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11c0-4.4 4-8 9-8s9 3.6 9 8-4 8-9 8c-1 0-2-.1-3-.4L4 21l1.4-4A7.7 7.7 0 0 1 3 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>LINE 幫我挑選</span></a></div></article></section>
-</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261225-luerong-label-photo-v1"></script><script src="site-formal-media-v20260810.js?v=20261001-site-polish-v20"></script><script>
+</main><div class="site-footer" id="site-footer"></div><div id="site-modal"></div><script src="site.js?v=20261225-luerong-label-photo-v1"></script><script src="site-formal-media-v20260810.js?v=20261001-site-polish-v20"></script><script src="site-catalog-search.js?v=20261230-search-v1"></script><script>
 (() => {
   const grid = document.getElementById('catalog-product-grid');
   const control = document.getElementById('catalog-search-control');
@@ -60,11 +60,12 @@
   const status = document.getElementById('catalog-search-status');
 
   function searchCatalog() {
-    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matcher = window.XJW_CATALOG_SEARCH;
+    const terms = matcher ? matcher.terms(query.value) : query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let count = 0;
     for (const card of grid.querySelectorAll('.product-card')) {
-      const text = card.querySelector('.product-card__body').textContent.toLowerCase();
-      const matches = terms.every(term => text.includes(term));
+      const text = card.querySelector('.product-card__body').textContent;
+      const matches = matcher ? matcher.match(text, terms) : terms.every(term => text.toLowerCase().includes(term));
       card.hidden = !matches;
       if (matches && !card.closest('[hidden]')) count++;
     }

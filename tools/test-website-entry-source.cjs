@@ -485,3 +485,22 @@ test('choose quick selection during load is honored and partial source warnings 
   f.reset.dispatch('click');assert.equal(f.cards().length,4);assert.match(f.status(),/部分商品資料暫未載入/);assert.doesNotMatch(f.status(),/共 4 項正式公開商品/);
   const g=await runChooseSearchFixture({failOwn:true,failPartner:true});assert.equal(g.search.hidden,true);assert.equal(g.ids['choose-current-products'].children[0].href,'products.html');assert.match(g.status(),/暫時無法載入/);
 });
+
+test('public catalog search normalizes only known aliases and true equivalent volume units; exact number boundary',()=>{
+ const {terms,match}=require('../site-catalog-search.js');
+ const own=JSON.parse(read('public-product-master.json')).products;
+ const partner=JSON.parse(read('partner-catalog.json')).products.filter(p=>p.public===true&&p.image&&p.page);
+ const items=[...own.map(p=>[p.name,p.specification,p.form]),...partner.map(p=>[p.displayName||p.name,p.size,p.form||p.category])];
+ const query=q=>items.filter(p=>match(p.join(' '),terms(q))).map(p=>p[0]);
+ for(const [q,n] of [['180ml','龜鹿飲180cc鋁袋'],['１８０ ｍＬ','龜鹿飲180cc鋁袋'],['30 毫升','龜鹿飲30cc玻璃罐'],['龜鹿飲 180 毫升','龜鹿飲180cc鋁袋'],['龜鹿高','龜鹿膏'],['鹿容粉','鹿茸粉'],['30cc','龜鹿飲30cc玻璃罐']])assert.deepEqual(query(q),[n]);
+ assert.equal(query('龟鹿').length,4);assert.deepEqual(query('130ml'),[]);
+ assert.equal(match('130cc玻璃罐',terms('30ml')),false);
+ assert.equal(match('130cc玻璃罐',terms('30cc玻璃罐')),false);
+ assert.equal(match('1800cc',terms('180ml')),false);
+ assert.equal(match('60毫升 × 12入／盒',terms('60ml')),true);
+ assert.equal(match('1 × 30cc',terms('30ml')),true);
+ assert.equal(match('1 × 30cc',terms('130ml')),false);
+ assert.equal(match('75g／罐',terms('75 g')),true);
+ assert.equal(match('四珍寶',terms('四珍寶')),true);
+ for(const page of ['choose.html','products.html'])assert.match(read(page),/site-catalog-search\.js\?v=20261230-search-v1/);
+});
