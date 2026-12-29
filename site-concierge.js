@@ -11,7 +11,8 @@
     ["ingredients","成分是什麼"], ["use","如何食用"], ["storage","怎麼保存"], ["compare","商品有什麼差別"], ["price","價格與購買"], ["help","找人工客服"]
   ]);
   const MEDIA=Object.freeze({"guilu-gao":"images/catalog-owner-final-v20261017/guilu-gao-main.webp","guilu-drink-30":"images/catalog-owner-final-v20261017/guilu-drink-30-main.webp","guilu-drink-180":"images/catalog-owner-final-v20261017/guilu-drink-180-main.webp","luerong-fen":"images/catalog-clean-studio-v20261016-v5/luerong-fen-closed-detail.webp","jinan-sisheng-siwuyin":"images/catalog-owner-final-v20261017/jinan-sisheng-siwuyin-main.webp","danshen-tea-collection":"images/catalog-owner-final-v20261017/danshen-tea-collection-main.webp","guilu-vitality":"images/catalog-owner-final-v20261017/guilu-vitality-main.webp","uboss-sizhenbao":"images/catalog-real-owner-v20261019/uboss-sizhenbao-front.png","royalherb-erzhenbao-64":"images/catalog-real-owner-v20261019/royalherb-erzhenbao-64-front.png","jianfeng-rose-fruit-tea":"images/catalog-owner-final-v20261017/danshen-tea-collection-main.webp","jianfeng-leisure-tea":"images/catalog-owner-final-v20261017/tea-leisure-main.webp","jianfeng-wudahan-tea":"images/catalog-owner-final-v20261017/tea-wudahan-main.webp","jianfeng-fiber-tea":"images/catalog-owner-final-v20261017/tea-fiber-main.webp","jianfeng-white-tea":"images/catalog-owner-final-v20261017/tea-white-main.webp","jianfeng-refresh-tea":"images/catalog-owner-final-v20261017/tea-refresh-main.webp","baumann-ginseng-loquat":"images/partner-products/20261113/baumann-ginseng-loquat-main.webp","sun-e-ginseng-citrus":"images/partner-products/20261113/sun-e-ginseng-citrus-main.webp"});
-  const normalize = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s，。、！？?！：:／\/（）()]/g,"");
+  const normalize = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s，。、！？?！：:／\/（）()]/g,"").replace(/(^|[^0-9])(30|180)ml(?![a-z])/g,"$1$2cc");
+  const aliasMatches=(q,a)=>{const normalized=normalize(a);if(!normalized)return false;if(/^\d+cc$/.test(normalized))return new RegExp("(^|[^0-9])"+normalized+"(?![a-z])").test(q);return q.includes(normalized);};
   const route = (label, href) => ({label,href});
   const handoff = route("用 LINE 找客服", HELP);
   const sales = route("前往 LINE 智慧客服",LINE_AI), trialLine=route("前往 LINE 申請試喝",LINE_TRIAL);
@@ -93,7 +94,7 @@
     if(q && /(?:訂單|訂購了|退款|退貨|換貨|客訴|取消|物流單號|查單|未收到|欠款|付款|轉帳|驗證碼|密碼|信用卡|地址|電話|身分證|個資)/.test(q)) return fallback("訂單、付款、售後與個別問題請由官方 LINE 專人處理；此處不用輸入個人資料。");
     let p=current;
     if(q){
-      const matches=products.filter(x=>x.aliases.some(a=>normalize(a)&&q.includes(normalize(a)))).sort((a,b)=>Math.max(...b.aliases.map(x=>normalize(x).length))-Math.max(...a.aliases.map(x=>normalize(x).length)));
+      const matches=products.filter(x=>x.aliases.some(a=>aliasMatches(q,a))).sort((a,b)=>Math.max(...b.aliases.map(x=>normalize(x).length))-Math.max(...a.aliases.map(x=>normalize(x).length)));
       if(matches.length===1)p=matches[0];
       if(matches.length>1 || /(?:差別|差異|差在哪|比較|怎麼選|哪個|哪種|不同)/.test(q)) {
         if(q.includes("30cc")&&q.includes("180cc")) key="drinkCompare";
@@ -165,23 +166,45 @@
   const RECOMMEND=Object.freeze([["recommend-portable","方便攜帶、少量即飲","guilu-drink-30"],["recommend-home","居家飲用、完整份量","guilu-drink-180"],["recommend-cook","想沖泡或搭配料理","guilu-gao"],["recommend-powder","偏好粉末調飲","luerong-fen"]]);
   function conversationalAnswer(knowledge, contextId, key="", input=""){
     const products=knowledge?.products||[]; let q=normalize(input).replace(/龟鹿/g,"龜鹿").replace(/成份/g,"成分").replace(/幾多錢/g,"多少錢").replace(/如何食用/g,"怎麼吃").replace(/龜鹿高/g,"龜鹿膏").replace(/鹿容粉/g,"鹿茸粉").replace(/怎麼呷/g,"怎麼吃").replace(/怎吃/g,"怎麼吃").replace(/怎喝/g,"怎麼喝").replace(/怎麼食用/g,"怎麼吃").replace(/怎麼使用/g,"怎麼用").replace(/什麼成分/g,"成分").replace(/如何保存/g,"怎麼保存").replace(/多少前/g,"多少錢").replace(/多少塊錢/g,"多少錢").replace(/價位/g,"價格");
-    const keywords={"吃":"怎麼吃","吃法":"怎麼吃","食用":"怎麼吃","食用方法":"怎麼吃","喝":"怎麼喝","喝法":"怎麼喝","使用":"怎麼用","用":"怎麼用","用法":"怎麼用","用量":"一天吃多少","煮":"怎麼煮","燉":"怎麼煮","料理":"怎麼煮","搭配":"怎麼煮","保存":"怎麼保存","冷藏":"怎麼保存","價":"多少錢","錢":"多少錢","買":"我要買","訂":"訂購","運費":"配送","寄":"配送","試飲":"試喝","配方":"成分"};
+    const keywords={"吃":"怎麼吃","吃法":"怎麼吃","食用":"怎麼吃","食用方法":"怎麼吃","喝":"怎麼喝","喝法":"怎麼喝","使用":"怎麼用","用":"怎麼用","用法":"怎麼用","用量":"一天吃多少","煮":"怎麼煮","燉":"怎麼煮","料理":"怎麼煮","搭配":"怎麼煮","保存":"怎麼保存","冷藏":"怎麼保存","價":"多少錢","錢":"多少錢","買":"我要買","訂":"訂購","運費":"運費多少","寄":"配送","試飲":"試喝","配方":"成分"};
     q=keywords[q]||q;
     const current=products.find(p=>p.id===contextId);
-    const matches=q?products.filter(p=>p.aliases.some(a=>normalize(a)&&q.includes(normalize(a)))):[];
+    const matches=q?products.filter(p=>p.aliases.some(a=>aliasMatches(q,a))):[];
     const plain=answer(knowledge,key,contextId,q);
     const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
-    if(recommendIntent){const p=products.find(x=>x.id===recommendIntent[2]&&x.own);if(p)return {title:"依您的使用習慣，可以先了解這款",text:p.name+"，"+p.spec+"。"+(p.summary?p.summary.replace(/。$/,"")+"。":"")+"請依個人飲食習慣及包裝標示選擇。",links:[route("查看商品",p.page),handoff],contextId:p.id,cards:[p.id],choices:[]};return {...fallback("目前商品資訊尚未確認，您可先找人工客服協助。"),contextId:"",cards:[],choices:[]};}
+    const declinesTrial=/(?:不要|不想|不需要|不用|不必|不打算)(?:再|先)?(?:試喝|試飲)/.test(q);
+    const wantsTrial=!declinesTrial&&(key==="trial"||/(?:試喝|試飲)/.test(q));
+    const wantsBuy=/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q);
+    const wantsPrice=wantsBuy||/(?:價格|價錢|多少錢|優惠|折扣|售價|庫存|有貨)/.test(q);
+    const recommended=products.find(x=>x.id===recommendIntent?.[2]&&x.own);
+    if(wantsTrial){
+      const a=answer(knowledge,"trial","");
+      const selected=matches.length===1?matches[0]:(!matches.length?recommended||current:null);
+      const extra=selected?.id==="guilu-drink-180"?"您詢問的是180cc鋁袋；現行試喝並非180cc鋁袋，而是30cc玻璃罐。\n":recommended?("依您描述的使用習慣，可以先認識"+recommended.name+"。試喝則是另一個選項。\n"):"";
+      return {...a,text:(a.title==="30cc 試喝方式"?extra:"")+a.text,links:[...a.links,...(wantsBuy&&selected?[salesFor(selected,true)]:[])],contextId:selected?.id||"",cards:recommended?[recommended.id]:[],choices:[]};
+    }
+    if(key==="purchase-shipping"||/(?:一般|購買|訂購|商品)運費/.test(q)){
+      return {title:"一般商品配送運費",text:"一般商品運費依訂購商品與配送方式確認，請到官方 LINE 智慧客服詢問，不能直接套用試喝運費。",links:[sales,handoff],contextId:current?.id||"",cards:[],choices:[]};
+    }
+    if(/運費|郵資/.test(q)){
+      return {title:"您想查一般購買還是試喝的運費？",text:"兩種配送條件不同，請選擇您想了解的類型。",links:[],contextId:matches.length===1?matches[0].id:current?.id||"",cards:[],choices:[],clarify:[["purchase-shipping","一般商品運費"],["trial","試喝運費"]]};
+    }
+    if(recommendIntent){const p=recommended;if(p)return {title:"依您的使用習慣，可以先了解這款",text:p.name+"，"+p.spec+"。"+(p.summary?p.summary.replace(/。$/,"")+"。":"")+"請依個人飲食習慣及包裝標示選擇。"+(wantsPrice?" 售價與訂購請前往官方 LINE，開啟後由您自行送出訊息。":""),links:[...(wantsPrice?[salesFor(p,wantsBuy)]:[]),route("查看商品",p.page),handoff],contextId:p.id,cards:[p.id],choices:[]};return {...fallback("目前商品資訊尚未確認，您可先找人工客服協助。"),contextId:"",cards:[],choices:[]};}
     if((preferences.length>1||key==="recommend"||/^(?:幫我推薦|推薦|推薦商品|有什麼推薦|不知道怎麼選|我該怎麼選|哪款適合我|想送禮|有什麼適合我|推薦一下)$/.test(q))||((key==="choose"||/^(?:商品怎麼選|產品怎麼選|怎麼選)$/.test(q))&&!current&&!matches.length))return {title:"我陪您一起選",text:"您平常比較想怎麼使用？選一個生活情境，我再陪您認識相關商品。",links:[route("看商品總覽","products.html"),handoff],contextId:"",cards:[],choices:[],clarify:RECOMMEND.map(([id,label])=>[id,label])};
     if(/^(?:你好|您好|嗨|哈囉|hello|hi|謝謝|感謝|多謝|好的|知道了|ok|了解)$/.test(q))
       return {title:"仙加味小老闆",text:/^(?:謝謝|感謝|多謝|好的|知道了|ok|了解)$/.test(q)?"不客氣！還想了解哪款商品，都可以繼續問我。":"您好！您可以直接輸入想了解的商品或問題。",links:[],contextId:current?.id||"",cards:[],choices:[]};
     if(/^(?:這個|這款|那個|那款|它)?(?:多少|幾多)$/.test(q))return {title:"您是想問價格還是食用份量？",text:"選一下，我就知道您想了解哪一項。",links:[],contextId:current?.id||"",cards:[],choices:[],clarify:[["price","查價格"],["use","食用方式與份量"]]};
     const exactFaq=(knowledge?.faqEntries||[]).find(a=>key==="faq:"+a.id||(q&&[a.question,...(a.aliases||[])].some(v=>normalize(v)===q)));
+    // When a known product is explicitly selected, preserve storage details alongside the requested transaction action.
+    if(matches.length===1&&wantsPrice&&/(?:保存|冷藏|冷凍|開封|放多久)/.test(q)){
+      const p=matches[0], a=answer(knowledge,"storage",p.id);
+      return {...a,text:a.text+"\n價格與訂購請前往官方 LINE，開啟後由您自行送出訊息。",links:[salesFor(p,wantsBuy),...a.links],contextId:p.id,cards:[],choices:[]};
+    }
     // Transaction requests must open the verified LINE navigation command, not send an order.
-    if(/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
+    if(wantsPrice||/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
       // A size-less drink query must not inherit a completely different selected product.
       if(!matches.length&&q.includes("龜鹿飲"))return {title:"您想了解哪款龜鹿飲？",text:"30cc 為玻璃罐，180cc 為鋁袋。請先選擇規格，再詢問價格或選購。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
       const isFollowup=!q||/^(?:這個|這款|那個|那款|它|那)?(?:的)?(?:價格|價錢|多少錢|優惠|折扣|怎麼買|我要買|想買|購買|結帳|訂購|庫存|有貨|售價|下單|開始下單|有沒有庫存)(?:呢|嗎)?$/.test(q);
@@ -190,7 +213,8 @@
       if(selected?.own&&/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q))a.links[0]=salesFor(selected,true);
       return {...a,contextId:selected?.id||"",cards:[],choices:[]};
     }
-    if(plain.title==="30cc 試喝方式"||plain.title==="請先查看正式試喝說明")return {...plain,contextId:current?.id||"",cards:[],choices:[]};
+
+    if(declinesTrial&&/試喝/.test(plain.title))return {title:"了解，不需要試喝",text:"您也可以查看商品、選購或詢問其他問題。",links:[sales,route("看商品總覽","products.html")],contextId:matches.length===1?matches[0].id:current?.id||"",cards:[],choices:[]};
     const recipeAsked=key==="recipe"||/(?:怎麼煮|如何煮|一起煮|怎麼燉|怎麼加進湯|煮湯|燉湯|料理搭配)/.test(q);
     if(recipeAsked){
       const p=matches.length===1?matches[0]:current;
@@ -442,24 +466,27 @@
       const cards=[...data.contents];if(target.file==="recipes.html"&&preferred){const i=cards.findIndex(x=>x.id===preferred);if(i>0)cards.unshift(cards.splice(i,1)[0]);}
       for(let i=0;i<cards.length;i++){const info=cards[i],fold=doc.createElement("details"),name=doc.createElement("summary"),body=doc.createElement("p");name.textContent=info.heading;body.textContent=info.text;fold.append(name,body);if(cards.length===1||i===0&&target.file.startsWith("product-"))fold.open=true;readerContent.append(fold);}
     }else{const note=doc.createElement("p");note.className="xjwc-reader-note";note.textContent="目前無法載入這份公開資料，您可以回到對話，或自行開啟完整官網頁面。";readerContent.append(note);}
+    if(target.file==="trial.html")readerContent.append(anchor(trialLine));
     readerContent.append(anchor(route("另開完整官網頁面",target.href),true));
   }
-  function productCard(p){const card=doc.createElement("div");card.className="xjwc-productcard";
+  function productCard(p,omitBuy=false){const card=doc.createElement("div");card.className="xjwc-productcard";
     if(p.image){const img=doc.createElement("img");img.src=new URL(p.image,base).href;img.alt=p.name+"正式產品圖";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{img.style.visibility="hidden";},{once:true});card.append(img);}
     const info=doc.createElement("div"),title=doc.createElement("h4"),spec=doc.createElement("p");title.textContent=p.name;spec.textContent=p.spec+(p.summary?" · "+p.summary:"");info.append(title,spec);card.append(info);
     const actions=doc.createElement("div");actions.className="xjwc-card-actions";
-    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)),link(salesFor(p,true)));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
+    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)));if(!omitBuy)actions.append(link(salesFor(p,true)));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
   }
   function display(a){
     const result=doc.createElement("section");result.className="xjwc-answer";
     const title=doc.createElement("h3"),body=doc.createElement("p");title.textContent=a.title;body.textContent=a.text;result.append(title,body);
-    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p));}
+    const explicitBuy=a.links.find(l=>l.label==="到 LINE 選購這款");
+    if(explicitBuy){const direct=doc.createElement("div");direct.className="xjwc-links";direct.append(link(explicitBuy));result.append(direct);}
+    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p,explicitBuy?.href===salesFor(p,true).href));}
     if(a.choices?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const id of a.choices){const p=knowledge.products.find(x=>x.id===id);if(p)group.append(button(p.name,()=>respond("products","",p.name,p.id)));}result.append(group);}
     // Card buttons already provide these exact destinations: do not repeat them beneath the card.
     if(a.clarify?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const [key,label] of a.clarify)group.append(button(label,()=>respond(key,"",label)));result.append(group);}
     const cardLinks=new Set();
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(salesFor(p,true).href);}}
-    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
+    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(l!==explicitBuy&&!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     // Offer a small number of relevant next questions rather than sending people to a FAQ by default.
     const p=knowledge.products.find(x=>x.id===a.contextId);
     if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|價格及購買|人工客服|試喝|專人協助|訂單|我先確認/.test(a.title)){
