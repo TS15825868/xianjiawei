@@ -498,6 +498,8 @@ test('public catalog search normalizes only known aliases and true equivalent vo
  assert.equal(match('130cc玻璃罐',terms('30cc玻璃罐')),false);
  assert.equal(match('1800cc',terms('180ml')),false);
  assert.equal(match('60毫升 × 12入／盒',terms('60ml')),true);
+ assert.equal(match('1 × 30cc',terms('30ml')),true);
+ assert.equal(match('1 × 30cc',terms('130ml')),false);
  assert.equal(match('75g／罐',terms('75 g')),true);
  assert.equal(match('四珍寶',terms('四珍寶')),true);
  for(const page of ['choose.html','products.html'])assert.match(read(page),/site-catalog-search\.js\?v=20261230-search-v1/);
