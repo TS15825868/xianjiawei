@@ -81,6 +81,17 @@ async function expectedAnswer(page,dialog,part,pattern){
     fs.mkdirSync("visual-evidence-"+engine,{recursive:true});
     await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-"+device+"-"+path.replace(".html","")+".png"});
     const input=dialog.locator("#xjwc-question");
+    if(device==="phone"&&path==="index.html"){
+      const u=page.url();
+      await input.fill("想煮湯，也可以試喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/3罐免費/);
+      await dialog.locator(".xjwc-answer").last().getByRole("link",{name:"看運費與申請試喝"}).click();
+      const trialReader=dialog.locator(".xjwc-reader");await trialReader.getByRole("link",{name:"前往 LINE 申請試喝"}).waitFor({state:"visible"});assert.equal(await trialReader.getByRole("link",{name:"前往 LINE 申請試喝"}).getAttribute("href"),LINE_TRIAL);await trialReader.locator(".xjwc-reader-back").click();
+      await input.fill("想在家喝，怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"p",/180cc/);
+      assert.equal(await dialog.locator(".xjwc-answer").last().getByRole("link",{name:"到 LINE 選購這款",exact:true}).first().getAttribute("href"),"https://line.me/R/oaMessage/%40762jybnm/?"+encodeURIComponent("龜鹿飲180cc鋁袋怎麼買"));
+      await input.fill("運費多少");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/一般購買還是試喝/);
+      await dialog.locator(".xjwc-answer").last().getByRole("button",{name:"一般商品運費"}).click();await expectedAnswer(page,dialog,"h3",/一般商品配送運費/);
+      await input.fill("你好，想問180ml怎麼保存？");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc.*保存/);assert.equal(page.url(),u);
+    }
     await input.fill("龜鹿膏");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
     const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
     await card.locator("img").waitFor({state:"visible"});await page.waitForFunction(()=>{const i=document.querySelector(".xjwc-answer:last-child .xjwc-productcard img");return i?.complete&&i.naturalWidth>0});
