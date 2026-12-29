@@ -83,12 +83,33 @@
     return [...page.querySelectorAll("#faq-results details")].map((d,i)=>({id:"public-faq-"+i,question:d.querySelector("summary")?.textContent.trim()||"",text:[...d.querySelectorAll("p")].map(x=>x.textContent.trim()).filter(Boolean).join("\n"),aliases:(d.dataset.faqPhrases||"").split("|").filter(Boolean)})).filter(x=>x.question&&x.text);
 
   }
+  // Safety routing only: no diagnosis, causation or assurances. Keep clause boundaries
+  // so a negated symptom cannot hide a positive symptom in a following clause.
+  function safetyAnswer(input){
+    const raw=String(input||"").normalize("NFKC").toLowerCase().replace(/[ \t]/g,"");
+    function mentioned(pattern,prevention=false){
+      return [...raw.matchAll(pattern)].some(m=>{
+        const prefix=raw.slice(0,m.index);
+        if(/(?:不是|並非|不能|不代表)(?:完全)?(?:並沒有|沒有|並無|無|沒|未曾|未|不曾)(?:出現|發生|感到|覺得)?$/.test(prefix))return true;
+        if(/(?:並沒有|沒有|並無|無|沒|未曾|未|不曾)(?:出現|發生|感到|覺得)?$/.test(prefix))return false;
+        if(prevention&&/(?:避免|預防|防止|防|不要|不會|不讓|不易|防範)$/.test(prefix))return false;
+        return true;
+      });
+    }
+    if(mentioned(/胸痛|胸悶|呼吸困難|呼吸不順|喘不過氣|昏倒|意識不清|大量出血/g))
+      return {title:"請先尋求緊急醫療協助",text:"若您目前出現這些急迫症狀，請立即撥打119或就醫，不要等待客服回覆。",links:[]};
+    if(mentioned(/頭暈|暈眩|眩暈|頭昏|噁心|嘔吐|腹瀉|腹痛|身體不適|(?:食用|吃|喝|試喝)(?:完|了|後)(?:後)?(?:感到|覺得)?不舒服/g))
+      return {title:"食用後不適請先就醫",text:"若食用後出現身體不適，請先停止食用並儘速就醫，由醫師評估原因。若出現胸悶、呼吸困難等急迫症狀，請立即撥打119。商品相關問題可由官方 LINE 人工客服協助，但請勿延誤就醫。",links:[handoff]};
+    if(mentioned(/發霉|發黴|霉斑|黴斑|變質|腐敗|酸臭|異味/g,true))
+      return {title:"疑似商品變質請先停止食用",text:"若商品有發霉、異味或疑似變質情形，請勿食用或以加熱方式繼續食用。可透過官方 LINE 由專人協助確認商品及後續處理；此處不用輸入個人資料。",links:[handoff]};
+    return null;
+  }
   function answer(knowledge, key, contextId, input=""){
     const products=knowledge?.products||[], answers=knowledge?.answers||new Map();
     const current = products.find(p=>p.id===contextId);
     const q=normalize(input);
     // Safety and human handoff have priority over product matches and convenient food answers.
-    if(q && /(?:胸痛|呼吸困難|喘不過氣|昏倒|意識不清|大量出血)/.test(q)) return {title:"請先尋求緊急醫療協助",text:"如有急迫危險症狀，請立即就醫或撥打119。",links:[]};
+    const safety=safetyAnswer(input);if(safety)return safety;
     if(q && /(?:治療|療效|功效|改善|痊癒|醫療|生病|疾病|慢性病|糖尿|高血壓|腎病|腎臟|肝病|癌|過敏|孕婦|懷孕|哺乳|幼兒|小孩|兒童|寵物|毛孩|狗|貓|手術|藥物|服藥|吃藥|西藥|抗凝血|副作用|禁忌|體質|症狀|疼痛|腰痠|腰酸|關節痛|膝蓋痛|血糖|血壓|關節炎|失眠)/.test(q))
       return {title:"個人適用性請先確認",text:"我可以協助查詢產品成分、規格與一般食用方式。若涉及個人健康、用藥或是否適合食用，請先諮詢醫師或藥師，商品資訊可由仙加味人工客服協助。",links:[handoff]};
     if(q && /(?:訂單|訂購了|退款|退貨|換貨|客訴|取消|物流單號|查單|未收到|欠款|付款|轉帳|驗證碼|密碼|信用卡|地址|電話|身分證|個資)/.test(q)) return fallback("訂單、付款、售後與個別問題請由官方 LINE 專人處理；此處不用輸入個人資料。");
@@ -170,8 +191,8 @@
     q=keywords[q]||q;
     const current=products.find(p=>p.id===contextId);
     const matches=q?products.filter(p=>p.aliases.some(a=>aliasMatches(q,a))):[];
-    const plain=answer(knowledge,key,contextId,q);
-    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
+    const plain=safetyAnswer(input)||answer(knowledge,key,contextId,q);
+    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質請先停止食用)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
@@ -489,13 +510,13 @@
     const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(l!==explicitBuy&&!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     // Offer a small number of relevant next questions rather than sending people to a FAQ by default.
     const p=knowledge.products.find(x=>x.id===a.contextId);
-    if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|價格及購買|人工客服|試喝|專人協助|訂單|我先確認/.test(a.title)){
+    if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|食用後不適|疑似商品變質|價格及購買|人工客服|試喝|專人協助|訂單|我先確認/.test(a.title)){
       const next=doc.createElement("div");next.className="xjwc-next";
       const ideas=[[/使用方式|食用方式/,"use","怎麼吃"],[/成分/,"ingredients","看成分"],[/料理搭配/,"recipe","怎麼煮"],[/保存/,"storage","怎麼保存"],[/價格/,"price","價格與購買"]].filter(([pattern])=>!pattern.test(a.title)).slice(0,2);
       for(const [,k,l] of ideas)next.append(button(l,()=>respond(k,"",l,p.id)));
       if(next.childElementCount)result.insertBefore(next,links.childElementCount?links:null);
     }
-    for(const l of links.children){if(!l.href.startsWith("https://line.me/")||l.href===HELP&&!/人工客服|個人適用性|專人/.test(a.title))l.classList.add("xjwc-secondary");}
+    for(const l of links.children){if(!l.href.startsWith("https://line.me/")||l.href===HELP&&!/人工客服|個人適用性|食用後不適|疑似商品變質|專人/.test(a.title))l.classList.add("xjwc-secondary");}
     chat.append(result);return result;
   }
   async function respond(key,q="",label="",chosenId=""){
