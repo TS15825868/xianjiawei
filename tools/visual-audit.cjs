@@ -52,6 +52,22 @@ for(const [device,viewport]of Object.entries(devices)){
   if(file==='faq.html'){
    const detail=page.locator('.faq-list details').first();if(await detail.evaluate(e=>e.open))await detail.locator('summary').click();await detail.locator('summary').click();check(await detail.evaluate(e=>e.open),'faq-open',{file,device});await page.screenshot({type:'jpeg',quality:86,path:`${dir}/${device}-faq-open.jpg`,fullPage:file==='index.html'||file==='products.html'});
   }
+  if(file==='choose.html'||file==='products.html'){
+   const compare=file==='choose.html';
+   const query=page.locator(compare?'#choose-current-query':'#catalog-query');
+   const cards=page.locator(compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3');
+   await query.waitFor({state:'visible'});
+   await page.waitForFunction(sel=>document.querySelectorAll(sel).length===11,compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3',{timeout:12000});
+   const catalogCases=[['180ml',['龜鹿飲180cc鋁袋']],['１８０ ｍＬ',['龜鹿飲180cc鋁袋']],['30 毫升',['龜鹿飲30cc玻璃罐']],['龜鹿飲 180 毫升',['龜鹿飲180cc鋁袋']],['龟鹿',['龜鹿膏','龜鹿飲30cc玻璃罐','龜鹿飲180cc鋁袋','龜鹿活力飲（葡萄糖胺）']],['龜鹿高',['龜鹿膏']],['鹿容粉',['鹿茸粉']],['130ml',[]],['30cc',['龜鹿飲30cc玻璃罐']],['四珍寶',['四珍寶']]];
+   for(const [term,expected] of catalogCases){
+    await query.fill(term);
+    const actual=(await cards.allTextContents()).map(t=>t.trim()).sort();
+    check(JSON.stringify(actual)===JSON.stringify(expected.slice().sort()),'catalog-query-alias',{file,device,term,actual,expected});
+   }
+   if(compare){await page.locator('#choose-current-reset').click();check(await query.evaluate(e=>e===document.activeElement),'catalog-clear-focus',{file,device});}
+   else await query.fill('');
+   check(await cards.count()===11,'catalog-clear-eleven',{file,device,count:await cards.count()});
+  }
   if(file==='products.html'){
    const buttons=page.locator('[data-product-intro="1"]');const n=await buttons.count();check(n>0,'product-intros',{file,device,count:n});
    for(let i=0;i<n;i++){
