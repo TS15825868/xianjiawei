@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261230-1/);
+  assert.match(boot,/site-concierge\.js\?v=20261230-2/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -189,4 +189,35 @@ test("urgent and adverse food reactions override trial, sales, cooking and stora
  assert.match(q("龜鹿膏怎麼買").title,/價格及購買/);
  assert.match(q("沒有包裝破損，龜鹿飲180ml怎麼保存").title,/180cc.*保存/);
  assert.match(q("龜鹿飲變質喝完呼吸不順").title,/緊急醫療/);
+});
+
+test("concierge search exact public volume aliases and contradictory packaging",()=>{
+ const q=(term,scope="all")=>searchKnowledge(k,term,scope);
+ for(const [term,ids] of [["80cc",[]],["130ml",[]],["30毫升",["guilu-drink-30"]],["１８０ 毫升",["guilu-drink-180"]],["180ml鋁袋",["guilu-drink-180"]],["龜鹿飲 180ml",["guilu-drink-180"]],["60ml",["jinan-sisheng-siwuyin","guilu-vitality"]],["60cc",["jinan-sisheng-siwuyin","guilu-vitality"]],["180cc玻璃罐",[]],["30cc鋁袋",[]]])assert.deepEqual(q(term).products.map(p=>p.id),ids);
+ assert.equal(q("80cc").faq.length,0);assert.equal(q("130ml").faq.length,0);
+ assert.ok(q("30毫升","faq").faq.length>0);
+ assert.ok(q("枸杞").products.some(p=>p.id==="guilu-gao"));
+ assert.ok(q("運費").topics.some(([id])=>id==="delivery"));
+ assert.ok(q("試喝").faq.some(x=>x.id==="trial-30cc"));
+ for(const term of ["180cc玻璃罐怎麼喝","30cc鋁袋怎麼買","180毫升是玻璃罐嗎"]){
+   const a=conversationalAnswer(k,"guilu-gao","",term);assert.match(a.title,/確認龜鹿飲包裝/);assert.equal(a.contextId,"");assert.deepEqual(a.choices,["guilu-drink-30","guilu-drink-180"]);assert.ok(a.links.every(l=>!l.href.includes("line.me")));
+ }
+ assert.equal(conversationalAnswer(k,"guilu-gao","","180毫升怎麼喝").contextId,"guilu-drink-180");
+ assert.deepEqual(conversationalAnswer(k,"guilu-gao","","60ml").choices,["jinan-sisheng-siwuyin","guilu-vitality"]);
+ assert.match(conversationalAnswer(k,"","","30cc玻璃罐與180cc鋁袋差異").title,/容量與包裝/);
+ assert.match(conversationalAnswer(k,"","","懷孕180cc玻璃罐想買").title,/個人適用性/);
+ assert.match(conversationalAnswer(k,"","","龜鹿膏胸悶180cc玻璃罐想買").title,/緊急醫療/);
+});
+
+test("unknown or ambiguous package-size purchase does not inherit previous SKU or produce a purchase CTA",()=>{
+ for(const context of ["guilu-gao","guilu-drink-180"]){
+  const q=term=>conversationalAnswer(k,context,"",term);
+  for(const term of ["龜鹿飲80cc怎麼買","130ml想購買","想買130ml"]){
+   const a=q(term);assert.match(a.title,/沒有相符的容量/);assert.equal(a.contextId,"");assert.ok(a.links.every(l=>!l.href.includes("line.me")));
+  }
+  const a=q("60ml怎麼買");assert.deepEqual(a.choices,["jinan-sisheng-siwuyin","guilu-vitality"]);assert.equal(a.contextId,"");assert.ok(a.links.every(l=>!l.href.includes("line.me")));
+  assert.equal(q("180ml怎麼買").contextId,"guilu-drink-180");
+  assert.equal(q("多少錢").contextId,context);
+  assert.match(q("180cc可以試喝嗎").text,/3罐免費/);
+ }
 });
