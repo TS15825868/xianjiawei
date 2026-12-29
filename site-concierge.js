@@ -198,6 +198,11 @@
       return {title:"仙加味小老闆",text:/^(?:謝謝|感謝|多謝|好的|知道了|ok|了解)$/.test(q)?"不客氣！還想了解哪款商品，都可以繼續問我。":"您好！您可以直接輸入想了解的商品或問題。",links:[],contextId:current?.id||"",cards:[],choices:[]};
     if(/^(?:這個|這款|那個|那款|它)?(?:多少|幾多)$/.test(q))return {title:"您是想問價格還是食用份量？",text:"選一下，我就知道您想了解哪一項。",links:[],contextId:current?.id||"",cards:[],choices:[],clarify:[["price","查價格"],["use","食用方式與份量"]]};
     const exactFaq=(knowledge?.faqEntries||[]).find(a=>key==="faq:"+a.id||(q&&[a.question,...(a.aliases||[])].some(v=>normalize(v)===q)));
+    // When a known product is explicitly selected, preserve storage details alongside the requested transaction action.
+    if(matches.length===1&&wantsPrice&&/(?:保存|冷藏|冷凍|開封|放多久)/.test(q)){
+      const p=matches[0], a=answer(knowledge,"storage",p.id);
+      return {...a,text:a.text+"\n價格與訂購請前往官方 LINE，開啟後由您自行送出訊息。",links:[salesFor(p,wantsBuy),...a.links],contextId:p.id,cards:[],choices:[]};
+    }
     // Transaction requests must open the verified LINE navigation command, not send an order.
     if(wantsPrice||/價格及購買方式/.test(plain.title)||/^(?:我要買|想買|開始下單|訂購|結帳|購買)$/.test(q)){
       // A size-less drink query must not inherit a completely different selected product.
