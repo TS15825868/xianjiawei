@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261229-3/);
+  assert.match(boot,/site-concierge\.js\?v=20261229-4/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -148,3 +148,18 @@ test("LINE handoff uses only recognized public product and explicit intent",()=>
 test("search covers public products, aliases, short keywords, and FAQ",()=>{assert.equal(searchKnowledge(k,"","products").products.length,11);assert.ok(searchKnowledge(k,"龟鹿高").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"枸杞","products").products.some(p=>p.id==="guilu-gao"));assert.ok(searchKnowledge(k,"錢").topics.some(([id])=>id==="price"));assert.ok(searchKnowledge(k,"煮").topics.some(([id])=>id==="recipe"));assert.equal(searchKnowledge(k,"不可能存在搜尋字串").products.length,0);assert.equal(searchKnowledge(k,"錢","products").topics.length,0);});
 
 test("recommendations use real product forms and never health claims",()=>{const a=conversationalAnswer(k,"","","幫我推薦");assert.equal(a.clarify.length,4);for(const [key,id] of [["recommend-portable","guilu-drink-30"],["recommend-home","guilu-drink-180"],["recommend-cook","guilu-gao"],["recommend-powder","luerong-fen"]]){const r=conversationalAnswer(k,"",key,"");assert.equal(r.contextId,id);assert.deepEqual(r.cards,[id]);assert.doesNotMatch(r.text,/治療|療效|改善/);}assert.match(conversationalAnswer(k,"","","糖尿病推薦").title,/個人適用性/);assert.equal(conversationalAnswer(k,"","","有沒有方便攜帶的").contextId,"guilu-drink-30");assert.equal(conversationalAnswer(k,"","","想煮湯又方便攜帶").clarify.length,4);assert.match(conversationalAnswer(k,"","","腰痠想煮湯").title,/個人適用性/);});
+
+test("mixed trial and purchasing intent, shipping choice and exact size aliases",()=>{
+ const q=(value,ctx="",key="")=>conversationalAnswer(k,ctx,key,value);
+ const t=q("想煮湯，也可以試喝嗎");assert.match(t.text,/龜鹿膏/);assert.match(t.text,/3罐免費/);assert.ok(t.links.some(l=>l.href===LINE_TRIAL));
+ const b=q("想在家喝，怎麼買");assert.equal(b.contextId,"guilu-drink-180");assert.equal(b.links[0].href,salesFor(k.products.find(p=>p.id===b.contextId),true).href);
+ const d=q("運費多少");assert.deepEqual(d.clarify,[["purchase-shipping","一般商品運費"],["trial","試喝運費"]]);assert.doesNotMatch(q("","",d.clarify[0][0]).text,/60元|100元/);
+ assert.match(q("","","trial").text,/60元/);
+ for(const [query,id] of [["你好，想問180ml怎麼保存？","guilu-drink-180"],["３０ｍＬ怎麼喝","guilu-drink-30"]])assert.equal(q(query,"guilu-gao").contextId,id);
+ assert.equal(q("130ml怎麼保存","guilu-gao").contextId,"");
+ assert.match(q("180cc可以試喝嗎").text,/並非180cc鋁袋/);
+ assert.match(q("懷孕想煮湯，也可以試喝嗎").title,/個人適用性/);
+ assert.match(q("胸痛想試喝").text,/119/);
+ assert.equal(q("退款想試喝").links[0].href,HELP);
+ assert.ok(searchKnowledge(k,"180ml","products").products.some(p=>p.id==="guilu-drink-180"));
+});
