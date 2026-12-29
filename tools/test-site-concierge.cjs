@@ -176,16 +176,17 @@ test("negative trial intent never overrides an explicit purchase or price; stora
 
 test("urgent and adverse food reactions override trial, sales, cooking and storage; positive vs negated",()=>{
  const q=(value,ctx="guilu-gao")=>conversationalAnswer(k,ctx,"",value);
- for(const query of ["龜鹿膏胸悶","龜鹿飲喝完呼吸不順","沒有胸悶，但呼吸不順","沒有，胸悶","並非沒有胸悶"]){
+ for(const query of ["龜鹿膏胸悶","龜鹿飲喝完呼吸不順","沒有胸悶，但呼吸不順","沒有，胸悶","並非沒有胸悶","喝完喉嚨腫","試喝後嘴唇腫而且呼吸不順"]){
    const a=q(query);assert.match(a.title,/緊急醫療/);assert.match(a.text,/119/);assert.deepEqual(a.links,[]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
  }
- for(const query of ["試喝後頭暈","龜鹿飲怎麼保存吃完後暈眩","想下單但喝完後噁心","吃完後不舒服"]){
+ for(const query of ["試喝後頭暈","龜鹿飲怎麼保存吃完後暈眩","想下單但喝完後噁心","吃完後不舒服","喝完心悸","試喝後皮疹","試喝後嘴唇腫"]){
    const a=q(query);assert.match(a.title,/食用後不適/);assert.match(a.text,/停止食用.*就醫/);assert.deepEqual(a.links.map(l=>l.href),[HELP]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
  }
- for(const query of ["龜鹿膏發霉","龜鹿膏變質怎麼買","想試喝但有黴斑"]){
+ for(const query of ["龜鹿膏發霉","龜鹿膏變質怎麼買","想試喝但有黴斑","龜鹿膏漏液怎麼買","龜鹿飲滲漏","龜鹿飲膨罐","龜鹿飲脹包","龜鹿飲包裝破損"]){
    const a=q(query);assert.match(a.title,/疑似商品變質/);assert.match(a.text,/請勿食用/);assert.deepEqual(a.links.map(l=>l.href),[HELP]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
  }
  for(const query of ["龜鹿膏沒有發霉怎麼保存","龜鹿膏怎麼保存才不會發霉","沒有頭暈，龜鹿膏怎麼保存","沒有胸悶，龜鹿膏怎麼保存"]){assert.match(q(query).title,/龜鹿膏.*保存/);}
  assert.match(q("龜鹿膏怎麼買").title,/價格及購買/);
+ assert.match(q("沒有包裝破損，龜鹿飲180ml怎麼保存").title,/180cc.*保存/);
  assert.match(q("龜鹿飲變質喝完呼吸不順").title,/緊急醫療/);
 });
