@@ -427,3 +427,61 @@ test('not-found recovery provides direct human service, FAQ and usable navigatio
   assert.match(html,/\.hero-actions \.btn:focus-visible\{outline:3px/);
   assert.match(html,/body\[data-page="404"\] \.hero-actions \.btn\{width:100%;min-height:48px/);
 });
+
+
+async function runChooseSearchFixture(options={}) {
+  class Element {
+    constructor(tag) { this.tagName=tag; this.children=[]; this.dataset={}; this.attrs={}; this.handlers={}; this.style={}; this.value=''; this.hidden=false; this.textContent=''; this.classList={toggle:()=>{}}; }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children=children; }
+    setAttribute(key,value) { this.attrs[key]=value; }
+    addEventListener(event,handler) { this.handlers[event]=handler; }
+    dispatch(event, extra={}) { this.handlers[event]?.(extra); }
+    querySelectorAll(selector) { return this.children.filter(child=>selector==='button' && child.tagName==='button'); }
+    focus() { this.focused=true; }
+  }
+  const ids=Object.fromEntries(['choose-current-products','choose-current-filters','choose-current-status','choose-current-search','choose-current-query','choose-current-reset'].map(id=>[id,new Element('div')]));
+  const search=ids['choose-current-search'],query=ids['choose-current-query'],reset=ids['choose-current-reset'];
+  search.hidden=true;
+  const quick=new Element('a'); quick.dataset.chooseCategory='drink';
+  const fixtures={'public-product-master.json':JSON.parse(read('public-product-master.json')),'partner-catalog.json':JSON.parse(read('partner-catalog.json'))};
+  let resume; const delayed=new Promise(resolve=>{resume=resolve;});
+  const fakeDocument={getElementById:id=>ids[id],querySelectorAll:s=>s==='[data-choose-category]'?[quick]:[],querySelector:()=>null,createElement:tag=>new Element(tag)};
+  vm.runInNewContext(read('site-choose-current-catalog.js'),{document:fakeDocument,location:{href:'https://example.com/choose.html'},URL,window:{},fetch:async key=>{await delayed;if(options.failOwn&&key==='public-product-master.json'||options.failPartner&&key==='partner-catalog.json')throw Error('network');return {ok:true,json:async()=>fixtures[key]};}});
+  if(options.earlyClick)quick.dispatch('click');
+  resume(); await new Promise(resolve=>setImmediate(resolve));
+  const cards=()=>ids['choose-current-products'].children.map(card=>card.children[0]?.attrs?.['aria-label']);
+  const status=()=>ids['choose-current-status'].textContent;
+  const filter=key=>ids['choose-current-filters'].children.find(button=>button.dataset.category===key);
+  const type=value=>{query.value=value;query.dispatch('input');};
+  return {search,query,reset,quick,cards,status,filter,type,ids};
+}
+test('choose page has one accessible local product search and clear control',()=>{
+  const h=read('choose.html');
+  assert.match(h,/id="choose-current-search" class="choose-current-search" hidden/);
+  assert.match(h,/<label for="choose-current-query">搜尋商品<\/label>/);
+  assert.match(h,/id="choose-current-query" type="search"/);
+  assert.match(h,/#choose-current-query\{[^}]*min-height:48px/);
+  assert.match(h,/#choose-current-reset\{[^}]*min-height:48px/);
+});
+test('choose search handles exact catalog authority, normalized sizes, zero results and reset',async()=>{
+  const f=await runChooseSearchFixture();
+  assert.equal(f.search.hidden,false);
+  assert.equal(f.cards().length,11);
+  assert(f.cards().every(Boolean));
+  f.filter('powder').dispatch('click');f.type('３０ ＣＣ');assert.equal(f.filter('all').attrs['aria-pressed'],'true');assert.deepEqual(f.cards(),['查看龜鹿飲30cc玻璃罐商品介紹']);
+  f.type('180 cc');assert.deepEqual(f.cards(),['查看龜鹿飲180cc鋁袋商品介紹']);
+  f.type('花旗參 軟糖');assert.equal(f.cards().length,2);
+  f.filter('drink').dispatch('click');assert.equal(f.cards().length,0);assert.match(f.status(),/找不到符合/);
+  f.reset.dispatch('click');assert.equal(f.cards().length,11);assert.equal(f.query.value,'');assert.equal(f.query.focused,true);assert.equal(f.filter('all').attrs['aria-pressed'],'true');
+  f.type('鹿茸粉');assert.equal(f.cards().length,1);
+  let prevented=false; f.query.dispatch('keydown',{key:'Escape',preventDefault:()=>{prevented=true;}});
+  assert(prevented);assert.equal(f.cards().length,11);
+  f.type('丹參茶');f.quick.dispatch('click');assert.equal(f.query.value,'');assert.equal(f.filter('drink').attrs['aria-pressed'],'true');assert.equal(f.cards().length,4);
+});
+test('choose quick selection during load is honored and partial source warnings persist',async()=>{
+  const f=await runChooseSearchFixture({earlyClick:true,failPartner:true});assert.equal(f.filter('drink').attrs['aria-pressed'],'true');assert.equal(f.cards().length,2);assert.match(f.status(),/部分商品資料暫未載入/);
+  f.type('不存在');assert.equal(f.cards().length,0);assert.match(f.status(),/部分商品資料暫未載入/);assert.match(f.status(),/找不到符合/);
+  f.reset.dispatch('click');assert.equal(f.cards().length,4);assert.match(f.status(),/部分商品資料暫未載入/);assert.doesNotMatch(f.status(),/共 4 項正式公開商品/);
+  const g=await runChooseSearchFixture({failOwn:true,failPartner:true});assert.equal(g.search.hidden,true);assert.equal(g.ids['choose-current-products'].children[0].href,'products.html');assert.match(g.status(),/暫時無法載入/);
+});
