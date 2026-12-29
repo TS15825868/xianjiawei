@@ -462,22 +462,24 @@
     if(target.file==="trial.html")readerContent.append(anchor(trialLine));
     readerContent.append(anchor(route("另開完整官網頁面",target.href),true));
   }
-  function productCard(p){const card=doc.createElement("div");card.className="xjwc-productcard";
+  function productCard(p,omitBuy=false){const card=doc.createElement("div");card.className="xjwc-productcard";
     if(p.image){const img=doc.createElement("img");img.src=new URL(p.image,base).href;img.alt=p.name+"正式產品圖";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{img.style.visibility="hidden";},{once:true});card.append(img);}
     const info=doc.createElement("div"),title=doc.createElement("h4"),spec=doc.createElement("p");title.textContent=p.name;spec.textContent=p.spec+(p.summary?" · "+p.summary:"");info.append(title,spec);card.append(info);
     const actions=doc.createElement("div");actions.className="xjwc-card-actions";
-    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)),link(salesFor(p,true)));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
+    actions.append(link(route("查看商品",p.page)),button("食用方式",()=>respond("use","","食用方式",p.id)),button("料理搭配",()=>respond("recipe","","怎麼煮",p.id)));if(!omitBuy)actions.append(link(salesFor(p,true)));if(p.id==="guilu-drink-30")actions.append(button("申請試喝",()=>respond("trial","","申請試喝")));card.append(actions);return card;
   }
   function display(a){
     const result=doc.createElement("section");result.className="xjwc-answer";
     const title=doc.createElement("h3"),body=doc.createElement("p");title.textContent=a.title;body.textContent=a.text;result.append(title,body);
-    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p));}
+    const explicitBuy=a.links.find(l=>l.label==="到 LINE 選購這款");
+    if(explicitBuy){const direct=doc.createElement("div");direct.className="xjwc-links";direct.append(link(explicitBuy));result.append(direct);}
+    for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p,explicitBuy?.href===salesFor(p,true).href));}
     if(a.choices?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const id of a.choices){const p=knowledge.products.find(x=>x.id===id);if(p)group.append(button(p.name,()=>respond("products","",p.name,p.id)));}result.append(group);}
     // Card buttons already provide these exact destinations: do not repeat them beneath the card.
     if(a.clarify?.length){const group=doc.createElement("div");group.className="xjwc-choice";for(const [key,label] of a.clarify)group.append(button(label,()=>respond(key,"",label)));result.append(group);}
     const cardLinks=new Set();
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p){cardLinks.add(p.page);cardLinks.add(salesFor(p,true).href);}}
-    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
+    const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(l!==explicitBuy&&!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     // Offer a small number of relevant next questions rather than sending people to a FAQ by default.
     const p=knowledge.products.find(x=>x.id===a.contextId);
     if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|價格及購買|人工客服|試喝|專人協助|訂單|我先確認/.test(a.title)){
