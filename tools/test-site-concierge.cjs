@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261229-4/);
+  assert.match(boot,/site-concierge\.js\?v=20261230-1/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -172,4 +172,20 @@ test("negative trial intent never overrides an explicit purchase or price; stora
  }
  assert.ok(!q("不想試喝").links.some(l=>l.href===LINE_TRIAL));
  const a=q("180ml怎麼保存和怎麼買","guilu-gao");assert.match(a.text,/儘速飲用完畢/);assert.equal(a.contextId,expected.id);assert.equal(a.links[0].href,salesFor(expected,true).href);
+});
+
+test("urgent and adverse food reactions override trial, sales, cooking and storage; positive vs negated",()=>{
+ const q=(value,ctx="guilu-gao")=>conversationalAnswer(k,ctx,"",value);
+ for(const query of ["龜鹿膏胸悶","龜鹿飲喝完呼吸不順","沒有胸悶，但呼吸不順","沒有，胸悶","並非沒有胸悶"]){
+   const a=q(query);assert.match(a.title,/緊急醫療/);assert.match(a.text,/119/);assert.deepEqual(a.links,[]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
+ }
+ for(const query of ["試喝後頭暈","龜鹿飲怎麼保存吃完後暈眩","想下單但喝完後噁心","吃完後不舒服"]){
+   const a=q(query);assert.match(a.title,/食用後不適/);assert.match(a.text,/停止食用.*就醫/);assert.deepEqual(a.links.map(l=>l.href),[HELP]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
+ }
+ for(const query of ["龜鹿膏發霉","龜鹿膏變質怎麼買","想試喝但有黴斑"]){
+   const a=q(query);assert.match(a.title,/疑似商品變質/);assert.match(a.text,/請勿食用/);assert.deepEqual(a.links.map(l=>l.href),[HELP]);assert.deepEqual(a.cards,[]);assert.deepEqual(a.choices,[]);
+ }
+ for(const query of ["龜鹿膏沒有發霉怎麼保存","龜鹿膏怎麼保存才不會發霉","沒有頭暈，龜鹿膏怎麼保存","沒有胸悶，龜鹿膏怎麼保存"]){assert.match(q(query).title,/龜鹿膏.*保存/);}
+ assert.match(q("龜鹿膏怎麼買").title,/價格及購買/);
+ assert.match(q("龜鹿飲變質喝完呼吸不順").title,/緊急醫療/);
 });
