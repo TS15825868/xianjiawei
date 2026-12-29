@@ -58,10 +58,11 @@ for(const [device,viewport]of Object.entries(devices)){
    const cards=page.locator(compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3');
    await query.waitFor({state:'visible'});
    await page.waitForFunction(sel=>document.querySelectorAll(sel).length===11,compare?'#choose-current-products .choose-current-card h3':'#catalog-product-grid .product-card:not([hidden]) h3',{timeout:12000});
-   const catalogCases=[['180ml',['龜鹿飲180cc鋁袋']],['１８０ ｍＬ',['龜鹿飲180cc鋁袋']],['30 毫升',['龜鹿飲30cc玻璃罐']],['龜鹿飲 180 毫升',['龜鹿飲180cc鋁袋']],['龟鹿',['龜鹿膏','龜鹿飲30cc玻璃罐','龜鹿飲180cc鋁袋','龜鹿活力飲（葡萄糖胺）']],['龜鹿高',['龜鹿膏']],['鹿容粉',['鹿茸粉']],['130ml',[]],['30cc',['龜鹿飲30cc玻璃罐']],['四珍寶',['四珍寶']]];
+   const catalogCases=[['180ml',['product-guilu-drink-180cc.html']],['１８０ ｍＬ',['product-guilu-drink-180cc.html']],['30 毫升',['product-guilu-drink-30cc.html']],['龜鹿飲 180 毫升',['product-guilu-drink-180cc.html']],['龟鹿',['product-guilu-gao.html','product-guilu-drink-30cc.html','product-guilu-drink-180cc.html','product-guilu-vitality.html']],['龜鹿高',['product-guilu-gao.html']],['鹿容粉',['product-luerong-fen.html']],['130ml',[]],['30cc',['product-guilu-drink-30cc.html']],['60ml',['product-jinan-siwuyin.html','product-guilu-vitality.html']],['四珍寶',['product-four-treasures.html']]];
+   const catalogLinks=page.locator(compare?'#choose-current-products .choose-current-card__link':'#catalog-product-grid .product-card:not([hidden]) .product-card__actions a');
    for(const [term,expected] of catalogCases){
     await query.fill(term);
-    const actual=(await cards.allTextContents()).map(t=>t.trim()).sort();
+    const actual=(await catalogLinks.evaluateAll(nodes=>nodes.map(a=>new URL(a.href).pathname.split('/').pop()))).sort();
     check(JSON.stringify(actual)===JSON.stringify(expected.slice().sort()),'catalog-query-alias',{file,device,term,actual,expected});
    }
    if(compare){await page.locator('#choose-current-reset').click();check(await query.evaluate(e=>e===document.activeElement),'catalog-clear-focus',{file,device});}
