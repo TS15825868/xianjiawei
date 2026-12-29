@@ -200,9 +200,14 @@
     const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質或包裝異常請先停止食用)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     if(drinkPackConflict(q))return {...plain,contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
-    if(/^60cc(?:呢|嗎)?$/.test(q)){
-      const choices=searchKnowledge(knowledge,"60cc","products").products.map(p=>p.id);
-      if(choices.length)return {title:"請選擇您想了解的60毫升商品",text:"公開商品中有不同的60毫升品項，請選擇其中一款，我再接著介紹。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices};
+    // Explicit package-size inquiries must not inherit the previous product or skip
+    // a required selection. Ordinary amount/recipe questions remain unchanged.
+    const sizeQuestion=q.match(/^(?:請問一下|請問|你好|您好|我想知道|想知道|想問|我想買|想買|我想購買|想購買|我要買|購買|買)*(龜鹿飲)?(\d+cc)(?:小玻璃罐|玻璃罐|鋁袋)?(?:怎麼買|如何購買|想購買|我要買|想買|購買|訂購|下單|價格|價錢|售價|多少錢|怎麼喝|怎麼吃|怎麼用|怎麼保存|保存|成分|規格|容量|介紹)?(?:呢|嗎|呀|啊)?$/);
+    if(sizeQuestion){
+      const [,namedDrink,capacity]=sizeQuestion;
+      const candidates=searchKnowledge(knowledge,capacity,"products").products.filter(p=>!namedDrink||p.id.startsWith("guilu-drink-"));
+      if(!candidates.length)return {title:"目前已載入商品沒有相符的容量",text:namedDrink?"仙加味龜鹿飲目前公開的是30cc玻璃罐與180cc鋁袋，請選擇正確規格。":"請核對商品名稱或容量；您可搜尋其他正式商品。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices:namedDrink?products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id):[]};
+      if(candidates.length>1)return {title:"請選擇您想了解的商品",text:"此容量有不同正式品項，請先選擇其中一款，我再接著介紹或協助確認選購方式。",links:[route("查看商品總覽","products.html")],contextId:"",cards:[],choices:candidates.map(p=>p.id)};
     }
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
