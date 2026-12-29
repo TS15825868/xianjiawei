@@ -142,10 +142,16 @@ async function expectedAnswer(page,dialog,part,pattern){
       const search=dialog.locator("#xjwc-search-query"),results=dialog.locator(".xjwc-search-results");
       await search.fill("180cc");await results.getByRole("button",{name:"龜鹿飲180cc鋁袋",exact:true}).click();await expectedAnswer(page,dialog,"h3",/龜鹿飲180cc/);assert.equal(await dialog.locator(".xjwc-answer").count(),n+1);assert.equal(page.url(),originalURL);
       await dialog.locator(".xjwc-menu-button").click();await dialog.locator(".xjwc-search-open").click();await search.fill("隨機不存在字串");assert.ok(await results.getByRole("button",{name:/直接詢問/}).isVisible());
+      for(const term of ["80cc","130ml","180cc玻璃罐","30cc鋁袋"]){await search.fill(term);assert.ok(await results.getByRole("button",{name:/直接詢問/}).isVisible());}
+      await search.fill("60毫升");assert.ok(await results.getByRole("button",{name:/參仲四物飲/}).isVisible());assert.ok(await results.getByRole("button",{name:/龜鹿活力飲/}).isVisible());
+      await search.fill("１８０ 毫升");assert.ok(await results.getByRole("button",{name:"龜鹿飲180cc鋁袋",exact:true}).isVisible());
       await dialog.locator(".xjwc-search-clear").click();await dialog.locator('[data-scope="faq"]').click();await search.fill("試喝");assert.ok(await results.getByRole("button",{name:/試喝/}).count()>0);
       await dialog.locator(".xjwc-quick-back").click();assert.equal(page.url(),originalURL);assert.equal(await dialog.locator(".xjwc-search-panel").isVisible(),false);assert.ok(await dialog.locator("#xjwc-question").isVisible());
     }
     await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
+    await input.fill("30cc鋁袋怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/確認龜鹿飲包裝/);
+    assert.equal(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count(),2);
+    assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
     await input.fill("糖尿病可以喝嗎");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/個人適用性/);
     assert.ok(network.every(r=>!r.url.includes(encodeURIComponent("龜鹿膏多少錢"))&&!r.url.includes(encodeURIComponent("糖尿病可以喝嗎"))&&!String(r.data).includes("龜鹿膏多少錢")&&!String(r.data).includes("糖尿病可以喝嗎")));
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/concierge|xjwc/i.test(k))),false);
