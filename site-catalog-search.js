@@ -11,11 +11,14 @@
   function terms(value){return canonical(value).trim().split(/\s+/).map(textKey).filter(Boolean);}
   function match(text,queryTerms){
     const normalized=textKey(text);
+    // Keep real separators between numeric fields and after capacities before an ASCII token.
+    // Otherwise "60毫升 × 12入" would collapse into "60cc12入" and erase its unit boundary.
+    const capacityText=canonical(text).replace(/(cc)[\s／/｜|・×，、。-]+(?=[a-z0-9])/g,"$1~").replace(/(\d)[\s／/｜|・×，、。-]+(?=\d)/g,"$1~").replace(/[\s／/｜|・×，、。-]+/g,"");
     return queryTerms.every(term=>{
       // A capacity term beginning with a number may not be a suffix of another number.
       if(/^\d+cc/.test(term)){
         const escaped=term.replace(/[.*+?^$\{\}()|\[\]\\]/g,"\\$&");
-        return new RegExp("(^|[^0-9])"+escaped+(term.endsWith("cc")?"(?![a-z0-9])":"")).test(normalized);
+        return new RegExp("(^|[^0-9])"+escaped+(term.endsWith("cc")?"(?![a-z0-9])":"")).test(capacityText);
       }
       return normalized.includes(term);
     });
