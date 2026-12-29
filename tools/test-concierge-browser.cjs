@@ -91,6 +91,12 @@ async function expectedAnswer(page,dialog,part,pattern){
       await input.fill("運費多少");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/一般購買還是試喝/);
       await dialog.locator(".xjwc-answer").last().getByRole("button",{name:"一般商品運費"}).click();await expectedAnswer(page,dialog,"h3",/一般商品配送運費/);
       await input.fill("你好，想問180ml怎麼保存？");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc.*保存/);assert.equal(page.url(),u);
+      for(const [query,title,body,linkCount] of [["試喝後頭暈",/食用後不適/,/停止食用.*就醫/,1],["龜鹿飲喝完呼吸不順",/緊急醫療/,/119/,0],["龜鹿膏發霉",/疑似商品變質/,/請勿食用/,1]]){
+        await input.fill(query);await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",title);await expectedAnswer(page,dialog,"p",body);
+        const safeAnswer=dialog.locator(".xjwc-answer").last();assert.equal(await safeAnswer.locator("a").count(),linkCount);assert.equal(await safeAnswer.locator("button").count(),0);assert.equal(await safeAnswer.locator(".xjwc-productcard").count(),0);
+      }
+      await input.fill("龜鹿膏怎麼保存才不會發霉");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/龜鹿膏.*保存/);
+
     }
     await input.fill("龜鹿膏");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
     const card=dialog.locator(".xjwc-answer").last().locator(".xjwc-productcard");
