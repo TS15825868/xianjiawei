@@ -63,6 +63,25 @@ async function expectedAnswer(page,dialog,part,pattern){
       assert.ok(layout.h>=layout.visible-2&&layout.top>=-1&&layout.mainH>=300&&layout.allCards&&!layout.formInside,JSON.stringify(layout));
       fs.mkdirSync("visual-evidence-"+engine,{recursive:true});await dialog.screenshot({path:"visual-evidence-"+engine+"/concierge-phone-initial-"+path.replace(".html","")+".png"});
     }
+    if(path==="index.html"){
+      // Keyboard-only overlay selection previously lost focus and skipped the
+      // new answer controls; typing a follow-up must still retain input focus.
+      await dialog.locator(".xjwc-search-direct").press("Enter");
+      await dialog.locator("#xjwc-search-query").fill("龜鹿膏");
+      await dialog.locator(".xjwc-search-results").getByRole("button",{name:"龜鹿膏",exact:true}).press("Enter");
+      await expectedAnswer(page,dialog,"h3",/^龜鹿膏$/);
+      const answer=dialog.locator(".xjwc-answer").last();
+      assert.ok(await answer.locator("h3").evaluate(e=>e===document.activeElement),"keyboard selection did not focus new answer");
+      await page.keyboard.press("Tab");
+      assert.ok(await answer.getByRole("link",{name:"查看商品",exact:true}).evaluate(e=>e===document.activeElement),"Tab skipped answer actions");
+      await answer.getByRole("button",{name:"食用方式",exact:true}).press("Enter");
+      await expectedAnswer(page,dialog,"p",/100～300mL/);
+      assert.ok(await dialog.locator(".xjwc-answer").last().locator("h3").evaluate(e=>e===document.activeElement),"answer action did not focus next answer");
+      const keyboardInput=dialog.locator("#xjwc-question");
+      await keyboardInput.fill("成分");await keyboardInput.press("Enter");await expectedAnswer(page,dialog,"p",/鹿角萃取物/);
+      assert.ok(await keyboardInput.evaluate(e=>e===document.activeElement),"typed follow-up lost input focus");
+      await dialog.locator(".xjwc-reset").click();
+    }
     if(device==="phone"&&path==="index.html"){
       const u=page.url();await dialog.locator(".xjwc-starters").getByRole("button",{name:"幫我推薦"}).click();await expectedAnswer(page,dialog,"h3",/我陪您一起選/);await dialog.locator(".xjwc-answer").last().getByRole("button",{name:"方便攜帶、少量即飲"}).click();await expectedAnswer(page,dialog,"h3",/依您的使用習慣/);assert.equal(await select.inputValue(),"guilu-drink-30");assert.equal(page.url(),u);assert.ok(await dialog.locator(".xjwc-answer").last().locator('a[target="_blank"][href*="line.me"]').count()>0);await dialog.locator(".xjwc-reset").click();
     }

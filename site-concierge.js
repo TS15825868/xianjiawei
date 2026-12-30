@@ -513,7 +513,7 @@
   }
   function display(a){
     const result=doc.createElement("section");result.className="xjwc-answer";
-    const title=doc.createElement("h3"),body=doc.createElement("p");title.textContent=a.title;body.textContent=a.text;result.append(title,body);
+    const title=doc.createElement("h3"),body=doc.createElement("p");title.textContent=a.title;title.tabIndex=-1;body.textContent=a.text;result.append(title,body);
     const explicitBuy=a.links.find(l=>l.label==="到 LINE 選購這款");
     if(explicitBuy){const direct=doc.createElement("div");direct.className="xjwc-links";direct.append(link(explicitBuy));result.append(direct);}
     for(const id of a.cards||[]){const p=knowledge.products.find(x=>x.id===id);if(p)result.append(productCard(p,explicitBuy?.href===salesFor(p,true).href));}
@@ -536,6 +536,9 @@
   }
   async function respond(key,q="",label="",chosenId=""){
     if(busy)return;busy=true;
+    // Keep the conversation reachable for keyboard users when a quick/search
+    // button disappears. Capture before renderQuick/closeQuick can detach it.
+    const focusOrigin=doc.activeElement, buttonFocus=dialog.contains(focusOrigin)&&focusOrigin.matches("button");
     if(chosenId&&knowledge.products.some(x=>x.id===chosenId)){select.value=chosenId;userSelected=true;renderQuick();}
     const version=++responseVersion, selection=select.value;
     const customer=doc.createElement("p");customer.className="xjwc-user";customer.textContent=q||label||"詢問";chat.append(customer);dialog.querySelector(".xjwc-starters").hidden=true;
@@ -550,7 +553,13 @@
       if(sources.some(x=>x.failed)&&(/^先選擇/.test(a.title)||(!knowledge.products.length&&a.title==="讓專人協助您"))){
         result=display({title:"部分商品資料暫時無法載入",text:"請查看商品總覽的正式資料，也可以直接找 LINE 人工客服。",links:[route("查看商品總覽","products.html"),handoff]});
       }else{select.value=a.contextId||"";userSelected=true;renderQuick();result=display(a);}
-      if(follow)showTurn(customer,result);
+      if(follow){
+        showTurn(customer,result);
+        const active=doc.activeElement;
+        // Move to the new answer, not the text input (which would open a
+        // phone keyboard). Never steal focus after the person moved elsewhere.
+        if(buttonFocus&&(active===focusOrigin||active===doc.body||active===dialog))result.querySelector("h3").focus({preventScroll:true});
+      }
     }finally{if(version===responseVersion){typing.hidden=true;busy=false;form.querySelector(".xjwc-send").disabled=false;}}
   }
   async function getJson(name){
