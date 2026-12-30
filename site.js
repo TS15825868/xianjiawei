@@ -13,7 +13,7 @@
 
   // Public concierge is independent of the main UI and loads its knowledge only on demand.
   const concierge = document.createElement("script");
-  concierge.src = new URL("site-concierge.js?v=20261230-2", document.currentScript.src).href;
+  concierge.src = new URL("site-concierge.js?v=20261231-focus-1", document.currentScript.src).href;
   concierge.async = true;
   document.head.appendChild(concierge);
 
