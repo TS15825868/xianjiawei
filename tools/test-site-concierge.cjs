@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261231-focus-1/);
+  assert.match(boot,/site-concierge\.js\?v=20261231-support-1/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -220,4 +220,20 @@ test("unknown or ambiguous package-size purchase does not inherit previous SKU o
   assert.equal(q("多少錢").contextId,context);
   assert.match(q("180cc可以試喝嗎").text,/3罐免費/);
  }
+});
+
+test("natural payment and missing-delivery follow-ups use human support without selling",()=>{
+ for(const q of ["已經匯款但還沒收到商品","還沒收到","尚未收到","沒有收到","沒收到商品","匯款了","我的訂單怎麼還沒收到","請問我的訂單出貨了嗎","查訂單","付款了","我要取消試喝","龜鹿膏我還沒收到可以再買嗎","試喝還沒收到"]){
+  for(const ctx of ["","guilu-gao","guilu-drink-180"]){
+   const a=conversationalAnswer(k,ctx,"",q);
+   assert.equal(a.title,"讓專人協助您",q);assert.equal(a.links[0].href,HELP,q);
+   assert.equal(a.cards.length,0,q);assert.equal(a.choices.length,0,q);
+   assert.equal(a.links.length,2,q);assert.doesNotMatch(a.text,/已完成|已付款|已出貨/);
+  }
+ }
+ assert.match(conversationalAnswer(k,"","", "匯款了但是胸痛").title,/緊急醫療/);
+ assert.match(conversationalAnswer(k,"","", "還沒收到，包裝破損").title,/包裝異常/);
+ assert.match(conversationalAnswer(k,"","", "我要試喝").title,/試喝方式/);
+ assert.match(conversationalAnswer(k,"guilu-gao","", "多少錢").title,/價格及購買/);
+ assert.match(conversationalAnswer(k,"guilu-drink-30","", "龜鹿飲30cc多久出貨").title,/出貨方式/);
 });
