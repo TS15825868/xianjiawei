@@ -17,13 +17,20 @@ function fixDmEntry(){
 }
 function fixTrialLineEntries(){
  document.querySelectorAll('a[data-line-message],a[href*="lin.ee"],a[href*="line.me/R/oaMessage"]').forEach(a=>{
-   const text=`${a.dataset.lineMessage||''} ${a.textContent||''}`;
-   if(!/試喝/.test(text))return;
-   a.href=LINE_TRIAL;
+   const message=(a.dataset.lineMessage||'').trim();
+   const visible=(a.textContent||'').trim().replace(/\s+/g,' ');
+   // A mention of trial is not a request to apply: preserve general inquiries.
+   const explicitMessage=/(?:^|[，,。；;])\s*(?:想|要)?申請\s*(?:龜鹿飲\s*30\s*cc\s*)?試喝(?:組)?[。！!]?$/i.test(message);
+   const explicitLabel=/^(?:(?:加入|前往|開啟)?\s*(?:仙加味)?\s*(?:官方\s*)?LINE\s*(?:並\s*)?|親友介紹我來[・·]\s*)?申請\s*(?:龜鹿飲\s*30\s*cc\s*)?試喝(?:組)?$/i.test(visible);
+   if(message?!explicitMessage:!explicitLabel)return;
+   // Explicit source messages, including voluntary referrals, must not be erased.
+   a.href=message?LINE_TRIAL.split('?')[0]+'?'+encodeURIComponent(message):LINE_TRIAL;
    a.target='_blank';
    a.rel='noopener noreferrer';
    a.dataset.trialDirectLine='true';
-   a.setAttribute('aria-label','開啟仙加味官方 LINE 並申請龜鹿飲30cc試喝組');
+   if(!visible&&!a.getAttribute('aria-label')&&!a.getAttribute('aria-labelledby')){
+     a.setAttribute('aria-label','開啟仙加味官方 LINE 並申請龜鹿飲30cc試喝組');
+   }
  });
 }
 fixDmEntry();
