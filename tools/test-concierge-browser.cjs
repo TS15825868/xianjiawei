@@ -169,7 +169,7 @@ async function expectedAnswer(page,dialog,part,pattern){
     }
     await input.fill("我想知道網路上另外那個");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/先確認您想了解哪一方面/);assert.ok(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count()>=4);
     if(device==="phone"&&path==="index.html"){
-      for(const q of ["已經匯款但還沒收到商品","還沒收到","我要取消試喝","付款了","查訂單"]){
+      for(const q of ["已經匯款但還沒收到商品","還沒收到","我要取消試喝","付款了","查訂單","試喝出貨了嗎","試喝寄出了嗎","出貨了嗎","試喝還沒出貨"]){
         await input.fill(q);await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/讓專人協助您/);
         const latest=dialog.locator(".xjwc-answer").last();
         assert.equal(await latest.locator('a[href*="line.me"]').count(),1);
