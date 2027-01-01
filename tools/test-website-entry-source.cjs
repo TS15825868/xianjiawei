@@ -504,3 +504,35 @@ test('public catalog search normalizes only known aliases and true equivalent vo
  assert.equal(match('四珍寶',terms('四珍寶')),true);
  for(const page of ['choose.html','products.html'])assert.match(read(page),/site-catalog-search\.js\?v=20261230-search-v1/);
 });
+
+test('formal media trial helper leaves broad inquiries untouched and preserves explicit referral sources and action names',()=>{
+  const source=read('site-formal-media-v20260810.js');
+  const start=source.indexOf('function fixTrialLineEntries()'),end=source.indexOf('\nfixDmEntry();',start);
+  assert.ok(start>=0&&end>start);
+  const generic='我從仙加味官網進來，想詢問產品、試喝、購買或合作。';
+  const referral='我是經親友介紹認識仙加味，想申請龜鹿飲30cc試喝組。';
+  const cases=[
+    [generic,'前往官方 LINE',url(generic),false],
+    ['','官方 LINE｜詢問試喝資格與配送','https://lin.ee/sHZW7NkR',false],
+    ['想了解試喝資格及配送','詢問試喝',url('想了解試喝資格及配送'),false],
+    [trial,'加入官方 LINE 申請試喝',url(trial),true],
+    [referral,'親友介紹我來・申請試喝',url(referral),true],
+    ['申請試喝','前往 LINE 申請試喝',url('申請試喝'),true],
+    ['','加入官方 LINE 申請試喝','https://lin.ee/sHZW7NkR',true],
+    ['取消申請試喝','取消申請試喝',url('取消申請試喝'),false],
+    ['想詢問如何申請試喝','詢問如何申請試喝',url('想詢問如何申請試喝'),false]];
+  const anchors=cases.map(([message,visible,href])=>({
+    dataset:{lineMessage:message},textContent:visible,href,target:'',rel:'',attributes:{},
+    setAttribute(name,value){this.attributes[name]=value;},getAttribute(name){return this.attributes[name]??null;}
+  }));
+  vm.runInNewContext(source.slice(start,end)+'\nfixTrialLineEntries();fixTrialLineEntries();',{
+    document:{querySelectorAll:()=>anchors},LINE_TRIAL:url('申請試喝')
+  });
+  for(const [i,[message,visible,originalHref,apply]] of cases.entries()){
+    const a=anchors[i];
+    assert.equal(Boolean(a.dataset.trialDirectLine),apply,visible);
+    assert.equal(a.href,apply?url(message||'申請試喝'):originalHref,visible);
+    assert.equal(a.getAttribute('aria-label'),null,visible+' keeps visible accessible name');
+    assert.equal(a.target,apply?'_blank':'',visible);
+  }
+});
