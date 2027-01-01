@@ -113,8 +113,8 @@ if(file==='choose.html'){
 }
 if(file==='faq.html'){
   const live=p.locator('#faq-results details:not([hidden])'), field=p.locator('#faq-search');
-  if(await live.count()!==41)failures.push({engine,device,file,error:'FAQ complete question inventory'});
-  for(const [category,count] of [['商品與選購',12],['使用與保存',10],['訂購與服務',14],['品牌與安全',5]]){
+  if(await live.count()!==40)failures.push({engine,device,file,error:'FAQ complete question inventory'});
+  for(const [category,count] of [['商品與選購',12],['使用與保存',10],['訂購與服務',13],['品牌與安全',5]]){
     const chip=p.locator('[data-faq-quick="'+category+'"]');
     const box=await chip.boundingBox();
     await chip.click();
@@ -130,9 +130,14 @@ if(file==='faq.html'){
    await field.fill('如何詢問試喝？');
    if(await live.count()!==1||await live.first().locator('summary').textContent()!=='龜鹿飲30cc怎麼申請試喝？')
      failures.push({engine,device,file,error:'FAQ former trial question alias'});
+  for(const query of ['商品出現在官網，就代表能直接網路購買嗎？','官網上的商品都可以直接結帳嗎？','官網可以直接結帳嗎','能直接網路購買嗎']){
+    await field.fill(query);
+    if(await live.count()!==1||await live.first().locator('summary').textContent()!=='商品出現在官網，就代表能直接網路購買嗎？')
+      failures.push({engine,device,file,error:'FAQ checkout question alias',query});
+  }
   // Existing direct-link anchors reopen a filtered result without losing other questions.
   await p.evaluate(()=>{location.hash='#faq-product-portions'});
-  await p.waitForFunction(()=>document.querySelector('#faq-product-portions')?.open&&document.querySelectorAll('#faq-results details:not([hidden])').length===41);
+  await p.waitForFunction(()=>document.querySelector('#faq-product-portions')?.open&&document.querySelectorAll('#faq-results details:not([hidden])').length===40);
   await p.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search)});
   const panel=p.locator('.faq-resource-panel'), panelSummary=panel.locator('summary');
   if(await panel.getAttribute('open')!==null)failures.push({engine,device,file,error:'FAQ resource panel should start compact'});
