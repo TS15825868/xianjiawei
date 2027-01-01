@@ -553,3 +553,33 @@ test('trial FAQ keeps one clear answer, original search phrases and direct offic
   assert.equal(schema.mainEntity.find(x=>x.name==='龜鹿飲30cc怎麼申請試喝？').acceptedAnswer.text,rendered);
   assert.match(rendered,/由客服確認資格與安排/);
 });
+
+test('one checkout FAQ preserves both former questions, relevant information, LINE link and concierge aliases',()=>{
+  const html=read('faq.html');
+  const results=html.match(/id="faq-results"([\s\S]*?)<\/div><aside/)[1];
+  const cards=[...results.matchAll(/<details\b[^>]*>[\s\S]*?<\/details>/g)].map(m=>m[0]);
+  const group=cards.filter(card=>/<summary>[^<]*(網路購買|直接結帳)[^<]*<\/summary>/.test(card));
+  assert.equal(group.length,1);
+  const question='商品出現在官網，就代表能直接網路購買嗎？',old='官網上的商品都可以直接結帳嗎？';
+  assert.match(group[0],/<summary>商品出現在官網，就代表能直接網路購買嗎？<\/summary>/);
+  assert.match(group[0],/href="https:\/\/lin\.ee\/sHZW7NkR"[^>]*>官方 LINE/);
+  const aliases=group[0].match(/data-faq-phrases="([^"]+)"/)[1].split('|');
+  const rendered=group[0].match(/<p>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g,'');
+  for(const phrase of ['不是每款都能直接網購','商品介紹','規格','使用方式','供貨','價格','購買方式','官方 LINE']) assert.ok(rendered.includes(phrase),phrase);
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(x=>x['@type']==='FAQPage');
+  assert.equal(schema.mainEntity.find(x=>x.name===question).acceptedAnswer.text,rendered);
+  assert.ok(!schema.mainEntity.some(x=>x.name===old));
+  const {buildKnowledge,searchKnowledge,conversationalAnswer}=require('../site-concierge.js');
+  const knowledge=buildKnowledge(null,null,null,[{id:'public-test-checkout',question,aliases,text:rendered}]);
+  for(const term of [question,old,'官網可以直接結帳嗎','能直接網路購買嗎']){
+    const faq=searchKnowledge(knowledge,term,'faq').faq;
+    assert.deepEqual(faq.map(x=>x.question),[question]);
+    const typed=conversationalAnswer(knowledge,'','',term);
+    assert.match(typed.text,/官方 LINE/);
+    assert.ok(typed.links.some(x=>x.href.includes('%40762jybnm')));
+  }
+  const a=conversationalAnswer(knowledge,'','faq:public-test-checkout','');
+  assert.equal(a.title,question);
+  assert.equal(a.text,rendered);
+  assert.ok(a.links.some(x=>x.href.includes('%40762jybnm')));
+});
