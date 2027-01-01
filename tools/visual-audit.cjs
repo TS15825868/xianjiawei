@@ -60,8 +60,13 @@ for(const [device,viewport]of Object.entries(devices)){
    await faqInput.fill('如何詢問');check(await faqVisible.count()===1,'faq-trial-partial-search',{file,device});
    await faqInput.fill('如何詢問試喝');const trialSummary=faqVisible.locator('summary');await trialSummary.focus();await trialSummary.press('Enter');
    check(await faqVisible.evaluate(e=>e.open&&e.querySelector('a[href="trial.html"]')&&e.querySelector('a[href="https://lin.ee/sHZW7NkR"]')&&e.textContent.includes('由客服確認資格與安排')),'faq-trial-keyboard-and-direct-links',{file,device});
-   await page.locator('#faq-clear').click();check(await faqVisible.count()===faqTotal&&faqTotal===41&&await faqInput.evaluate(e=>e===document.activeElement),'faq-trial-clear-and-focus',{file,device});
+   await page.locator('#faq-clear').click();check(await faqVisible.count()===faqTotal&&faqTotal===40&&await faqInput.evaluate(e=>e===document.activeElement),'faq-trial-clear-and-focus',{file,device});
    await page.locator('[data-faq-quick="試喝"]').click();check(await faqVisible.filter({hasText:'龜鹿飲30cc怎麼申請試喝'}).count()===1,'faq-trial-quick-filter',{file,device});
+   for(const term of ['商品出現在官網，就代表能直接網路購買嗎？','官網上的商品都可以直接結帳嗎？','官網可以直接結帳嗎','能直接網路購買嗎']){
+    await faqInput.fill(term);check(await faqVisible.count()===1&&(await faqVisible.locator('summary').textContent())==='商品出現在官網，就代表能直接網路購買嗎？','faq-checkout-alias-single',{file,device,term});
+   }
+   await faqVisible.locator('summary').press('Enter');
+   check(await faqVisible.evaluate(e=>e.open&&!!e.querySelector('a[href="https://lin.ee/sHZW7NkR"]')&&e.textContent.includes('不是每款都能直接網購')&&e.textContent.includes('使用方式')),'faq-checkout-keyboard-and-line',{file,device});
    await page.locator('#faq-clear').click();await page.locator('.faq-jump-panel summary').click();await page.locator('a[href="#faq-product-portions"]').click();
    check(await page.locator('#faq-product-portions').evaluate(e=>e.open&&location.hash==='#faq-product-portions'),'faq-existing-portion-anchor',{file,device});
   }
