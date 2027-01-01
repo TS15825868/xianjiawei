@@ -51,6 +51,19 @@ for(const [device,viewport]of Object.entries(devices)){
   }
   if(file==='faq.html'){
    const detail=page.locator('.faq-list details').first();if(await detail.evaluate(e=>e.open))await detail.locator('summary').click();await detail.locator('summary').click();check(await detail.evaluate(e=>e.open),'faq-open',{file,device});await page.screenshot({type:'jpeg',quality:86,path:`${dir}/${device}-faq-open.jpg`,fullPage:file==='index.html'||file==='products.html'});
+   const faqInput=page.locator('#faq-search'), faqVisible=page.locator('#faq-results details:not([hidden])');
+   const faqTotal=await faqVisible.count();
+   for(const term of ['如何詢問試喝？','如何申請試喝','龜鹿飲30cc怎麼申請試喝？','我要試喝']){
+    await faqInput.fill(term);
+    check(await faqVisible.count()===1&&(await faqVisible.locator('summary').textContent()).includes('龜鹿飲30cc怎麼申請試喝'),'faq-trial-alias-single',{file,device,term});
+   }
+   await faqInput.fill('如何詢問');check(await faqVisible.count()===1,'faq-trial-partial-search',{file,device});
+   await faqInput.fill('如何詢問試喝');const trialSummary=faqVisible.locator('summary');await trialSummary.focus();await trialSummary.press('Enter');
+   check(await faqVisible.evaluate(e=>e.open&&e.querySelector('a[href="trial.html"]')&&e.querySelector('a[href="https://lin.ee/sHZW7NkR"]')&&e.textContent.includes('由客服確認資格與安排')),'faq-trial-keyboard-and-direct-links',{file,device});
+   await page.locator('#faq-clear').click();check(await faqVisible.count()===faqTotal&&faqTotal===41&&await faqInput.evaluate(e=>e===document.activeElement),'faq-trial-clear-and-focus',{file,device});
+   await page.locator('[data-faq-quick="試喝"]').click();check(await faqVisible.filter({hasText:'龜鹿飲30cc怎麼申請試喝'}).count()===1,'faq-trial-quick-filter',{file,device});
+   await page.locator('#faq-clear').click();await page.locator('.faq-jump-panel summary').click();await page.locator('a[href="#faq-product-portions"]').click();
+   check(await page.locator('#faq-product-portions').evaluate(e=>e.open&&location.hash==='#faq-product-portions'),'faq-existing-portion-anchor',{file,device});
   }
   if(file==='choose.html'||file==='products.html'){
    const compare=file==='choose.html';
