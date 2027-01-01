@@ -536,3 +536,20 @@ test('formal media trial helper leaves broad inquiries untouched and preserves e
     assert.equal(a.target,apply?'_blank':'',visible);
   }
 });
+
+
+test('trial FAQ keeps one clear answer, original search phrases and direct official links',()=>{
+  const html=read('faq.html');
+  const results=html.match(/id="faq-results"([\s\S]*?)<\/div><aside/)[1];
+  const cards=[...results.matchAll(/<details\b[^>]*>[\s\S]*?<\/details>/g)].map(m=>m[0]);
+  const trial=cards.filter(card=>/<summary>[^<]*試喝[^<]*<\/summary>/.test(card));
+  assert.equal(trial.length,1);
+  assert.match(trial[0],/<summary>龜鹿飲30cc怎麼申請試喝？<\/summary>/);
+  for(const phrase of ['我要試喝','可以試喝嗎','如何詢問試喝','如何申請試喝','怎麼申請試喝'])assert.ok(trial[0].match(/data-faq-phrases="([^"]+)"/)[1].split('|').includes(phrase));
+  assert.match(trial[0],/href="trial.html">龜鹿飲30cc｜試喝規則/);
+  assert.match(trial[0],/href="https:\/\/lin\.ee\/sHZW7NkR"[^>]*>官方 LINE｜詢問試喝資格與配送/);
+  const rendered=trial[0].match(/<p>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g,'');
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(x=>x['@type']==='FAQPage');
+  assert.equal(schema.mainEntity.find(x=>x.name==='龜鹿飲30cc怎麼申請試喝？').acceptedAnswer.text,rendered);
+  assert.match(rendered,/由客服確認資格與安排/);
+});
