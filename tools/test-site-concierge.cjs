@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20261231-support-1/);
+  assert.match(boot,/site-concierge\.js\?v=20270101-shipping-1/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -236,4 +236,16 @@ test("natural payment and missing-delivery follow-ups use human support without 
  assert.match(conversationalAnswer(k,"","", "我要試喝").title,/試喝方式/);
  assert.match(conversationalAnswer(k,"guilu-gao","", "多少錢").title,/價格及購買/);
  assert.match(conversationalAnswer(k,"guilu-drink-30","", "龜鹿飲30cc多久出貨").title,/出貨方式/);
+});
+
+
+test("existing shipment status phrases hand off and never invite duplicate trial applications",()=>{
+ for(const q of ["試喝出貨了嗎","試喝寄出了嗎","已經寄了嗎","出貨了嗎","出貨了沒","我的龜鹿膏寄出了嗎","試喝寄出去了嗎","送達了嗎","發貨了嗎","配送了嗎","到貨了嗎","寄了沒","試喝還沒出貨","試喝尚未寄出","沒有出貨"]){
+  for(const ctx of ["","guilu-gao","guilu-drink-30","guilu-drink-180"]){
+   const a=conversationalAnswer(k,ctx,"",q);assert.equal(a.title,"讓專人協助您",q);assert.equal(a.links[0].href,HELP,q);assert.equal(a.links.length,2,q);assert.equal(a.cards.length,0,q);assert.equal(a.choices.length,0,q);
+  }
+ }
+ assert.match(conversationalAnswer(k,"","","試喝多久出貨").title,/試喝方式/);
+ assert.match(conversationalAnswer(k,"","","龜鹿飲30cc多久出貨").title,/出貨方式/);
+ assert.match(conversationalAnswer(k,"","","試喝出貨了嗎但是胸痛").title,/緊急醫療/);
 });
