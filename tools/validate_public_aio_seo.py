@@ -23,9 +23,10 @@ PRIMARY={'index.html','products.html','choose.html','guide.html','faq.html','tri
 
 class HeadParser(HTMLParser):
     def __init__(self):
-        super().__init__();self.title='';self.in_title=False;self.metas=[];self.links=[];self.jsonld=[];self.in_json=False;self.buffer=[];self.lang='';self.h1=0
+        super().__init__();self.title='';self.in_title=False;self.metas=[];self.links=[];self.jsonld=[];self.in_json=False;self.buffer=[];self.lang='';self.h1=0;self.ids=set()
     def handle_starttag(self,tag,attrs):
         d={str(k).lower():str(v or '') for k,v in attrs}
+        if d.get('id'):self.ids.add(d['id'])
         if tag=='html':self.lang=d.get('lang','')
         elif tag=='title':self.in_title=True
         elif tag=='meta':self.metas.append(d)
@@ -56,6 +57,8 @@ def main():
     errors=[]
     ns={'sm':'http://www.sitemaps.org/schemas/sitemap/0.9'};tree=ET.parse(ROOT/'sitemap.xml');urls=[n.text.strip() for n in tree.findall('.//sm:loc',ns) if n.text]
     if not urls:fail(errors,'sitemap.xml沒有公開網址')
+    if len(urls)!=len(set(urls)):fail(errors,'sitemap.xml包含重複網址')
+    lastmod={n.findtext('sm:loc', namespaces=ns):n.findtext('sm:lastmod', default='', namespaces=ns) for n in tree.findall('sm:url',ns)}
     for url in urls:
         if not url.startswith(BASE):fail(errors,f'sitemap非正式網域：{url}');continue
         filename=Path(urlparse(url).path).name or 'index.html';path=ROOT/filename
@@ -65,6 +68,10 @@ def main():
         if p.lang!='zh-Hant-TW':fail(errors,f'{filename} lang不是zh-Hant-TW')
         if not p.title.strip():fail(errors,f'{filename}缺title')
         if not meta(p,name='description'):fail(errors,f'{filename}缺meta description')
+        if 'noindex' in meta(p,name='robots').lower():fail(errors,f'{filename}不應是sitemap中的noindex頁面')
+        for raw in p.jsonld:
+            try:json.loads(raw)
+            except json.JSONDecodeError as exc:fail(errors,f'{filename} JSON-LD無效：{exc}')
         if canonical(p)!=f'{BASE}{filename}':fail(errors,f'{filename} canonical錯誤')
         if p.h1!=1:fail(errors,f'{filename} H1數量應為1，目前{p.h1}')
         for marker in DEFERRED:
@@ -107,6 +114,32 @@ def main():
         if not item.get('shortAnswer'):fail(errors,f'ai-answers核心題缺shortAnswer：{aid}')
         if not str(item.get('sourceUrl') or '').startswith(BASE):fail(errors,f'ai-answers核心題缺正式sourceUrl：{aid}')
     if (answers.get('officialContact') or {}).get('lineId')!='@762jybnm':fail(errors,'ai-answers官方LINE ID錯誤')
+    if len(by_id)!=len(answers.get('answers') or []):fail(errors,'ai-answers 包含重複答案 ID')
+    if lastmod.get(BASE+'ai-answers.json','') < answers.get('updatedAt',''):fail(errors,'sitemap 的 AI 問答日期早於答案更新日期')
+    for item in by_id.values():
+        aid=item.get('id')
+        src=str(item.get('sourceUrl') or '')
+        # Cite only public same-site HTML with an existing exact anchor if supplied.
+        parsed=urlparse(src)
+        rel=parsed.path.removeprefix('/xianjiawei/')
+        if not src.startswith(BASE) or parsed.query or '/' in rel or BASE+rel not in urls or not rel.endswith('.html') or not (ROOT/rel).is_file():
+            fail(errors,f'ai-answers {aid}缺可索引正式來源頁：{src}');continue
+        source=HeadParser();source.feed(read(rel))
+        if parsed.fragment and parsed.fragment not in source.ids:fail(errors,f'ai-answers {aid}來源錨點不存在：{src}')
+    health=by_id.get('individual-health-referral',{})
+    support=by_id.get('existing-order-support',{})
+    rules='\n'.join(answers.get('responseRules') or [])
+    for marker in ['直接向合格醫師或藥師諮詢','立即就醫','119','不要等待客服回覆']:
+        if marker not in health.get('answer','') or marker not in rules:fail(errors,f'AI健康問答與安全規則不一致：{marker}')
+    if '不主動將顧客直接導向醫師' in rules or '再視需要轉介' in health.get('shortAnswer',''):fail(errors,'AI健康問答不得要求先經過客服再轉介')
+    for marker in ['不用重新申請試喝或重新下單','找客服','勿在公開留言提供','@762jybnm']:
+        if marker not in support.get('answer',''):fail(errors,f'AI 已申請／已下單客服答覆缺：{marker}')
+    for filename, date_field in [('llms.txt','最後檢視'),('llms-full.txt','最後更新')]:
+        machine=read(filename)
+        for marker in ['https://www.facebook.com/XJW00702569','直接向合格醫師或藥師諮詢','不要等待客服回覆','不需再申請或下單','不是主機根目錄 robots.txt']:
+            if marker not in machine:fail(errors,f'{filename}缺現行引用規範：{marker}')
+        reviewed=re.search(rf'{date_field}：(\d{{4}}-\d{{2}}-\d{{2}})', machine)
+        if not reviewed or lastmod.get(BASE+filename,'') < reviewed.group(1):fail(errors,f'{filename}的sitemap日期未同步已檢視內容')
 
     geo=load('geo-data.json')
     graph=geo.get('@graph') or []
@@ -127,7 +160,7 @@ def main():
 
     if errors:
         print('\n'.join('ERROR '+e for e in errors));return 1
-    print(f'PASS AIO/AEO/SEO/GEO: {len(urls)} sitemap URLs, {len(PUBLIC_IDS)} own-brand AI knowledge products, direct-answer authority, current social entity graph, OAI Search crawl allowed, current 30cc use, deferred product absent from public AI surfaces.')
+    print(f'PASS AIO/AEO/SEO/GEO: {len(urls)} sitemap URLs, {len(PUBLIC_IDS)} own-brand AI knowledge products, direct-answer authority, current social entity graph, project robots policy declared (host-root live audit separate), current 30cc use, deferred product absent from public AI surfaces.')
     return 0
 
 if __name__=='__main__':raise SystemExit(main())
