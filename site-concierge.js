@@ -535,7 +535,7 @@
     const links=doc.createElement("div");links.className="xjwc-links";for(const l of a.links)if(l!==explicitBuy&&!cardLinks.has(l.href))links.append(link(l));if(links.childElementCount)result.append(links);
     // Offer a small number of relevant next questions rather than sending people to a FAQ by default.
     const p=knowledge.products.find(x=>x.id===a.contextId);
-    if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|食用後不適|疑似商品變質|價格及購買|人工客服|試喝|專人協助|訂單|我先確認/.test(a.title)){
+    if(p&&!a.cards?.length&&!a.choices?.length&&!a.clarify?.length&&!/個人適用性|緊急醫療|食用後不適|疑似商品變質|價格及購買|人工客服|試喝|專人協助|訂單|我先確認|了解，先不購買/.test(a.title)){
       const next=doc.createElement("div");next.className="xjwc-next";
       const ideas=[[/使用方式|食用方式/,"use","怎麼吃"],[/成分/,"ingredients","看成分"],[/料理搭配/,"recipe","怎麼煮"],[/保存/,"storage","怎麼保存"],[/價格/,"price","價格與購買"]].filter(([pattern])=>!pattern.test(a.title)).slice(0,2);
       for(const [,k,l] of ideas)next.append(button(l,()=>respond(k,"",l,p.id)));
