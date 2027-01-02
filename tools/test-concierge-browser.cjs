@@ -184,6 +184,13 @@ async function expectedAnswer(page,dialog,part,pattern){
         assert.equal(await latest.getByRole("link",{name:"用 LINE 找客服"}).getAttribute("href"),HELP);
         assert.equal(await latest.locator(".xjwc-choice button,.xjwc-next button,.xjwc-productcard").count(),0);
       }
+      for(const q of ["不想購買，只想試喝","不用訂購，怎麼申請試喝","不想要找客服，我想試喝"]){
+        await input.fill(q);await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/試喝方式/);
+        const latest=dialog.locator(".xjwc-answer").last();
+        assert.equal(await latest.locator(`a[href="${LINE_TRIAL}"]`).count(),1);
+        assert.equal(await latest.locator('a[href*="line.me"]').count(),2);
+        assert.equal(await latest.locator(".xjwc-productcard").count(),0);
+      }
       await input.fill("180ml");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc/);
       await input.fill("130ml想購買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/沒有相符的容量/);assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
       await input.fill("60ml怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/請選擇您想了解的商品/);assert.equal(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count(),2);
