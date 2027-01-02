@@ -167,12 +167,46 @@ function buildShell() {
   const modalRoot = document.getElementById("site-modal");
 
   if (header) header.innerHTML = renderHeader();
+  installMainContentBypass(header);
   if (menuRoot) menuRoot.innerHTML = renderMenu();
   if (footer) {
     footer.classList.add("site-footer");
     footer.innerHTML = renderFooter();
   }
   if (modalRoot) modalRoot.innerHTML = renderModalShell();
+}
+
+// Give keyboard/switch users a first-tab shortcut past repeated navigation.
+// Leave the visible layout, existing main IDs and all navigation routes intact.
+function installMainContentBypass(header) {
+  const main = document.querySelector("main");
+  if (!header || !main || document.getElementById("xjw-skip-link")) return;
+  if (!main.id) {
+    let id = "xjw-main-content", suffix = 1;
+    while (document.getElementById(id)) id = "xjw-main-content-" + suffix++;
+    main.id = id;
+  }
+  if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+  const skip = document.createElement("a");
+  skip.id = "xjw-skip-link";
+  skip.href = "#" + encodeURIComponent(main.id);
+  skip.textContent = "跳至主要內容";
+  // Keep visual-a11y CSS in the cached core revision rather than forcing a
+  // stylesheet/cache change on every page. The link is invisible until focus.
+  const style = document.createElement("style");
+  style.textContent = `#xjw-skip-link{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:max(8px, env(safe-area-inset-left,0px));z-index:2147483000;display:block;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;white-space:nowrap}
+  #xjw-skip-link:focus{width:auto;height:auto;min-height:44px;max-width:calc(100% - 16px);padding:10px 16px;box-sizing:border-box;overflow:visible;clip-path:none;opacity:1;pointer-events:auto;background:#0b1f3b;color:#fff;border-radius:8px;font-size:16px;line-height:24px;text-decoration:none;outline:3px solid #b08a47;outline-offset:2px;white-space:normal}`;
+  document.head.appendChild(style);
+  header.before(skip);
+  skip.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    main.focus({preventScroll:true});
+    const top = main.getBoundingClientRect().top, uncover = Math.max(0, header.getBoundingClientRect().bottom) + 8;
+    if (top < uncover || top > window.innerHeight - 44) {
+      window.scrollTo({top:Math.max(0, window.scrollY + top - uncover), behavior:"instant"});
+    }
+  });
 }
 
 function renderHeader() {
