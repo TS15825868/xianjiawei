@@ -46,12 +46,26 @@ async function expectedAnswer(page,dialog,part,pattern){
     assert.equal(await skip.getAttribute("href"),"#"+encodeURIComponent(await main.getAttribute("id")));
     const beforeFocus=await skip.boundingBox();
     assert.ok(beforeFocus.width<=1&&beforeFocus.height<=1,"skip link occupies normal layout");
+    assert.equal(await skip.evaluate(e=>getComputedStyle(e).opacity),"0","unfocused bypass must be visually hidden");
     await page.keyboard.press("Tab");
     assert.ok(await skip.evaluate(e=>e===document.activeElement),"first keyboard focus does not bypass repeated navigation");
-    const shown=await skip.boundingBox(),visibleStyle=await skip.evaluate(e=>({clip:getComputedStyle(e).clipPath,color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
+    const shown=await skip.boundingBox(),visibleStyle=await skip.evaluate(e=>({clip:getComputedStyle(e).clipPath,opacity:getComputedStyle(e).opacity,color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
     assert.ok(shown.width>=44&&shown.height>=44&&shown.x>=0&&shown.y>=0&&shown.x+shown.width<=viewport.width+1);
     assert.equal(visibleStyle.clip,"none");
+    assert.equal(visibleStyle.opacity,"1");
     assert.deepEqual([visibleStyle.color,visibleStyle.background],["rgb(255, 255, 255)","rgb(11, 31, 59)"]);
+    // The generic full-page text scan intentionally omits transparent
+    // controls at rest. Independently prove the focused control paints real
+    // white glyphs on the approved opaque navy background in both engines.
+    const focusPicture=PNG.sync.read(await skip.screenshot({type:"png",timeout:8000}));
+    let white=0,navy=0;
+    for(let y=6;y<focusPicture.height-6;y++)for(let x=8;x<focusPicture.width-8;x++){
+      const i=(y*focusPicture.width+x)*4;
+      const [r,g,b,a]=focusPicture.data.subarray(i,i+4);
+      if(a>200&&r>235&&g>235&&b>235)white++;
+      if(a>200&&r<25&&g<50&&b>40&&b<90)navy++;
+    }
+    assert.ok(white>=30&&navy>focusPicture.width*focusPicture.height*.35,JSON.stringify({message:"focused bypass text not visibly painted",white,navy,width:focusPicture.width,height:focusPicture.height}));
     const beforeSkipURL=page.url();await page.keyboard.press("Enter");
     assert.ok(await main.evaluate(e=>e===document.activeElement),"bypass did not focus main content");
     assert.equal(page.url(),beforeSkipURL,"bypass altered the customer's current page");
