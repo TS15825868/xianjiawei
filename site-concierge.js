@@ -108,6 +108,10 @@
       return {title:"疑似商品變質或包裝異常請先停止食用",text:"若商品有發霉、異味、包裝破損、膨脹、滲漏或疑似變質情形，請勿食用或以加熱方式繼續食用。可透過官方 LINE 由專人協助確認商品及後續處理；此處不用輸入個人資料。",links:[handoff]};
     return null;
   }
+  const declinedPurchase=q=>/(?:不要|不想|不需要|不用|不必|不打算|暫不|先不)(?:再|先)?(?:下單|訂購|購買|買|結帳)/.test(q);
+  const declinedTrial=q=>/(?:不要|不想|不需要|不用|不必|不打算|暫不|先不|不)(?:再|先)?(?:要|申請)?(?:試喝|試飲)/.test(q);
+  // Allow an explicit trial-only request without treating the declined purchase as an order.
+  const explicitTrial=q=>!declinedTrial(q)&&/(?:只想|只要|想|要|申請|如何|怎麼|可不可以|可以|能不能|能|就|也|是否)(?:要|申請)?(?:試喝|試飲)|(?:試喝|試飲)(?:嗎|如何|怎麼申請)/.test(q);
   function answer(knowledge, key, contextId, input=""){
     const products=knowledge?.products||[], answers=knowledge?.answers||new Map();
     const current = products.find(p=>p.id===contextId);
@@ -122,10 +126,10 @@
     if(/(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)(?:試喝|試飲)|(?:試喝|試飲)(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)|(?:試喝|試飲)(?:領到了嗎|取到了嗎|拿到了嗎)/.test(q))
       return fallback("試喝領取或配送進度請由官方 LINE 專人確認；此處不用輸入個人資料。");
     const humanRequest=/(?:找|聯絡|轉接|轉給|接通|請|我要|我想要|想要|想找|需要|請問有沒有|有沒有|可以找)(?:真人|人工|客服人員|客服|專人)/;
-    const humanQuery=q.replace(/(?:不要|不用|不想|不需要|不需|不必|無需)(?:再|先)?(?:想要|想找|找|聯絡|轉接|轉給|接通|要|需要)?(?:真人客服|人工客服|真人|人工|客服人員|客服|專人)/g,"");
+    const humanQuery=q.replace(/(?:不要|不用|不想|不需要|不需|不必|無需)(?:再|先)?(?:想要|想找|要|需要)?(?:找|聯絡|轉接|轉給|接通)?(?:真人客服|人工客服|真人|人工|客服人員|客服|專人)/g,"");
     if(humanRequest.test(humanQuery)||/^(?:真人|人工|找人工客服|真人客服)$/.test(humanQuery))
       return {title:"人工客服",text:"開啟 LINE 後送出「找客服」，再告訴我們您想詢問的內容。官方帳號：@762jybnm。",links:[handoff]};
-    if(/(?:不要|不想|不需要|不用|不必|不打算|暫不|先不)(?:再|先)?(?:下單|訂購|購買|買|結帳)/.test(q)&&!/(?:不用|不需要|不必)(?:下單|訂購|購買|買|結帳)(?:就|也|可|能|是否).*(?:試喝|試飲)/.test(q))
+    if(declinedPurchase(q)&&!explicitTrial(q))
       return {title:"了解，先不購買",text:"沒問題，您可以先了解商品資訊，不需要下單。若有其他問題，歡迎繼續詢問。",links:[route("看商品總覽","products.html"),handoff]};
     if(drinkPackConflict(q))return {title:"請先確認龜鹿飲包裝",text:"目前仙加味龜鹿飲為30cc玻璃罐及180cc鋁袋，請先選擇您想了解的正確包裝。",links:[route("查看商品總覽","products.html")]};
     let p=current;
@@ -221,16 +225,16 @@
     }
     const preferences=!matches.length&&!/(?:不要|不想|不喜歡|不方便|不需要)/.test(q)?RECOMMEND.filter(([id])=>id==="recommend-portable"&&/方便攜帶|外出攜帶|小份量|少量即飲|隨身攜帶/.test(q)||id==="recommend-home"&&/居家飲用|完整份量|大份量|在家喝/.test(q)||id==="recommend-cook"&&/想入料理|想煮湯|想搭配料理|想沖泡/.test(q)||id==="recommend-powder"&&/粉末調飲|偏好粉末|想喝粉末/.test(q)):[];
     const recommendIntent=RECOMMEND.find(([id,label])=>id===key||q===normalize(label))||(preferences.length===1?preferences[0]:null);
-    const declinesTrial=/(?:不要|不想|不需要|不用|不必|不打算)(?:再|先)?(?:試喝|試飲)/.test(q);
+    const declinesTrial=declinedTrial(q);
     const wantsTrial=!declinesTrial&&(key==="trial"||/(?:試喝|試飲)/.test(q));
-    const wantsBuy=/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q);
+    const wantsBuy=!declinedPurchase(q)&&/(?:怎麼買|我要買|想買|購買|開始下單|下單|訂購|結帳)/.test(q);
     const wantsPrice=wantsBuy||/(?:價格|價錢|多少錢|優惠|折扣|售價|庫存|有貨)/.test(q);
     const recommended=products.find(x=>x.id===recommendIntent?.[2]&&x.own);
     if(wantsTrial){
       const a=answer(knowledge,"trial","");
       const selected=matches.length===1?matches[0]:(!matches.length?recommended||current:null);
       const extra=selected?.id==="guilu-drink-180"?"您詢問的是180cc鋁袋；現行試喝並非180cc鋁袋，而是30cc玻璃罐。\n":recommended?("依您描述的使用習慣，可以先認識"+recommended.name+"。試喝則是另一個選項。\n"):"";
-      return {...a,text:(a.title==="30cc 試喝方式"?extra:"")+a.text,links:[...a.links,...(wantsBuy&&selected?[salesFor(selected,true)]:[])],contextId:selected?.id||"",cards:recommended?[recommended.id]:[],choices:[]};
+      return {...a,text:(a.title==="30cc 試喝方式"?extra:"")+a.text,links:[...a.links,...(wantsBuy&&selected?[salesFor(selected,true)]:[])],contextId:selected?.id||"",cards:recommended&&!declinedPurchase(q)?[recommended.id]:[],choices:[]};
     }
     if(key==="purchase-shipping"||/(?:一般|購買|訂購|商品)運費/.test(q)){
       return {title:"一般商品配送運費",text:"一般商品運費依訂購商品與配送方式確認，請到官方 LINE 智慧客服詢問，不能直接套用試喝運費。",links:[sales,handoff],contextId:current?.id||"",cards:[],choices:[]};
