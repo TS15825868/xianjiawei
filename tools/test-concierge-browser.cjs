@@ -182,7 +182,7 @@ async function expectedAnswer(page,dialog,part,pattern){
         const latest=dialog.locator(".xjwc-answer").last();
         assert.equal(await latest.locator('a[href*="line.me"]').count(),1);
         assert.equal(await latest.getByRole("link",{name:"用 LINE 找客服"}).getAttribute("href"),HELP);
-        assert.equal(await latest.locator(".xjwc-choice button").count(),0);
+        assert.equal(await latest.locator(".xjwc-choice button,.xjwc-next button,.xjwc-productcard").count(),0);
       }
       await input.fill("180ml");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc/);
       await input.fill("130ml想購買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/沒有相符的容量/);assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
