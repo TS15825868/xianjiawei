@@ -117,6 +117,16 @@
     if(q && /(?:治療|療效|功效|改善|痊癒|醫療|生病|疾病|慢性病|糖尿|高血壓|腎病|腎臟|肝病|癌|過敏|孕婦|懷孕|哺乳|幼兒|小孩|兒童|寵物|毛孩|狗|貓|手術|藥物|服藥|吃藥|西藥|抗凝血|副作用|禁忌|體質|症狀|疼痛|腰痠|腰酸|關節痛|膝蓋痛|血糖|血壓|關節炎|失眠)/.test(q))
       return {title:"個人適用性請先確認",text:"我可以協助查詢產品成分、規格與一般食用方式。若涉及個人健康、用藥或是否適合食用，請先諮詢醫師或藥師，商品資訊可由仙加味人工客服協助。",links:[handoff]};
     if(q && /(?:訂單|訂購了|退款|退貨|換貨|客訴|取消|物流單號|查單|(?:出貨|寄出|寄出去|寄|發貨|配送|送達|到貨)(?:了嗎|了沒|沒有|沒)|(?:還沒|尚未|未|沒有|沒)(?:出貨|寄出|發貨|送達|到貨)|未收到|(?:還沒|尚未|沒有|沒)收到|欠款|付款|匯款|轉帳|驗證碼|密碼|信用卡|地址|電話|身分證|個資)/.test(q)) return fallback("訂單、付款、售後與個別問題請由官方 LINE 專人處理；此處不用輸入個人資料。");
+    // Explicit human requests and declined purchases take priority over sales keywords.
+    // A status inquiry must not launch a second trial application.
+    if(/(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)(?:試喝|試飲)|(?:試喝|試飲)(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)|(?:試喝|試飲)(?:領到了嗎|取到了嗎|拿到了嗎)/.test(q))
+      return fallback("試喝領取或配送進度請由官方 LINE 專人確認；此處不用輸入個人資料。");
+    const humanRequest=/(?:找|聯絡|轉接|轉給|接通|請|我要|我想要|想要|想找|需要|請問有沒有|有沒有|可以找)(?:真人|人工|客服人員|客服|專人)/;
+    const humanQuery=q.replace(/(?:不要|不用|不想|不需要|不需|不必|無需)(?:再|先)?(?:想要|想找|找|聯絡|轉接|轉給|接通|要|需要)?(?:真人客服|人工客服|真人|人工|客服人員|客服|專人)/g,"");
+    if(humanRequest.test(humanQuery)||/^(?:真人|人工|找人工客服|真人客服)$/.test(humanQuery))
+      return {title:"人工客服",text:"開啟 LINE 後送出「找客服」，再告訴我們您想詢問的內容。官方帳號：@762jybnm。",links:[handoff]};
+    if(/(?:不要|不想|不需要|不用|不必|不打算|暫不|先不)(?:再|先)?(?:下單|訂購|購買|買|結帳)/.test(q)&&!/(?:不用|不需要|不必)(?:下單|訂購|購買|買|結帳)(?:就|也|可|能|是否).*(?:試喝|試飲)/.test(q))
+      return {title:"了解，先不購買",text:"沒問題，您可以先了解商品資訊，不需要下單。若有其他問題，歡迎繼續詢問。",links:[route("看商品總覽","products.html"),handoff]};
     if(drinkPackConflict(q))return {title:"請先確認龜鹿飲包裝",text:"目前仙加味龜鹿飲為30cc玻璃罐及180cc鋁袋，請先選擇您想了解的正確包裝。",links:[route("查看商品總覽","products.html")]};
     let p=current;
     if(q){
@@ -197,7 +207,7 @@
     const current=products.find(p=>p.id===contextId);
     const matches=q?products.filter(p=>p.aliases.some(a=>aliasMatches(q,a))):[];
     const plain=safetyAnswer(input)||answer(knowledge,key,contextId,q);
-    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質或包裝異常請先停止食用)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
+    const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質或包裝異常請先停止食用|人工客服|了解，先不購買)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
     if(drinkPackConflict(q))return {...plain,contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
     // Explicit package-size inquiries must not inherit the previous product or skip
