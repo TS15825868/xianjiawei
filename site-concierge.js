@@ -112,10 +112,12 @@
   const declinedTrial=q=>/(?:不要|不想|不需要|不用|不必|不打算|暫不|先不|不)(?:再|先)?(?:要|申請)?(?:試喝|試飲)/.test(q);
   // Allow an explicit trial-only request without treating the declined purchase as an order.
   const explicitTrial=q=>!declinedTrial(q)&&/(?:只想|只要|想|要|申請|如何|怎麼|可不可以|可以|能不能|能|就|也|是否)(?:要|申請)?(?:試喝|試飲)|(?:試喝|試飲)(?:嗎|如何|怎麼申請)/.test(q);
+  // Only remove explicitly declined human-service phrases, never positive requests.
+  const stripDeclinedHuman=q=>q.replace(/(?:我)?(?:不要|不用|不想|不需要|不需|不必|無需)(?:再|先)?(?:想要|想找|要|需要)?(?:找|聯絡|轉接|轉給|接通)?(?:真人客服|人工客服|真人|人工|客服人員|客服|專人)/g,"").replace(/^[,;、，；]+|[,;、，；]+$/g,"");
   function answer(knowledge, key, contextId, input=""){
     const products=knowledge?.products||[], answers=knowledge?.answers||new Map();
     const current = products.find(p=>p.id===contextId);
-    const q=normalize(input);
+    let q=normalize(input);
     // Safety and human handoff have priority over product matches and convenient food answers.
     const safety=safetyAnswer(input);if(safety)return safety;
     if(q && /(?:治療|療效|功效|改善|痊癒|醫療|生病|疾病|慢性病|糖尿|高血壓|腎病|腎臟|肝病|癌|過敏|孕婦|懷孕|哺乳|幼兒|小孩|兒童|寵物|毛孩|狗|貓|手術|藥物|服藥|吃藥|西藥|抗凝血|副作用|禁忌|體質|症狀|疼痛|腰痠|腰酸|關節痛|膝蓋痛|血糖|血壓|關節炎|失眠)/.test(q))
@@ -126,9 +128,11 @@
     if(/(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)(?:試喝|試飲)|(?:試喝|試飲)(?:還沒|尚未|未|沒有|沒)(?:領到|取到|拿到|收到)|(?:試喝|試飲)(?:領到了嗎|取到了嗎|拿到了嗎)/.test(q))
       return fallback("試喝領取或配送進度請由官方 LINE 專人確認；此處不用輸入個人資料。");
     const humanRequest=/(?:找|聯絡|轉接|轉給|接通|請|我要|我想要|想要|想找|需要|請問有沒有|有沒有|可以找)(?:真人|人工|客服人員|客服|專人)/;
-    const humanQuery=q.replace(/(?:不要|不用|不想|不需要|不需|不必|無需)(?:再|先)?(?:想要|想找|要|需要)?(?:找|聯絡|轉接|轉給|接通)?(?:真人客服|人工客服|真人|人工|客服人員|客服|專人)/g,"");
+    const humanQuery=stripDeclinedHuman(q);
     if(humanRequest.test(humanQuery)||/^(?:真人|人工|找人工客服|真人客服)$/.test(humanQuery))
       return {title:"人工客服",text:"開啟 LINE 後送出「找客服」，再告訴我們您想詢問的內容。官方帳號：@762jybnm。",links:[handoff]};
+    if(q&&!humanQuery)return {title:"可以先在這裡查詢",text:"您可以直接詢問想了解的商品、使用方式或料理搭配，不需要先聯絡客服。",links:[route("看商品總覽","products.html"),route("看常見問題","faq.html")]};
+    q=humanQuery;
     if(declinedPurchase(q)&&!explicitTrial(q))
       return {title:"了解，先不購買",text:"沒問題，您可以先了解商品資訊，不需要下單。若有其他問題，歡迎繼續詢問。",links:[route("看商品總覽","products.html"),handoff]};
     if(drinkPackConflict(q))return {title:"請先確認龜鹿飲包裝",text:"目前仙加味龜鹿飲為30cc玻璃罐及180cc鋁袋，請先選擇您想了解的正確包裝。",links:[route("查看商品總覽","products.html")]};
@@ -213,6 +217,8 @@
     const plain=safetyAnswer(input)||answer(knowledge,key,contextId,q);
     const safeguard=/^(?:請先尋求緊急醫療協助|個人適用性請先確認|食用後不適請先就醫|疑似商品變質或包裝異常請先停止食用|人工客服|了解，先不購買)$/.test(plain.title)||/此處不用輸入個人資料/.test(plain.text);
     if(safeguard)return {...plain,contextId:current?.id||"",cards:[],choices:[]};
+    q=stripDeclinedHuman(q);
+    if(plain.title==="可以先在這裡查詢")return {...plain,contextId:current?.id||"",cards:[],choices:[],clarify:[["choose","商品怎麼選"],["ingredients","商品成分"],["use","怎麼吃・怎麼用"],["recipe","怎麼煮・料理搭配"],["price","購買與價格"],["delivery","配送與取貨"]]};
     if(drinkPackConflict(q))return {...plain,contextId:"",cards:[],choices:products.filter(p=>p.id.startsWith("guilu-drink-")).map(p=>p.id)};
     // Explicit package-size inquiries must not inherit the previous product or skip
     // a required selection. Ordinary amount/recipe questions remain unchanged.
