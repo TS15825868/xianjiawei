@@ -37,6 +37,27 @@ async function expectedAnswer(page,dialog,part,pattern){
     network=[];
     await page.goto(base+path+"?concierge=v1",{waitUntil:"domcontentloaded",timeout:20000});
     await page.locator("#xjw-concierge-launcher").waitFor({state:"visible",timeout:12000});
+    // A keyboard/switch user can bypass all repeated header routes without
+    // altering the visible brand layout or leaving this page.
+    const skip=page.locator("#xjw-skip-link"),main=page.locator("main");
+    await skip.waitFor({state:"attached",timeout:12000});
+    assert.equal(await skip.count(),1);
+    assert.equal(await skip.textContent(),"跳至主要內容");
+    assert.equal(await skip.getAttribute("href"),"#"+encodeURIComponent(await main.getAttribute("id")));
+    const beforeFocus=await skip.boundingBox();
+    assert.ok(beforeFocus.width<=1&&beforeFocus.height<=1,"skip link occupies normal layout");
+    await page.keyboard.press("Tab");
+    assert.ok(await skip.evaluate(e=>e===document.activeElement),"first keyboard focus does not bypass repeated navigation");
+    const shown=await skip.boundingBox(),visibleStyle=await skip.evaluate(e=>({clip:getComputedStyle(e).clipPath,color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
+    assert.ok(shown.width>=44&&shown.height>=44&&shown.x>=0&&shown.y>=0&&shown.x+shown.width<=viewport.width+1);
+    assert.equal(visibleStyle.clip,"none");
+    assert.deepEqual([visibleStyle.color,visibleStyle.background],["rgb(255, 255, 255)","rgb(11, 31, 59)"]);
+    const beforeSkipURL=page.url();await page.keyboard.press("Enter");
+    assert.ok(await main.evaluate(e=>e===document.activeElement),"bypass did not focus main content");
+    assert.equal(page.url(),beforeSkipURL,"bypass altered the customer's current page");
+    await page.keyboard.press("Tab");
+    assert.ok(await main.evaluate(e=>e.contains(document.activeElement)),"next Tab did not continue inside main");
+    console.log("PASS",engine,device,path,"first keyboard focus, visible bypass and content navigation");
     const launcher=page.locator("#xjw-concierge-launcher"), dialog=page.locator("#xjw-concierge"), select=dialog.locator("select");
     assert.equal(await dialog.evaluate(e=>e.open),false);
     assert.ok((await launcher.boundingBox()).height>=44);assert.ok(await launcher.locator(".xjwc-entry-avatar").isVisible());
