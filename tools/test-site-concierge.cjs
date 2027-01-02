@@ -266,3 +266,16 @@ test("explicit human requests, declined purchase and existing trial pickup stay 
  assert.match(conversationalAnswer(k,"","","試喝多久出貨").title,/試喝方式/);
  assert.match(conversationalAnswer(k,"","","不用訂購就可以試喝嗎").title,/試喝方式/);
 });
+
+test("trial-only requests respect declined purchase and declined human phrases",()=>{
+ for(const q of ["不想購買，只想試喝","不用訂購，怎麼申請試喝","不用訂購就可以試喝嗎","不想購買，龜鹿膏只想試喝","不用訂購，想煮湯，可以試喝嗎","不想要找客服，我想試喝","不需要找人工客服，我想試喝","不用轉接真人，想試喝"])for(const ctx of ["","guilu-gao","guilu-drink-180"]){
+   assert.match(answer(k,"",ctx,q).title,/試喝方式/,q);
+   const a=conversationalAnswer(k,ctx,"",q);assert.match(a.title,/試喝方式/,q);
+   assert.ok(a.links.some(l=>l.href===LINE_TRIAL),q);assert.ok(a.links.every(l=>!l.href.includes("line.me")||l.href===LINE_TRIAL||l.href===HELP),q);assert.equal(a.cards.length,0,q);
+ }
+ for(const q of ["不想購買也不想試喝","不用訂購，不要申請試喝","先不要訂購，先不試喝"]){
+   const a=conversationalAnswer(k,"guilu-gao","",q);assert.equal(a.title,"了解，先不購買",q);assert.ok(a.links.every(l=>!l.href.includes("line.me")||l.href===HELP),q);
+ }
+ assert.match(conversationalAnswer(k,"guilu-gao","","不想試喝但想買龜鹿膏").title,/價格及購買/);
+ assert.match(conversationalAnswer(k,"","","不想要找客服，想試喝但是胸痛").title,/緊急醫療/);
+});
