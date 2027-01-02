@@ -83,7 +83,7 @@
       "about": {
         "@id": "https://ts15825868.github.io/xianjiawei/#organization"
       },
-      "dateModified": "2026-11-19"
+      "dateModified": "2026-12-25"
     },
     {
       "@type": "Dataset",
@@ -91,7 +91,7 @@
       "name": "仙加味公開商品資訊：自有品牌與其他廠牌已核准商品",
       "description": "提供自有品牌及其他廠牌已核准公開商品資料；商品依正式公開母資料及商品總覽為準，價格與供貨請洽官方 LINE。",
       "url": "https://ts15825868.github.io/xianjiawei/geo-data.json",
-      "dateModified": "2026-11-19",
+      "dateModified": "2026-12-25",
       "inLanguage": "zh-Hant-TW",
       "creator": {
         "@id": "https://ts15825868.github.io/xianjiawei/#organization"
