@@ -191,6 +191,9 @@ async function expectedAnswer(page,dialog,part,pattern){
         assert.equal(await latest.locator('a[href*="line.me"]').count(),2);
         assert.equal(await latest.locator(".xjwc-productcard").count(),0);
       }
+      for(const [q,title] of [["不想要找客服，龜鹿膏怎麼煮",/龜鹿膏.*料理搭配/],["不用找客服，龜鹿膏成分",/龜鹿膏.*成分/],["不想找客服",/可以先在這裡查詢/]]){
+        await input.fill(q);await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",title);
+      }
       await input.fill("180ml");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/180cc/);
       await input.fill("130ml想購買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/沒有相符的容量/);assert.equal(await dialog.locator(".xjwc-answer").last().locator('a[href*="line.me"]').count(),0);
       await input.fill("60ml怎麼買");await dialog.locator(".xjwc-send").click();await expectedAnswer(page,dialog,"h3",/請選擇您想了解的商品/);assert.equal(await dialog.locator(".xjwc-answer").last().locator(".xjwc-choice button").count(),2);
