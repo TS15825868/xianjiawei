@@ -279,3 +279,18 @@ test("trial-only requests respect declined purchase and declined human phrases",
  assert.match(conversationalAnswer(k,"guilu-gao","","不想試喝但想買龜鹿膏").title,/價格及購買/);
  assert.match(conversationalAnswer(k,"","","不想要找客服，想試喝但是胸痛").title,/緊急醫療/);
 });
+
+test("declined human service does not take over ordinary product knowledge",()=>{
+ const cases=[["龜鹿膏怎麼煮",/龜鹿膏.*料理搭配/],["龜鹿膏成分",/龜鹿膏.*成分/],["龜鹿膏怎麼保存",/龜鹿膏.*保存/],["龜鹿膏怎麼吃",/龜鹿膏.*(?:使用方式|怎麼使用)/],["龜鹿膏多少錢",/價格及購買/],["龜鹿膏",/^龜鹿膏$/],["龜鹿飲",/哪款龜鹿飲/]];
+ for(const prefix of ["不想要找客服，","不用找人工客服，","我不需要真人客服，"])for(const [term,title] of cases){
+  const q=prefix+term,a=conversationalAnswer(k,"guilu-drink-30","",q);
+  assert.match(a.title,title,q);
+  const before=conversationalAnswer(k,"guilu-drink-30","",term);
+  assert.deepEqual(a,before,q);
+  assert.equal(answer(k,"","guilu-drink-30",q).title,answer(k,"","guilu-drink-30",term).title,q);
+ }
+ assert.match(conversationalAnswer(k,"guilu-gao","","我不想找客服，怎麼保存").title,/龜鹿膏.*保存/);
+ assert.match(conversationalAnswer(k,"","","不想找客服，龜鹿膏怎麼吃但我要真人").title,/人工客服/);
+ assert.match(conversationalAnswer(k,"","","不想找客服，龜鹿膏怎麼吃但是胸痛").title,/緊急醫療/);
+ const neutral=conversationalAnswer(k,"","","不想找客服");assert.equal(neutral.title,"可以先在這裡查詢");assert.ok(neutral.clarify.length>=4);assert.ok(neutral.links.every(l=>!l.href.includes("line.me")));
+});
