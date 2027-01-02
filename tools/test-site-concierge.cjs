@@ -62,7 +62,7 @@ test("malformed/missing authorities fail closed; only same public page routes",(
 test("site integration is async, on-demand and no input persistence/external API",()=>{
   const s=fs.readFileSync("site-concierge.js","utf8"), boot=fs.readFileSync("site.js","utf8");
   assert.match(boot,/concierge\.async = true/);
-  assert.match(boot,/site-concierge\.js\?v=20270101-shipping-1/);
+  assert.match(boot,/site-concierge\.js\?v=20270102-intent-1/);
   assert.match(s,/name:"public-product-master\.json"/);
   assert.doesNotMatch(s,/localStorage|sessionStorage|sendBeacon|api\.openai\.com|eval\(/);
   assert.match(s,/textContent=a\.text/);
@@ -248,4 +248,21 @@ test("existing shipment status phrases hand off and never invite duplicate trial
  assert.match(conversationalAnswer(k,"","","試喝多久出貨").title,/試喝方式/);
  assert.match(conversationalAnswer(k,"","","龜鹿飲30cc多久出貨").title,/出貨方式/);
  assert.match(conversationalAnswer(k,"","","試喝出貨了嗎但是胸痛").title,/緊急醫療/);
+});
+
+test("explicit human requests, declined purchase and existing trial pickup stay out of sales paths",()=>{
+ const cases=[
+  ["我要人工，試喝","人工客服"],["想詢問購買方式、找客服","人工客服"],["我要真人客服，龜鹿膏多少錢","人工客服"],["請不要下單","了解，先不購買"],["先不要訂購","了解，先不購買"],["不用訂購","了解，先不購買"],["先不購買龜鹿膏","了解，先不購買"],["試喝還沒領到","讓專人協助您"],["還沒拿到試喝","讓專人協助您"],["試飲尚未取到","讓專人協助您"]
+ ];
+ for(const [q,title] of cases)for(const ctx of ["","guilu-gao","guilu-drink-30","guilu-drink-180"]){
+  assert.equal(answer(k,"",ctx,q).title,title,q);
+  const a=conversationalAnswer(k,ctx,"",q);assert.equal(a.title,title,q);assert.ok(a.links.some(l=>l.href===HELP),q);assert.ok(a.links.every(l=>!l.href.includes("line.me")||l.href===HELP),q);assert.equal(a.cards.length,0,q);assert.equal(a.choices.length,0,q);assert.equal(a.contextId,ctx,q);
+ }
+ assert.match(conversationalAnswer(k,"","","不想找客服，想買龜鹿膏").title,/價格及購買/);
+ assert.match(conversationalAnswer(k,"","","不用找客服，想知道價格").title,/價格及購買/);
+ assert.match(conversationalAnswer(k,"","","不想試喝但想買龜鹿膏").title,/價格及購買/);
+ assert.match(conversationalAnswer(k,"","","想煮湯，也可以試喝嗎").title,/試喝方式/);
+ assert.match(conversationalAnswer(k,"","","試喝還沒領到但是胸痛").title,/緊急醫療/);
+ assert.match(conversationalAnswer(k,"","","試喝多久出貨").title,/試喝方式/);
+ assert.match(conversationalAnswer(k,"","","不用訂購就可以試喝嗎").title,/試喝方式/);
 });
